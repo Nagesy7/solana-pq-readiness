@@ -382,6 +382,16 @@ To replay the same responses through Kit, append `--kit /path/to/kit/packages/ki
 
 The probe only reads public data. It requires no wallet and cannot establish whether a new transaction would land. `pnpm test` replays the captured wires in `tests/fixtures/edgenet/wires.json` offline with modeled RPC responses.
 
+### Current Edgenet receipts
+
+The historical probe above stays pinned to its original genesis and receipts. The public Edgenet endpoint now reports a different genesis, so its result must not update that historical claim. Run the separate, read-only current-network probe to inspect the finalized V2 block at its pinned slot:
+
+```sh
+pnpm -s edgenet:current
+```
+
+It checks the network identity before and after the read, the finalized block hash, all three V2 wire round trips and typed-signature verification, the computed TxV2 ID lookup, and whether the display signature is accepted as a lookup key. Its JSON report contains counts and outcomes only. It does not save transaction wires or display signatures, and it does not send a transaction. This narrow base64 comparison does not test block ID-only responses or parsed JSON formats. Those remain the historical probe's scope.
+
 ### TxV2 RPC and indexer format matrix
 
 [`/txid-interop.json`](https://solpq.xyz/txid-interop.json) records an offline parser and storage matrix for the TxV2 RPC prototype at Agave commit `6f54b247` and its SDK transaction-ID implementation at `68650ae7`. It is not a deployed RPC contract, a validator result or a Solana standard.
