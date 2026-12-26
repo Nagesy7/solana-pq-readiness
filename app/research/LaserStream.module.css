@@ -84,3 +84,26 @@
     transparent 50%
   );
 }
+.track {
+  position: relative;
+  height: var(--space-4);
+  margin: var(--space-4) 0 var(--space-2);
+  background: var(--control);
+  border-radius: var(--space-1);
+  overflow: hidden;
+}
+.track i {
+  position: absolute;
+  inset-block: 0;
+  background: var(--mint);
+}
+.chart p {
+  margin-top: var(--space-3);
+}
+.chart a {
+  color: var(--mint);
+  text-underline-offset: var(--space-1);
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target);
+}

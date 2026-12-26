@@ -1,5 +1,6 @@
 import ProgramRanking from "./ProgramRanking";
 import study from "../../public/mainnet-week.json";
+import coverage from "../../public/stream-coverage.json";
 import snapshot from "../../public/laserstream.json";
 import { source } from "../../lib/site";
 import Kpi from "../reports/Kpi";
@@ -13,6 +14,7 @@ const pct = (n: number, total: number) => {
   if (n && n / total < 0.0001) return "<0.01%";
   return ((100 * n) / total).toFixed(2) + "%";
 };
+const pctOffset = (offset: number, span: number) => (100 * offset) / span + "%";
 const utc = (iso: string) => iso.slice(0, 19).replace("T", " ");
 const { day, week } = snapshot.windows;
 
@@ -134,9 +136,10 @@ export default function LaserStream() {
           <ProviderByline dataset="/laserstream.json" />
         </div>
         <h3>
-          24-hour window ·{" "}
-          {fmt((Date.parse(day.lastTime) - Date.parse(day.firstTime)) / 1000)}{" "}
-          seconds between first and last sample
+          {day.observedMinutes < 1440
+            ? "Partial 24-hour sample"
+            : "24-hour sample"}{" "}
+          · {fmt(day.observedMinutes)} of 1,440 minutes observed
         </h3>
         <div className={`replay-kpis ${s.results}`}>
           <Kpi label="Transactions modeled" value={fmt(day.measured)}>
@@ -177,6 +180,50 @@ export default function LaserStream() {
           samples, including possible skipped slots. SolPQ exported these
           results on {utc(snapshot.generatedAt)} UTC.
         </p>
+        <figure id="stream-coverage" className={s.chart}>
+          <figcaption className={s.keys}>
+            <strong>
+              Finalized RPC coverage ·{" "}
+              {pct(
+                coverage.sampled - coverage.sampledNotReturned,
+                coverage.returned,
+              )}
+            </strong>
+            <a href="/stream-coverage.json">Download slot ranges (JSON) ↗</a>
+          </figcaption>
+          <div className={s.track} aria-hidden="true">
+            {coverage.sampledRanges.map(([start, end]) => {
+              const width = coverage.lastSlot - coverage.firstSlot + 1;
+              return (
+                <i
+                  key={start}
+                  style={{
+                    left: pctOffset(start - coverage.firstSlot, width),
+                    width: pctOffset(end - start + 1, width),
+                  }}
+                />
+              );
+            })}
+          </div>
+          <div className={s.range}>
+            <span>Slot {fmt(coverage.firstSlot)}</span>
+            <span>{fmt(coverage.lastSlot)}</span>
+          </div>
+          <p>
+            In this fixed range, LaserStream captured{" "}
+            {fmt(coverage.sampled - coverage.sampledNotReturned)} of{" "}
+            {fmt(coverage.returned)} blocks returned by Helius RPC.{" "}
+            {fmt(coverage.returnedNotSampled)} appeared only in RPC and{" "}
+            {fmt(coverage.sampledNotReturned)} only in the stream. RPC omitted{" "}
+            {fmt(coverage.notReturned)} slot numbers. The reason is unknown.
+          </p>
+          <p className="replay-footnote">
+            Mint marks sampled slots. The longest stretch covered{" "}
+            {fmt(coverage.longestRun.blocks)} successive RPC results. Four block
+            summaries matched finalized RPC, including the peak compute block.
+            Both feeds come from Helius. Checked {utc(coverage.checkedAt)} UTC.
+          </p>
+        </figure>
         <TableScroll>
           <table
             className="replay-table"
