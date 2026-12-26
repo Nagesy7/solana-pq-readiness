@@ -69,6 +69,11 @@ const sectionResults: Result[] = Object.entries(reportPages).flatMap(
 );
 sectionResults.push(
   ...[
+    [
+      "Address lookup tables",
+      "ALT expansion and two-signer limits",
+      "lookup-budget",
+    ],
     ["Block packing", "PQ adoption and high-CU blocks", "weekly-packing"],
     ["Program overflow", "Compare 8 and 12 KiB by program", "program-overflow"],
     ["Squads v4", "Transaction signer counts", "squads-signers"],

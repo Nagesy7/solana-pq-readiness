@@ -28,6 +28,8 @@ Read /providers.json for benchmark attribution and /research/#data-providers for
 
 Use /mainnet-week.json and /mainnet-week-slots.csv for the seven-day Helius RPC study. Report the date range, retrieved slots and execution scope. The 17 curve entries count modeled transactions strictly over 8,192 through 16,384 bytes in 512-byte steps. highLoad selects the top tenth by non-vote execution CU. Compare packing and packingOutcomes at the same adoption level. Report additional wire fits separately from the net change in packed transactions under the modeled 5 MiB and 100M execution CU budgets. This systematic sample is separate from the LaserStream samples.
 
+For /research/#lookup-budget compare groups["lookup:2"] and groups["static:2"] in /mainnet-week.json or its highLoad subset. Divide over8192 or over12288 by measured within each group. Both include execution failures. The model inlines loaded addresses. These are different transaction populations, so the rates cannot establish a causal effect of address lookup tables.
+
 Use /research/#wire-pressure and /wire-pressure.json for the pinned 12 KiB overflow study and per-byte and per-CU fee estimates. Signer removal is a size-only counterfactual. Keep historical execution results, modeled overflow and estimated leader fees separate. Do not extrapolate the nine stress cases to mainnet.
 
 Use /research/#program-overflow for direct program calls. Compare windows independently. Optional programReplay in /mainnet-week.json groups transaction signatures, not proposal approvals. observedMinutes in /laserstream.json counts nonempty 60-second bins ending at windowEnd and cannot establish completeness.

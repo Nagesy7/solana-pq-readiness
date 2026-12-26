@@ -2,7 +2,11 @@
 
 import { useState } from "react";
 import type { ReactNode } from "react";
-import { ML_DSA_44_SLOT } from "../../replay/laserstream/src/scenarios";
+import {
+  CAP_8K,
+  CAP_12K,
+  ML_DSA_44_SLOT,
+} from "../../replay/laserstream/src/scenarios";
 import TableScroll from "../TableScroll";
 import s from "./Week.module.css";
 
@@ -172,6 +176,7 @@ export default function Week({
         <a href="/transactions/#simulator">Try the size simulator →</a>
       </p>
 
+      <LookupBudget population={population} busy={busy} />
       <Packing population={population} />
       <div className={s.line}>
         <h3>Signer outcomes at 8 and 12 KiB</h3>
@@ -342,6 +347,97 @@ export default function Week({
           Download the sampled slots (CSV) ↓
         </a>{" "}
         <a href="#helius-mainnet">Compare the separate stream sample ↓</a>
+      </p>
+    </section>
+  );
+}
+
+function LookupBudget({
+  population,
+  busy,
+}: {
+  population: Population;
+  busy: boolean;
+}) {
+  const [cap, setCap] = useState<number>(CAP_8K);
+  const remaining = cap - 2 * ML_DSA_44_SLOT;
+  const metric = cap === CAP_8K ? "over8192" : "over12288";
+  return (
+    <section
+      id="lookup-budget"
+      className={s.panel}
+      aria-labelledby="lookup-heading"
+    >
+      <div className={s.line}>
+        <h3 id="lookup-heading">Two signers and address lookup tables</h3>
+        <div
+          className={s.filters}
+          role="group"
+          aria-label="Two-signer wire limit"
+        >
+          {[CAP_8K, CAP_12K].map((n) => (
+            <button
+              type="button"
+              key={n}
+              aria-pressed={cap === n}
+              onClick={() => setCap(n)}
+            >
+              {n / 1024} KiB
+            </button>
+          ))}
+        </div>
+      </div>
+      <p className="sim-sub">
+        Two ML-DSA-44 signer slots use {fmt(2 * ML_DSA_44_SLOT)} bytes. The V2
+        replay writes each address loaded from a lookup table (ALT) into the
+        message at 32 bytes per address.
+      </p>
+      <div aria-live="polite">
+        <p className="sim-sub">
+          <strong>{fmt(remaining)} bytes left for the message.</strong> For
+          example, 16 loaded addresses take 512 bytes, leaving{" "}
+          {fmt(remaining - 512)} for static keys, instructions, headers and
+          configuration.
+        </p>
+        <p className="replay-footnote">
+          Over {cap / 1024} KiB · {busy ? "Highest CU · top 10%" : "All blocks"}{" "}
+          · includes failed transactions
+        </p>
+        {(["lookup", "static"] as const).map((key) => {
+          const row = population.groups[key + ":2"] ?? empty;
+          return (
+            <div key={key} className={s.comparison}>
+              <div className={s.line}>
+                <span>{key === "lookup" ? "Used lookups" : "No lookups"}</span>
+                <strong>
+                  {row.measured
+                    ? fmt(row[metric]) +
+                      " of " +
+                      fmt(row.measured) +
+                      " (" +
+                      pct(row[metric], row.measured) +
+                      ")"
+                    : "No observations"}
+                </strong>
+              </div>
+              <div aria-hidden="true">
+                <div
+                  style={{
+                    width: row.measured
+                      ? (100 * row[metric]) / row.measured + "%"
+                      : "0%",
+                  }}
+                />
+              </div>
+            </div>
+          );
+        })}
+      </div>
+      <p className="replay-footnote">
+        The groups describe the original transactions. They contain different
+        workloads, so the gap cannot measure the effect of adding a lookup table
+        to the same transaction.{" "}
+        <a href="/mainnet-week.json">Weekly data (JSON) ↗</a>
       </p>
     </section>
   );
