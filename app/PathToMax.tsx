@@ -1,5 +1,11 @@
 import type { Repository } from "../lib/audit";
-import { agentPrompt, pathToMax, rescoreUrl, worth } from "../lib/path";
+import {
+  agentPrompt,
+  pathToMax,
+  rescoreUrl,
+  type PreviewVersions,
+  worth,
+} from "../lib/path";
 import { guideLink } from "../lib/site";
 import CopyCommand from "./CopyCommand";
 import styles from "./PathToMax.module.css";
@@ -7,11 +13,13 @@ import styles from "./PathToMax.module.css";
 export default function PathToMax({
   repo,
   id,
+  previews,
 }: {
   repo: Repository;
   id?: string;
+  previews?: PreviewVersions;
 }) {
-  const { max, steps, capped, breakageCapped } = pathToMax(repo);
+  const { max, steps, capped, breakageCapped } = pathToMax(repo, previews);
   if (!steps.length)
     return (
       <div id={id} className={styles.path}>
@@ -55,7 +63,7 @@ export default function PathToMax({
       <details>
         <summary>Copy these steps for your coding agent</summary>
         <CopyCommand
-          text={agentPrompt(repo).trimEnd()}
+          text={agentPrompt(repo, previews).trimEnd()}
           block
           label="Prompt for your coding agent"
         />

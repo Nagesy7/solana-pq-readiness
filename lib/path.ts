@@ -1,5 +1,4 @@
 import boundaries from "../compat/boundaries.json";
-import scoreboard from "../data/scoreboard.json";
 import { checks, kib12CapFor, type Repository } from "./audit";
 import { reportPath, source, officialOrigin } from "./site";
 
@@ -13,10 +12,9 @@ export type BoundaryCliff = {
   firstFailBoundary: string;
   failsAt12288: boolean;
 };
+export type PreviewVersions = Readonly<Record<string, string>>;
 
-const snapshotRepos = scoreboard.repos as unknown as Repository[];
-
-function compareVersions(a: string, b: string): number {
+export function compareVersions(a: string, b: string): number {
   const [aCore, ...aRest] = a.split("-");
   const [bCore, ...bRest] = b.split("-");
   const aParts = aCore.split(".").map((n) => Number.parseInt(n, 10));
@@ -33,26 +31,6 @@ function compareVersions(a: string, b: string): number {
   if (aPre && !bPre) return -1;
   return aPre.localeCompare(bPre);
 }
-
-/** Preview builds that read every V2 fixture, picking the latest passing version per package. */
-export const previews: Record<string, string> = (() => {
-  const passingByPkg = new Map<string, string[]>();
-  for (const { runtime_evidence: t } of snapshotRepos) {
-    if (!t || t.fixtures <= 0) continue;
-    for (const b of t.experimental ?? []) {
-      if (b.passed !== t.fixtures) continue;
-      const list = passingByPkg.get(t.package) ?? [];
-      list.push(b.version);
-      passingByPkg.set(t.package, list);
-    }
-  }
-  const out: Record<string, string> = {};
-  for (const [pkg, versions] of passingByPkg.entries()) {
-    const latest = [...versions].sort(compareVersions).at(-1);
-    if (latest) out[pkg] = latest;
-  }
-  return out;
-})();
 
 /** Latest experimental preview per SDK that passes up to 8,192 B and fails above it in compat/boundaries.json. */
 export const previewCliffs: Record<string, BoundaryCliff> = (() => {
@@ -101,7 +79,7 @@ function cliffForPackage(pkg?: string): BoundaryCliff | undefined {
   return previewCliffs[canonical];
 }
 
-const preview = (name: string) =>
+const preview = (name: string, previews: PreviewVersions) =>
   previews[name]
     ? ` The preview ${previews[name]} reads all of them, but only a stable release counts.`
     : "";
@@ -135,7 +113,7 @@ export function isReadOnlyParser(repo: Repository): boolean {
   return repo.tx_lifecycle?.role === "indexer";
 }
 
-function v2Steps(repo: Repository): Step[] {
+function v2Steps(repo: Repository, previews: PreviewVersions): Step[] {
   const source = repo.source_points ?? 0;
   // A row that reads no V2 stays at 30 or below. Reading one lifts that limit, a full pass adds 20.
   const lift = source - repo.score;
@@ -144,7 +122,7 @@ function v2Steps(repo: Repository): Step[] {
   if (test) {
     const read =
       `${test.package} ${test.version} read ${test.passed} of ${test.fixtures} test transactions.` +
-      preview(test.package);
+      preview(test.package, previews);
     if (!readOnly.includes(test.package))
       return [
         {
@@ -194,7 +172,7 @@ function v2Steps(repo: Repository): Step[] {
       title: "Move to a library that reads V2",
       detail:
         `${library.package} ${library.version} reads none of the ${library.fixtures} test transactions.` +
-        preview(library.package) +
+        preview(library.package, previews) +
         rewrite,
     },
     own,
@@ -263,7 +241,7 @@ const BREAKAGE_KEYS = new Set([
 ]);
 
 /** What is left to earn, in the order that moves the score. The gains add up to the maximum. */
-export function pathToMax(repo: Repository) {
+export function pathToMax(repo: Repository, previews: PreviewVersions = {}) {
   const max = repo.max_score ?? 100;
   if (repo.source_only) {
     const lift = Math.max(0, (repo.source_score ?? 0) - repo.score);
@@ -322,7 +300,8 @@ export function pathToMax(repo: Repository) {
     steps.push(kib12Step(repo));
     steps.push(pqRuntimeStep(repo));
   } else {
-    if (repo.runtime_status !== "PASSED") steps.push(...v2Steps(repo));
+    if (repo.runtime_status !== "PASSED")
+      steps.push(...v2Steps(repo, previews));
     steps.push(...open);
     if ((repo.kib12_points ?? 0) < 10) steps.push(kib12Step(repo));
     if ((repo.pq_runtime_points ?? 0) < 20) steps.push(pqRuntimeStep(repo));
@@ -341,8 +320,8 @@ export const worth = (step: Step) =>
   step.gain ? `+${step.gain}` : "needed to go above 30";
 
 /** A prompt for the project's own coding agent. It repeats the limits from the AGENTS.md block. */
-export function agentPrompt(repo: Repository) {
-  const { max, steps } = pathToMax(repo);
+export function agentPrompt(repo: Repository, previews: PreviewVersions = {}) {
+  const { max, steps } = pathToMax(repo, previews);
   const lines = steps.map((step, i) => {
     const found = repo.checks[step.key]?.evidence ?? [];
     const where = found.slice(0, 3).map((e) => `${e.file}:${e.line}`);

@@ -5,6 +5,7 @@ import JsonLd from "./JsonLd";
 import { pageMetadata, origin, source, siteName } from "../lib/site";
 import { runtimeSummary } from "../lib/runtime-summary";
 import snapshot from "../data/scoreboard.json";
+import { previews } from "../lib/previews";
 import { checks, summarize } from "../lib/audit";
 import SiteHeader from "./SiteHeader";
 import SiteFooter from "./SiteFooter";
@@ -64,7 +65,7 @@ export default function Home() {
       <MovedSections />
       <SiteHeader page="pq" />
       <ProjectProvider repos={rows.map((r) => r.repo)}>
-        <Dashboard rows={rows} intro={<Intro />}>
+        <Dashboard rows={rows} intro={<Intro />} previews={previews}>
           <ScoringExplainer />
           <AgentSetup rows={rows} />
           <RatumFeed />

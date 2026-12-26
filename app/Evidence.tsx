@@ -13,6 +13,7 @@ import {
   type SizeProbes,
 } from "../lib/audit";
 import PathToMax from "./PathToMax";
+import type { PreviewVersions } from "../lib/path";
 import { sourceBuilt } from "../lib/parsers";
 import { receiptFor } from "../lib/receipts";
 function BoundaryResults({
@@ -88,10 +89,12 @@ export function Evidence({
   repo,
   kind = "pq",
   nextStepsId,
+  previews,
 }: {
   repo: Repository;
   kind?: IndexKind;
   nextStepsId?: string;
+  previews?: PreviewVersions;
 }) {
   // A source note means that GitHub no longer serves this repository, so links into it are dead.
   const gone = !!repo.source_note;
@@ -166,7 +169,9 @@ export function Evidence({
           })}
         </dl>
       )}
-      {kind === "pq" && <PathToMax repo={repo} id={nextStepsId} />}
+      {kind === "pq" && (
+        <PathToMax repo={repo} id={nextStepsId} previews={previews} />
+      )}
       {kind === "pq" && repo.runtime_status && (
         <div className="runtime-summary check-summary">
           <strong>

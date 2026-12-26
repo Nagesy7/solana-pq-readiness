@@ -8,10 +8,10 @@ import {
   isReadOnlyParser,
   pathToMax,
   previewCliffs,
-  previews,
   readOnly,
   rescoreUrl,
 } from "../lib/path";
+import { previews } from "../lib/previews";
 import { reportPath } from "../lib/site";
 
 const repos = snapshot.repos as unknown as Repository[];
@@ -28,7 +28,7 @@ test("the steps of every repository add up to its maximum", () => {
       expect(step.detail, repo.repo).toMatch(/\.$/);
     }
     if (capped) expect(steps[0].key).toMatch(/^v2/);
-    expect(agentPrompt(repo)).toContain(repo.repo.toLowerCase());
+    expect(agentPrompt(repo, previews)).toContain(repo.repo.toLowerCase());
   }
 });
 
@@ -147,7 +147,7 @@ test("agentPrompt includes 12 KiB SIMD-0791 guidance, preview cliff warning, and
       (r) => r.runtime_evidence?.package === cliff.sdk,
     );
     if (!directRepo) continue;
-    const prompt = agentPrompt(directRepo);
+    const prompt = agentPrompt(directRepo, previews);
     expect(prompt).toContain("SIMD-0791");
     expect(prompt).toContain(
       `${cliff.maxExactBytes.toLocaleString("en-US")} B`,
@@ -169,7 +169,7 @@ test("agentPrompt includes 12 KiB SIMD-0791 guidance, preview cliff warning, and
   expect(cliffDependent).toBeTruthy();
   if (cliffDependent) {
     const cliff = previewCliffs[cliffDependent.library_test!.package];
-    const depPrompt = agentPrompt(cliffDependent);
+    const depPrompt = agentPrompt(cliffDependent, previews);
     expect(depPrompt).toContain(
       `${cliff.firstFailBytes.toLocaleString("en-US")} B`,
     );
@@ -184,7 +184,7 @@ test("agentPrompt includes 12 KiB SIMD-0791 guidance, preview cliff warning, and
     (r) => kib12CapFor(r.repo)?.commit === r.head_sha,
   );
   if (cappedRepo) {
-    const cappedPrompt = agentPrompt(cappedRepo);
+    const cappedPrompt = agentPrompt(cappedRepo, previews);
     expect(cappedPrompt).toContain("SIMD-0791");
     expect(cappedPrompt).toContain(
       `python3 ../solpq/solpq.py check . --repo ${cappedRepo.repo} --base HEAD`,
@@ -194,7 +194,7 @@ test("agentPrompt includes 12 KiB SIMD-0791 guidance, preview cliff warning, and
   // A repo that already passed 12 KiB (kib12_points === 10) omits the 12 KiB warning while keeping the CLI check.
   const passed12k = repos.find((r) => (r.kib12_points ?? 0) >= 10);
   if (passed12k) {
-    const passedPrompt = agentPrompt(passed12k);
+    const passedPrompt = agentPrompt(passed12k, previews);
     expect(passedPrompt).not.toContain("For 12 KiB (SIMD-0791)");
     expect(passedPrompt).toContain(
       `python3 ../solpq/solpq.py check . --repo ${passed12k.repo} --base HEAD`,
