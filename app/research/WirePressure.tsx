@@ -8,6 +8,20 @@ import styles from "./Pressure.module.css";
 const fmt = (n: number) => n.toLocaleString("en-US");
 const pct = (n: number, d: number) => ((100 * n) / d).toFixed(2) + "%";
 const sol = (n: number) => (n / 1e9).toFixed(5);
+const slotLowerBound = (bound: {
+  bySlots: { slots: number; count: number }[];
+  impossibleRetainingOne: number;
+}) =>
+  bound.bySlots
+    .map(
+      ({ slots, count }) =>
+        count.toLocaleString("en-US") +
+        " need " +
+        slots +
+        " slot" +
+        (slots === 1 ? "" : "s"),
+    )
+    .join(" · ");
 const { all, token, measured, tokenMeasured } = data.weekly;
 const original = data.stream.baseline[0],
   full = data.stream.scenarios.at(-1)!;
@@ -182,6 +196,8 @@ export default function WirePressure() {
   const four = group.bySigners
     .filter((r) => r.signers >= 4)
     .reduce((n, r) => n + r.count, 0);
+  const lowerBound = group.signatureSlotLowerBound;
+  const canRetainOne = lowerBound.bySlots.reduce((n, r) => n + r.count, 0);
   return (
     <section
       id="wire-pressure"
@@ -243,6 +259,33 @@ export default function WirePressure() {
             </div>
           ))}
         </div>
+      </div>
+      <div className={s.panel}>
+        <h3>Byte-only signature-slot lower bound</h3>
+        <p className="sim-sub">
+          Holding each message fixed, {fmt(canRetainOne)} transactions would
+          need the shown number of 3,734-byte signature slots removed to fit
+          within 12 KiB while retaining at least one signer.
+        </p>
+        <div className={s.room}>
+          {lowerBound.bySlots.map(({ slots, count }) => (
+            <div key={slots}>
+              <span>Minimum slots</span>
+              <strong>
+                {fmt(count)} × {slots}
+              </strong>
+            </div>
+          ))}
+          <div>
+            <span>Cannot retain one signer</span>
+            <strong>{fmt(lowerBound.impossibleRetainingOne)}</strong>
+          </div>
+        </div>
+        <p className="replay-footnote">
+          This is a byte lower bound, not a finding that any signer is
+          removable. It excludes message changes, authority, CPI, rent, compute
+          and execution feasibility.
+        </p>
       </div>
       <details className={s.details}>
         <summary>Inspect exact signer counts and account creation</summary>
@@ -325,6 +368,7 @@ export default function WirePressure() {
               <th scope="col" className="num">
                 Succeeded
               </th>
+              <th scope="col">Byte lower bound</th>
             </tr>
           </thead>
           <tbody>
@@ -336,6 +380,14 @@ export default function WirePressure() {
                     {fmt(n)}
                   </td>
                 ))}
+                <td>
+                  {slotLowerBound(r.signatureSlotLowerBound)}
+                  {r.signatureSlotLowerBound.impossibleRetainingOne
+                    ? " · " +
+                      fmt(r.signatureSlotLowerBound.impossibleRetainingOne) +
+                      " cannot retain one"
+                    : ""}
+                </td>
               </tr>
             ))}
           </tbody>

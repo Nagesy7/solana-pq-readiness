@@ -2,6 +2,31 @@ import { ML_DSA_44_SLOT, CAP_12K } from "./scenarios.ts";
 import type { Evidence } from "./forensic-input.ts";
 
 type Row = Evidence["overs"][number];
+
+type SignatureSlotLowerBound = {
+  bySlots: { slots: number; count: number }[];
+  impossibleRetainingOne: number;
+};
+
+function signatureSlotLowerBound(rows: Row[]): SignatureSlotLowerBound {
+  const counts = new Map<number, number>();
+  let impossibleRetainingOne = 0;
+  for (const row of rows) {
+    const slots = Math.ceil((row.pqBytes - CAP_12K) / ML_DSA_44_SLOT);
+    if (slots >= row.signers) {
+      impossibleRetainingOne++;
+      continue;
+    }
+    counts.set(slots, (counts.get(slots) ?? 0) + 1);
+  }
+  return {
+    bySlots: [...counts]
+      .sort(([a], [b]) => a - b)
+      .map(([slots, count]) => ({ slots, count })),
+    impossibleRetainingOne,
+  };
+}
+
 function group(rows: Row[]) {
   const n = (predicate: (r: Row) => boolean) => rows.filter(predicate).length;
   const candidate = (r: Row) => r.success && r.created > 0;
@@ -21,6 +46,7 @@ function group(rows: Row[]) {
     balanceOnly: n((r) => r.success && r.oneOff > 0 && !r.created),
     noCandidate: n((r) => !candidate(r)),
     oneSlotWouldFit: n((r) => r.pqBytes - ML_DSA_44_SLOT <= CAP_12K),
+    signatureSlotLowerBound: signatureSlotLowerBound(rows),
     excessBytes: { p50: quantile(0.5), p95: quantile(0.95), max: quantile(1) },
   };
 }
@@ -90,6 +116,7 @@ export function summarizeOverflows(rows: Row[]) {
         count: members.length,
         successful: members.filter((r) => r.success).length,
         fourPlus: members.filter((r) => r.signers >= 4).length,
+        signatureSlotLowerBound: signatureSlotLowerBound(members),
       }))
       .sort((a, b) => b.count - a.count),
     tokenPatterns: [...patterns]

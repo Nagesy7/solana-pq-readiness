@@ -25,6 +25,13 @@ test("a signer slot at the exact cap counts only with a successful direct creati
   assert.equal(summary.noCandidate, 2);
   assert.equal(summary.balanceOnly, 1);
   assert.equal(summary.withInitializeMint, 4);
+  assert.deepEqual(summary.signatureSlotLowerBound, {
+    bySlots: [
+      { slots: 1, count: 3 },
+      { slots: 2, count: 1 },
+    ],
+    impossibleRetainingOne: 0,
+  });
   assert.throws(() => summarizeOverflows([{ ...row, oneOff: 0 }]));
 });
 test("ordered direct token tags partition the sample without counting a transaction twice", () => {
@@ -41,4 +48,20 @@ test("ordered direct token tags partition the sample without counting a transact
     6,
   );
   assert.equal(summary.withCheckedTransferAndClose, 1);
+  assert.deepEqual(summary.families[0].signatureSlotLowerBound, {
+    bySlots: [{ slots: 1, count: 2 }],
+    impossibleRetainingOne: 0,
+  });
+});
+
+test("the byte lower bound distinguishes retaining a signer from removability", () => {
+  const summary = summarizeOverflows([
+    { ...row, signers: 2, pqBytes: 12300 },
+    { ...row, signers: 2, pqBytes: 16023 },
+    { ...row, signers: 4, pqBytes: 27225 },
+  ]);
+  assert.deepEqual(summary.signatureSlotLowerBound, {
+    bySlots: [{ slots: 1, count: 1 }],
+    impossibleRetainingOne: 2,
+  });
 });
