@@ -29,9 +29,10 @@ class PeakPressureTests(unittest.TestCase):
         temp.close()
         path = Path(temp.name)
         with closing(sqlite3.connect(path)) as db:
-            db.execute("CREATE TABLE slots(slot INTEGER PRIMARY KEY, time INTEGER NOT NULL, result TEXT NOT NULL)")
-            for slot, timestamp, value in rows:
-                db.execute("INSERT INTO slots VALUES (?, ?, ?)", (slot, timestamp, json.dumps(value)))
+            with db:
+                db.execute("CREATE TABLE slots(slot INTEGER PRIMARY KEY, time INTEGER NOT NULL, result TEXT NOT NULL)")
+                for slot, timestamp, value in rows:
+                    db.execute("INSERT INTO slots VALUES (?, ?, ?)", (slot, timestamp, json.dumps(value)))
         self.addCleanup(path.unlink)
         return path
 
