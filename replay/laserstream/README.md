@@ -270,3 +270,19 @@ node --import tsx src/byte-study.ts out/byte-reference.json
 The runner compares time, slot, non-vote and measured counts, both overflow counts, execution CU and missing CU, signers, multi-signer counts and loaded addresses. It stops on a mismatch. The output in `out/byte-study.json` includes the SHA-256 of the compact JSON slot array in source order. Compare it with the published file before comparing totals. Use the provider disclosure task when staging a new snapshot.
 
 Each modeled message includes the fixed header and lifetime, configuration, retained static keys, inlined addresses, instruction headers, account indexes and instruction payloads. We check the sum against the serialized message length. The modeled wire adds two 3,734-byte signer slots. Divide component totals by message totals for byte shares or by the group count for average bytes. The original wire size comes from RPC. Percentiles use nearest ranks within each group. The study does not retain transaction identifiers or estimate causal effects of lookup use.
+
+### Reconcile sampled blocks against finalized RPC
+
+[Slot coverage](https://solpq.xyz/research/#stream-coverage) is a fixed audit, separate from the moving day and week windows. [Download the two lists of inclusive slot ranges](https://solpq.xyz/stream-coverage.json). Expand each pair from its first through its last integer. Intersect the sampled and returned sets, then divide by the number returned. A run ends on a returned block missing from the stream. Slot numbers absent from the RPC response do not interrupt a run. Their absence alone does not establish a skipped slot.
+
+For the December 26 sample, 40,000 of 58,878 RPC results were present. The longest run had 37,000 returned blocks. The other 18,878 RPC results fell outside the sample. Another 69 slot numbers were absent from RPC. This checks coverage against a second Helius interface. Both interfaces share a provider and cannot independently establish consensus.
+
+With the matching local journal, configured RPC budget and credentials, run the following from this directory. The read-only audit checks usage first and requests four finalized blocks and one finalized slot list, plus any retries. Use the published ranges for offline reproduction after journal rotation.
+
+```sh
+npm run check-stream -- 486298511 486357457
+```
+
+The first, middle (zero-based index 20,000), last and highest observed compute blocks matched the stored summaries. The comparison uses the same decoder on both inputs. It does not test validator acceptance. The slot range is fixed even when a later rolling export is shown above it.
+
+Each `summarySha256` entry corresponds to the same position in `matchedSlots`. To verify with a finalized block from RPC, compute SHA-256 of UTF-8 `JSON.stringify(summarizeSlot(block))` using this revision, without a trailing newline. The command prints each digest after the aggregate comparison passes.

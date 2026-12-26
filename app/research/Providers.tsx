@@ -30,6 +30,15 @@ function coverage(service: Service) {
         " modeled transactions",
     };
   }
+  if (service.coverage === "streamCoverage")
+    return {
+      range: sample.checkedAt.slice(0, 10) + " UTC",
+      total:
+        fmt(sample.sampled) +
+        " sampled blocks · " +
+        fmt(sample.returned) +
+        " RPC results",
+    };
   if (service.coverage === "byteStudy")
     return {
       range: sample.firstTime.slice(0, 10) + " UTC",

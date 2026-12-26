@@ -99,7 +99,10 @@ test("public studies, historical snapshots and mobile bylines disclose support",
         await expect(chart).toContainText(
           past ? service.metadata.support.statement : service.short,
         );
-        await chart.getByRole("link", { name: /Disclosure/ }).click();
+        await chart
+          .locator('[data-study="' + service.dataset + '"]')
+          .getByRole("link", { name: /Disclosure/ })
+          .click();
         await expect(section).toBeInViewport();
       }
     }

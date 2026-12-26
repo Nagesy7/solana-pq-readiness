@@ -58,9 +58,13 @@ export function ProviderByline({ dataset }: { dataset: string }) {
   const now = useSupportTime();
   const current = featuredCredit(service, now);
   if (supportPhase(service.term, now) === "pending")
-    return <p className={s.byline}>{service.source}</p>;
+    return (
+      <p data-study={dataset} className={s.byline}>
+        {service.source}
+      </p>
+    );
   return (
-    <p className={s.byline}>
+    <p data-study={dataset} className={s.byline}>
       {current ? (
         <a href={service.creditUrl ?? provider.url}>
           <img src={provider.logo} alt="" />

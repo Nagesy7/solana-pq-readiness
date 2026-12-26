@@ -131,3 +131,68 @@ test("program rankings switch samples and reconcile direct signer evidence", asy
     320,
   );
 });
+
+test("frozen RPC and stream intervals reproduce coverage and verified slots", async ({
+  request,
+  page,
+}) => {
+  const result = await request.get("/stream-coverage.json");
+  expect(result.ok()).toBeTruthy();
+  const c = await result.json();
+  function expand(ranges: number[][]) {
+    let last = c.firstSlot - 1;
+    return ranges.flatMap(([a, b]) => {
+      expect(a).toBeGreaterThan(last);
+      expect(b).toBeGreaterThanOrEqual(a);
+      expect(b).toBeLessThanOrEqual(c.lastSlot);
+      last = b;
+      return Array.from({ length: b - a + 1 }, (_, i) => a + i);
+    });
+  }
+  const sample = new Set(expand(c.sampledRanges)),
+    rpc = new Set(expand(c.returnedRanges));
+  expect(sample.size).toBe(c.sampled);
+  expect(rpc.size).toBe(c.returned);
+  expect([...sample].filter((s) => !rpc.has(s))).toHaveLength(
+    c.sampledNotReturned,
+  );
+  expect([...rpc].filter((s) => !sample.has(s))).toHaveLength(
+    c.returnedNotSampled,
+  );
+  expect(c.lastSlot - c.firstSlot + 1 - rpc.size).toBe(c.notReturned);
+  const runs = [...rpc].reduce<number[][]>(
+    (groups, s) => {
+      if (!sample.has(s)) {
+        if (groups.at(-1)?.length) groups.push([]);
+      } else groups.at(-1)!.push(s);
+      return groups;
+    },
+    [[]],
+  );
+  const longest = runs.sort((a, b) => b.length - a.length)[0];
+  expect(c.longestRun).toEqual({
+    firstSlot: longest[0],
+    lastSlot: longest.at(-1),
+    blocks: longest.length,
+  });
+  expect(new Set(c.matchedSlots).size).toBe(4);
+  expect(c.support).toEqual(
+    datasetCredit("/stream-coverage.json").service.metadata.support,
+  );
+  expect(c.summarySha256).toHaveLength(c.matchedSlots.length);
+  for (const hash of c.summarySha256) expect(hash).toMatch(/^[a-f0-9]{64}$/);
+  for (const s of c.matchedSlots)
+    expect(sample.has(s) && rpc.has(s)).toBe(true);
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto("/research/#stream-coverage");
+  const area = page.locator("#stream-coverage");
+  await expect(area).toContainText(
+    c.returnedNotSampled.toLocaleString("en-US"),
+  );
+  await expect(
+    area.getByRole("link", { name: /Download slot ranges/ }),
+  ).toHaveAttribute("href", "/stream-coverage.json");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    320,
+  );
+});
