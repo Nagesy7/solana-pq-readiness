@@ -889,6 +889,282 @@
       "detail": "Merged into main at bf559b8.",
       "downstream": [],
       "commit": "753975311d402aa492cdc1ce99fe52ec3cdb0dbf"
+    },
+    {
+      "id": "https://solpq.xyz/pulse/#update-1f863c614e05f6869c89",
+      "subject": "@solana/kit",
+      "title": "@solana/kit 2.3.0 · SDK retest",
+      "at": "2026-12-26T17:34:51.075904+00:00",
+      "category": "interop",
+      "detail": "2/3 control passes and 0/4 V2 passes on saved transactions. Check the application separately.",
+      "downstream": [
+        "solana-foundation/solana-developer-platform"
+      ],
+      "evidenceFile": "reviewed-retests",
+      "commit": "2a0a2cc38a6c0b1ca1176e0668901ca75de9fbfa"
+    },
+    {
+      "id": "https://solpq.xyz/pulse/#update-897625c1575359d9e883",
+      "subject": "@solana/kit",
+      "title": "@solana/kit 5.4.0 · SDK retest",
+      "at": "2026-12-26T17:34:51.075904+00:00",
+      "category": "interop",
+      "detail": "2/3 control passes and 0/4 V2 passes on saved transactions. Check the application separately.",
+      "downstream": [
+        "privy-io/node-sdk"
+      ],
+      "evidenceFile": "reviewed-retests",
+      "commit": "2a0a2cc38a6c0b1ca1176e0668901ca75de9fbfa"
+    },
+    {
+      "id": "https://solpq.xyz/pulse/#update-7985893e2e75f57be07a",
+      "subject": "@solana/kit",
+      "title": "@solana/kit 5.5.1 · SDK retest",
+      "at": "2026-12-26T17:34:51.075904+00:00",
+      "category": "interop",
+      "detail": "2/3 control passes and 0/4 V2 passes on saved transactions. Check the application separately.",
+      "downstream": [
+        "Web3Auth/web3auth-web"
+      ],
+      "evidenceFile": "reviewed-retests",
+      "commit": "2a0a2cc38a6c0b1ca1176e0668901ca75de9fbfa"
+    },
+    {
+      "id": "https://solpq.xyz/pulse/#update-a6a741ec8d1a40c7ebeb",
+      "subject": "@solana/kit",
+      "title": "@solana/kit 6.10.0 · SDK retest",
+      "at": "2026-12-26T17:34:51.075904+00:00",
+      "category": "interop",
+      "detail": "3/3 control passes and 0/4 V2 passes on saved transactions. Check the application separately.",
+      "downstream": [
+        "solana-foundation/solana-developer-platform"
+      ],
+      "evidenceFile": "reviewed-retests",
+      "commit": "2a0a2cc38a6c0b1ca1176e0668901ca75de9fbfa"
+    },
+    {
+      "id": "https://solpq.xyz/pulse/#update-de2739e45b173c2dbdb9",
+      "subject": "@solana/kit",
+      "title": "@solana/kit 7.0.0 · SDK retest",
+      "at": "2026-12-26T17:34:51.075904+00:00",
+      "category": "interop",
+      "detail": "3/3 control passes and 0/4 V2 passes on saved transactions. Check the application separately.",
+      "downstream": [
+        "solana-foundation/solana-developer-platform"
+      ],
+      "evidenceFile": "reviewed-retests",
+      "commit": "2a0a2cc38a6c0b1ca1176e0668901ca75de9fbfa"
+    },
+    {
+      "id": "https://solpq.xyz/pulse/#update-e25d8d7f4cb67275bc6e",
+      "subject": "@solana/kit",
+      "title": "@solana/kit 7.1.1 · SDK retest",
+      "at": "2026-12-26T17:34:51.075904+00:00",
+      "category": "interop",
+      "detail": "3/3 control passes and 0/4 V2 passes on saved transactions. Check the application separately.",
+      "downstream": [
+        "solana-foundation/solana-developer-platform"
+      ],
+      "evidenceFile": "reviewed-retests",
+      "commit": "2a0a2cc38a6c0b1ca1176e0668901ca75de9fbfa"
+    },
+    {
+      "id": "https://solpq.xyz/pulse/#update-070e3d3859a8acfe18ca",
+      "subject": "@solana/kit",
+      "title": "@solana/kit 8.3.0 · SDK retest",
+      "at": "2026-12-26T17:34:51.075904+00:00",
+      "category": "interop",
+      "detail": "3/3 control passes and 0/4 V2 passes on saved transactions. Check the application separately.",
+      "downstream": [
+        "MetaMask/internal-snaps",
+        "solflare-wallet/solflare-sdk"
+      ],
+      "evidenceFile": "reviewed-retests",
+      "commit": "2a0a2cc38a6c0b1ca1176e0668901ca75de9fbfa"
+    },
+    {
+      "id": "https://solpq.xyz/pulse/#update-936b7db55e6f0a50453b",
+      "subject": "@solana/kit",
+      "title": "@solana/kit 8.6.0 · SDK retest",
+      "at": "2026-12-26T17:34:51.075904+00:00",
+      "category": "interop",
+      "detail": "3/3 control passes and 0/4 V2 passes on saved transactions. Check the application separately.",
+      "downstream": [
+        "lifinance/sdk",
+        "Web3Auth/web3auth-web"
+      ],
+      "evidenceFile": "reviewed-retests",
+      "commit": "2a0a2cc38a6c0b1ca1176e0668901ca75de9fbfa"
+    },
+    {
+      "id": "https://solpq.xyz/pulse/#update-23e6090947eba90b1704",
+      "subject": "@solana/kit",
+      "title": "@solana/kit 8.7.0 · SDK retest",
+      "at": "2026-12-26T17:34:51.075904+00:00",
+      "category": "interop",
+      "detail": "3/3 control passes and 0/4 V2 passes on saved transactions. Check the application separately.",
+      "downstream": [],
+      "evidenceFile": "reviewed-retests",
+      "commit": "2a0a2cc38a6c0b1ca1176e0668901ca75de9fbfa"
+    },
+    {
+      "id": "https://solpq.xyz/pulse/#update-862b6d96c9e4f5096eff",
+      "subject": "@solana/kit",
+      "title": "@solana/kit 8.7.0-experimental-20261222145545 · SDK retest",
+      "at": "2026-12-26T17:34:51.075904+00:00",
+      "category": "interop",
+      "detail": "3/3 control passes and 4/4 V2 passes on saved transactions. Check the application separately.",
+      "downstream": [],
+      "evidenceFile": "reviewed-retests",
+      "commit": "2a0a2cc38a6c0b1ca1176e0668901ca75de9fbfa"
+    },
+    {
+      "id": "https://solpq.xyz/pulse/#update-87b5a374aff4afd3f24c",
+      "subject": "@solana/web3.js",
+      "title": "@solana/web3.js 1.70.3 · SDK retest",
+      "at": "2026-12-26T17:34:51.075904+00:00",
+      "category": "interop",
+      "detail": "2/3 control passes and 0/4 V2 passes on saved transactions. Check the application separately.",
+      "downstream": [
+        "Squads-Protocol/smart-account-program"
+      ],
+      "evidenceFile": "reviewed-retests",
+      "commit": "2a0a2cc38a6c0b1ca1176e0668901ca75de9fbfa"
+    },
+    {
+      "id": "https://solpq.xyz/pulse/#update-6640d772de80353314b9",
+      "subject": "@solana/web3.js",
+      "title": "@solana/web3.js 1.87.6 · SDK retest",
+      "at": "2026-12-26T17:34:51.075904+00:00",
+      "category": "interop",
+      "detail": "2/3 control passes and 0/4 V2 passes on saved transactions. Check the application separately.",
+      "downstream": [
+        "jup-ag/plugin"
+      ],
+      "evidenceFile": "reviewed-retests",
+      "commit": "2a0a2cc38a6c0b1ca1176e0668901ca75de9fbfa"
+    },
+    {
+      "id": "https://solpq.xyz/pulse/#update-0982ebc9ad90c7a8905f",
+      "subject": "@solana/web3.js",
+      "title": "@solana/web3.js 1.95.2 · SDK retest",
+      "at": "2026-12-26T17:34:51.075904+00:00",
+      "category": "interop",
+      "detail": "2/3 control passes and 0/4 V2 passes on saved transactions. Check the application separately.",
+      "downstream": [
+        "blockworks-foundation/mango-v4"
+      ],
+      "evidenceFile": "reviewed-retests",
+      "commit": "2a0a2cc38a6c0b1ca1176e0668901ca75de9fbfa"
+    },
+    {
+      "id": "https://solpq.xyz/pulse/#update-bd2269ae5fba38b19a91",
+      "subject": "@solana/web3.js",
+      "title": "@solana/web3.js 1.95.8 · SDK retest",
+      "at": "2026-12-26T17:34:51.075904+00:00",
+      "category": "interop",
+      "detail": "2/3 control passes and 0/4 V2 passes on saved transactions. Check the application separately.",
+      "downstream": [
+        "tkhq/sdk"
+      ],
+      "evidenceFile": "reviewed-retests",
+      "commit": "2a0a2cc38a6c0b1ca1176e0668901ca75de9fbfa"
+    },
+    {
+      "id": "https://solpq.xyz/pulse/#update-0f5d03c8ebe2a6a90aa6",
+      "subject": "@solana/web3.js",
+      "title": "@solana/web3.js 1.98.0 · SDK retest",
+      "at": "2026-12-26T17:34:51.075904+00:00",
+      "category": "interop",
+      "detail": "2/3 control passes and 0/4 V2 passes on saved transactions. Check the application separately.",
+      "downstream": [
+        "WalletConnect/walletconnect-solana-adapter"
+      ],
+      "evidenceFile": "reviewed-retests",
+      "commit": "2a0a2cc38a6c0b1ca1176e0668901ca75de9fbfa"
+    },
+    {
+      "id": "https://solpq.xyz/pulse/#update-99f47179a22f20781d76",
+      "subject": "@solana/web3.js",
+      "title": "@solana/web3.js 1.98.1 · SDK retest",
+      "at": "2026-12-26T17:34:51.075904+00:00",
+      "category": "interop",
+      "detail": "2/3 control passes and 0/4 V2 passes on saved transactions. Check the application separately.",
+      "downstream": [
+        "Crossmint/crossmint-sdk"
+      ],
+      "evidenceFile": "reviewed-retests",
+      "commit": "2a0a2cc38a6c0b1ca1176e0668901ca75de9fbfa"
+    },
+    {
+      "id": "https://solpq.xyz/pulse/#update-2d26095851b4418413ba",
+      "subject": "@solana/web3.js",
+      "title": "@solana/web3.js 1.98.2 · SDK retest",
+      "at": "2026-12-26T17:34:51.075904+00:00",
+      "category": "interop",
+      "detail": "2/3 control passes and 0/4 V2 passes on saved transactions. Check the application separately.",
+      "downstream": [
+        "LedgerHQ/device-sdk-ts",
+        "OneKeyHQ/app-monorepo"
+      ],
+      "evidenceFile": "reviewed-retests",
+      "commit": "2a0a2cc38a6c0b1ca1176e0668901ca75de9fbfa"
+    },
+    {
+      "id": "https://solpq.xyz/pulse/#update-a1033f1e08f4a776285c",
+      "subject": "@solana/web3.js",
+      "title": "@solana/web3.js 1.98.4 · SDK retest",
+      "at": "2026-12-26T17:34:51.075904+00:00",
+      "category": "interop",
+      "detail": "2/3 control passes and 0/4 V2 passes on saved transactions. Check the application separately.",
+      "downstream": [
+        "allbridge-io/allbridge-core-js-sdk",
+        "jup-ag/jupusd-program",
+        "lazor-kit/lazor-kit",
+        "Lightprotocol/light-protocol",
+        "reown-com/appkit",
+        "tkhq/sdk",
+        "WalletConnect/walletconnect-solana-adapter"
+      ],
+      "evidenceFile": "reviewed-retests",
+      "commit": "2a0a2cc38a6c0b1ca1176e0668901ca75de9fbfa"
+    },
+    {
+      "id": "https://solpq.xyz/pulse/#update-a5c69b4963dbd7f7bbdf",
+      "subject": "@solana/web3.js",
+      "title": "@solana/web3.js 1.99.0 · SDK retest",
+      "at": "2026-12-26T17:34:51.075904+00:00",
+      "category": "interop",
+      "detail": "2/3 control passes and 0/4 V2 passes on saved transactions. Check the application separately.",
+      "downstream": [
+        "debridge-finance/solana-tx-parser-public",
+        "lazor-kit/lazor-kit",
+        "Squads-Protocol/public-v4-client"
+      ],
+      "evidenceFile": "reviewed-retests",
+      "commit": "2a0a2cc38a6c0b1ca1176e0668901ca75de9fbfa"
+    },
+    {
+      "id": "https://solpq.xyz/pulse/#update-6c13f80f83c61f67ece7",
+      "subject": "@solana/web3.js",
+      "title": "@solana/web3.js 3.2.1 · SDK retest",
+      "at": "2026-12-26T17:34:51.075904+00:00",
+      "category": "interop",
+      "detail": "3/3 control passes and 0/4 V2 passes on saved transactions. Check the application separately.",
+      "downstream": [],
+      "evidenceFile": "reviewed-retests",
+      "commit": "2a0a2cc38a6c0b1ca1176e0668901ca75de9fbfa"
+    },
+    {
+      "id": "https://solpq.xyz/pulse/#update-f12aae18b0882eaf30fc",
+      "subject": "@solana/web3.js",
+      "title": "@solana/web3.js 4.0.0-experimental-20261223183733 · SDK retest",
+      "at": "2026-12-26T17:34:51.075904+00:00",
+      "category": "interop",
+      "detail": "3/3 control passes and 4/4 V2 passes on saved transactions. Check the application separately.",
+      "downstream": [],
+      "evidenceFile": "reviewed-retests",
+      "commit": "2a0a2cc38a6c0b1ca1176e0668901ca75de9fbfa"
     }
   ]
 }

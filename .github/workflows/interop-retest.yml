@@ -10,6 +10,11 @@ on:
         description: "Optional exact package, @solana/web3.js or @solana/kit"
         required: false
         type: string
+      unreviewed:
+        description: "Include locked versions without reviewed results. Leave version and locked unset."
+        required: false
+        type: boolean
+        default: false
       locked:
         description: "Include all exact lockfile versions for the selected SDKs. Leave version blank."
         required: false
@@ -44,12 +49,19 @@ jobs:
         continue-on-error: true
         env:
           INPUT_PACKAGE: ${{ inputs.package || github.event.client_payload.package }}
-          INPUT_LOCKED: ${{ inputs.locked }}
+          INPUT_LOCKED: ${{ inputs.locked || github.event.client_payload.locked }}
+          INPUT_UNREVIEWED: ${{ github.event_name == 'schedule' || inputs.unreviewed || github.event.client_payload.unreviewed }}
           INPUT_VERSION: ${{ inputs.version || github.event.client_payload.version }}
         run: |
+          if [[ "$INPUT_LOCKED" == true && "$INPUT_UNREVIEWED" == true ]] ||
+             [[ -n "$INPUT_VERSION" && ( "$INPUT_LOCKED" == true || "$INPUT_UNREVIEWED" == true ) ]]; then
+            echo "::error::Choose just one of version, locked or unreviewed."
+            exit 1
+          fi
           args=(--output "$RUNNER_TEMP/interop-retest.json")
           if [ -n "$INPUT_PACKAGE" ]; then args+=("--package=$INPUT_PACKAGE"); fi
           if [ "$INPUT_LOCKED" = "true" ]; then args+=(--locked); fi
+          if [ "$INPUT_UNREVIEWED" = "true" ]; then args+=(--unreviewed); fi
           if [ -n "$INPUT_VERSION" ]; then args+=("--version=$INPUT_VERSION"); fi
           python3 scripts/interop_retest.py --fail-on-regression "${args[@]}"
       - name: Summarize advisory results
@@ -58,9 +70,18 @@ jobs:
           python3 - "$RUNNER_TEMP/interop-retest.json" >> "$GITHUB_STEP_SUMMARY" <<'PY'
           import json, sys
           from urllib.parse import quote
+          from pathlib import Path
+          if not Path(sys.argv[1]).is_file():
+              print("### No retest artifact\n\nCheck the replay step for input or evidence errors.")
+              sys.exit(0)
           report=json.load(open(sys.argv[1]))
           print("### Advisory interop retest\n")
-          print("The probe uses only saved public V2 fixtures. It opens no wallet, sends no transaction and does not change published scores.\n")
+          print("The replay checks saved legacy, V0, V1 and V2 transactions. Published scores stay unchanged.\n")
+          for target in report["runs"]:
+              if "unreviewed_versions" in target:
+                  versions = ", ".join(target["unreviewed_versions"]) or "none"
+                  print(f'- Unreviewed locks for `{target["package"]}` · {versions}')
+          print()
           print("| Package | Version | Legacy/V0/V1 | V2 | Exact lockfile leads |")
           print("| --- | --- | ---: | ---: | ---: |")
           lead_sections = []
@@ -88,7 +109,8 @@ jobs:
           print()
           for target in report["runs"]:
               for regression in target.get("regressions", []):
-                  print(f'- **Regression** `{target["package"]}` `{regression["transaction"]}`. {regression["message"]}.')
+                  label = "Lost recorded pass" if regression["kind"] == "reviewed_loss" else "Reference gap"
+                  print(f'- **{label}** · `{target["package"]}@{regression["version"]}` · {regression["format"]} · `{regression["transaction"]}`')
           PY
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
