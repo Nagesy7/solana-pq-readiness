@@ -41,7 +41,7 @@ controls that reorder each block.
 
 The controls do not model an actual leader, scheduler, auction, priority queue
 or Jito tip flow. They omit account locks, account-data costs, verification
-costs, votes and dynamic fee bidding. Their role is to bound sensitivity to one
+costs, votes and dynamic fee bidding. They measure sensitivity to one
 assumption in the replay. They do not predict realized revenue or throughput.
 
 The raw provider responses remain local. Do not commit the input directory or
