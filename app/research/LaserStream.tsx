@@ -323,7 +323,7 @@ export default function LaserStream() {
             },
           ]}
         />
-        {replay && replay.blocks > 0 && (
+        {replay && replay.blocks > 0 ? (
           <section id="squads-signers" aria-labelledby="squads-title">
             <h3 id="squads-title">
               {replay.program} · signatures per transaction
@@ -383,6 +383,10 @@ export default function LaserStream() {
               <a href="/mainnet-week.json">Weekly evidence ↗</a>
             </p>
           </section>
+        ) : (
+          <p id="squads-signers">
+            This weekly sample has no Squads v4 signer breakdown.
+          </p>
         )}
       </div>
     </>

@@ -68,6 +68,17 @@ const sectionResults: Result[] = Object.entries(reportPages).flatMap(
     })),
 );
 sectionResults.push(
+  ...[
+    ["Block packing", "PQ adoption and high-CU blocks", "weekly-packing"],
+    ["Program overflow", "Compare 8 and 12 KiB by program", "program-overflow"],
+    ["Squads v4", "Transaction signer counts", "squads-signers"],
+    ["Fee density", "Leader fees per byte and compute unit", "fee-density"],
+  ].map(([title, detail, id]) => ({
+    title,
+    detail,
+    href: "/research/#" + id,
+    kind: "Section" as const,
+  })),
   {
     title: "Constellation",
     detail: "Readiness index",
@@ -100,6 +111,7 @@ sectionResults.push(
 
 export default function QuickSearch() {
   const dialog = useRef<HTMLDialogElement>(null);
+  const localTarget = useRef<HTMLElement | null>(null);
   const field = useRef<HTMLInputElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const [shortcutLabel, setShortcutLabel] = useState("⌘ K");
@@ -114,9 +126,14 @@ export default function QuickSearch() {
   const rank = (item: Result) =>
     Number(!normalise(item.title).startsWith(needle)) +
     Number(!normalise(item.title).includes(needle));
-  const results = [...pages, ...(needle ? sectionResults : []), ...remote]
+  const terms = query.split(/\s+/).map(normalise).filter(Boolean);
+  const results = (needle ? [...pages, ...sectionResults, ...remote] : pages)
     .filter((item) => {
-      return !needle || normalise(item.title + item.detail).includes(needle);
+      if (!needle) return true;
+      const text = normalise(item.title + item.detail);
+      return (
+        text.includes(needle) || terms.every((word) => text.includes(word))
+      );
     })
     .sort((a, b) => rank(a) - rank(b))
     .slice(0, 12);
@@ -124,6 +141,8 @@ export default function QuickSearch() {
   const open = async () => {
     document.getElementById("sections")?.hidePopover?.();
     if (!dialog.current?.open) dialog.current?.showModal();
+    if (dialog.current) dialog.current.scrollTop = 0;
+    document.getElementById("quick-list")?.scrollTo(0, 0);
     setQuery("");
     setActive(0);
     requestAnimationFrame(() => field.current?.focus());
@@ -182,17 +201,20 @@ export default function QuickSearch() {
       document
         .getElementById("quick-option-" + active)
         ?.scrollIntoView({ block: "nearest" });
-  }, [active]);
+  }, [active, query]);
   const close = () => {
     dialog.current?.close();
   };
 
   const follow = (item: Result | undefined) => {
     if (!item) return;
-    close();
     const target = new URL(item.href, location.href);
     const localSection =
       item.kind === "Section" && target.pathname === location.pathname;
+    localTarget.current = localSection
+      ? document.getElementById(target.hash.slice(1))
+      : null;
+    close();
     window.location.assign(localSection ? target.hash : item.href);
   };
 
@@ -232,7 +254,23 @@ export default function QuickSearch() {
         ref={dialog}
         className={styles.dialog}
         aria-labelledby="search-title"
-        onClose={() => trigger.current?.focus()}
+        onClose={() => {
+          const target = localTarget.current;
+          localTarget.current = null;
+          if (!target) {
+            trigger.current?.focus({ preventScroll: true });
+            return;
+          }
+          if (!target.hasAttribute("tabindex") && target.tabIndex < 0) {
+            target.tabIndex = -1;
+            target.addEventListener(
+              "blur",
+              () => target.removeAttribute("tabindex"),
+              { once: true },
+            );
+          }
+          target.focus({ preventScroll: true });
+        }}
         onClick={(event) => {
           if (event.target === dialog.current) close();
         }}
@@ -267,7 +305,7 @@ export default function QuickSearch() {
             }
             value={query}
             autoComplete="off"
-            placeholder="Page, section, project or SIMD"
+            placeholder="Search pages, projects, SIMDs"
             onChange={(event) => {
               setQuery(event.target.value);
               setActive(0);

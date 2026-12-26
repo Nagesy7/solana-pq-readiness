@@ -15,20 +15,31 @@ export default function SectionMenu({
         ref={trigger}
         type="button"
         className={styles.trigger}
+        aria-controls="sections"
         popoverTarget="sections"
         aria-label="Sections"
+        aria-description="Explore all pages, local sections and shortcuts"
       >
         <Icon path="M3 5h18M3 12h18M3 19h18" />
         <span>Sections</span>
       </button>
       <nav
         id="sections"
-        aria-label="Page sections"
+        aria-label="Explore SolPQ"
         popover="auto"
         className={styles.menu}
         onToggle={(e) => {
-          if (e.currentTarget.matches(":popover-open"))
-            e.currentTarget.scrollTop = 0;
+          if (!e.currentTarget.matches(":popover-open")) return;
+          e.currentTarget.scrollTop = 0;
+          const here =
+            document
+              .querySelector('.report-rail a[aria-current="location"]')
+              ?.getAttribute("href") ?? location.hash;
+          for (const link of e.currentTarget.querySelectorAll('a[href^="#"]')) {
+            if (here && link.getAttribute("href") === here)
+              link.setAttribute("aria-current", "location");
+            else link.removeAttribute("aria-current");
+          }
         }}
         onBlur={(e) => {
           if (
@@ -44,7 +55,7 @@ export default function SectionMenu({
         }}
       >
         <div className={styles.menuTop}>
-          <span>Sections</span>
+          <span>Explore SolPQ</span>
           <button
             type="button"
             popoverTarget="sections"

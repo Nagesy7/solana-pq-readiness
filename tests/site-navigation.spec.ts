@@ -83,3 +83,47 @@ test("finds Constellation sections without the infrastructure feed", async ({
   await field.press("Enter");
   await expect(page).toHaveURL(/\/constellation\/#scoring$/);
 });
+
+test("the directory groups pages like the footer and keeps jumps local", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/research/#wire-pressure");
+  await expect(
+    page.locator('.report-rail a[href="#wire-pressure"]'),
+  ).toHaveAttribute("aria-current", "location");
+  const trigger = page.getByRole("button", { name: "Sections", exact: true });
+  await trigger.click();
+  const directory = page.locator("#sections");
+  for (const name of ["Readiness", "Network", "Build"]) {
+    const links = await page
+      .locator("footer")
+      .getByRole("navigation", { name, exact: true })
+      .locator("a")
+      .evaluateAll((els) => els.map((e) => e.getAttribute("href")));
+    for (const href of links)
+      await expect(directory.locator('a[href="' + href + '"]')).toHaveCount(1);
+  }
+  await expect(directory.locator('[aria-current="location"]')).toHaveAttribute(
+    "href",
+    "#wire-pressure",
+  );
+  await expect(
+    directory.locator('a[href="/sync/#infrastructure"]'),
+  ).toHaveCount(0);
+  await directory.getByRole("button", { name: "Close sections" }).click();
+  await expect(trigger).toBeFocused();
+});
+test("quick search supports unordered terms and moves focus to the selected study", async ({
+  page,
+}) => {
+  await page.goto("/research/?from=search");
+  await page.getByRole("button", { name: "Search SolPQ" }).click();
+  const field = page.getByRole("combobox", { name: "Search SolPQ" });
+  await field.fill("compute fees byte");
+  await expect(page.getByRole("option", { name: /Fee density/ })).toBeVisible();
+  await field.press("Enter");
+  await expect(page).toHaveURL(/\/research\/\?from=search#fee-density$/);
+  await expect(page.locator("#fee-density")).toBeFocused();
+  await expect(page.locator("#fee-density h3")).toBeInViewport();
+});

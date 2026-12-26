@@ -10,7 +10,7 @@
   border-radius: var(--action-radius);
   background: var(--panel);
   color: var(--soft);
-  font: var(--text-caption) var(--mono-font);
+  font: 500 var(--text-label) var(--ui-font);
   cursor: pointer;
 }
 .trigger:disabled {
@@ -35,7 +35,8 @@
   max-height: min(720px, 88dvh);
   margin: auto;
   padding: 0;
-  overflow: hidden;
+  overflow: auto;
+  overscroll-behavior: contain;
   border: 1px solid var(--control);
   border-radius: var(--panel-radius);
   background: var(--canvas);
@@ -176,9 +177,9 @@
   border-color: var(--accent);
 }
 .dialog .results {
-  max-height: min(480px, calc(85dvh - 156px));
+  max-height: min(480px, max(10rem, calc(85dvh - 156px)));
 }
-@container site-nav (width < 79rem) {
+@container site-nav (width < 74rem) {
   .trigger span,
   .trigger kbd {
     display: none;
@@ -191,4 +192,38 @@
 
 .dialog .inputWrap input:focus-visible {
   outline: none;
+}
+
+.dialog .close {
+  min-width: var(--target);
+  min-height: var(--target);
+  color: var(--soft);
+}
+.dialog .results > button > span {
+  min-width: 0;
+}
+.dialog .results b,
+.dialog .results small {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 36rem) {
+  .topline {
+    padding: 0 var(--space-3);
+  }
+  .inputWrap,
+  .hint {
+    margin-inline: var(--space-3);
+  }
+  .dialog .results > button {
+    grid-template-columns: minmax(0, 1fr) 18px;
+    gap: var(--space-1) var(--space-2);
+  }
+  .kind {
+    grid-column: 1/-1;
+    color: var(--muted);
+  }
+  .dialog .results small {
+    font-family: var(--ui-font);
+  }
 }
