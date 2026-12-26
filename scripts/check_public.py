@@ -56,7 +56,9 @@ HINTS = {
     "private key": (b"private key",),
     "access token": (b"gh", b"github_pat_", b"akia", b"xox", b"sk-"),
     "provider credential": (
-        b"api",
+        b"apikey",
+        b"api_key",
+        b"api-key",
         b"x-token",
         b"helius_project_id",
         b"access_token",
@@ -115,13 +117,20 @@ def findings(path, data, public=False):
     if (
         public
         and (
-            b"credit" in lower
-            or b"projectid" in lower
-            or b"daily" in lower
-            or b"api_key" in lower
-            or b"apikey" in lower
-            or b"access_token" in lower
-            or b"secret" in lower
+            b'"apikey' in lower
+            or b'"api_key' in lower
+            or b'"access_token' in lower
+            or b'"clientsecret' in lower
+            or b'"projectid' in lower
+            or b'"dailyblocks' in lower
+            or b'"dailyrpctargets' in lower
+            or b'"grpccredits' in lower
+            or b'"creditsremaining' in lower
+            or b'"creditcycle' in lower
+            or b'"creditsused' in lower
+            or b'"reserveplancredits' in lower
+            or b'"buffercredits' in lower
+            or b'"totalcredits' in lower
         )
         and USAGE.search(data)
     ):
