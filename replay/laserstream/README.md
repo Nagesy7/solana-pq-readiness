@@ -233,3 +233,24 @@ Add a named entry to the provider’s `agreements` list and reference its `id` f
 - After support ends, current provider placements and branded bylines retire. The [support history](https://solpq.xyz/research/#provider-history) keeps the provider, type of support, disclosed dates, original credit, study links and JSON. Study pages keep source attribution. The original snapshots, measurements and reports stay intact.
 - Use `archived: true` for a completed study even if the arrangement continues. Archiving one study never ends another. Renewals and new funding terms get separate agreement IDs and dataset paths. Keep older records.
 - The public registry controls attribution only. Stop or renew collection and billing independently.
+
+## Reproduce the 12 KiB and fee-density study
+
+[Research page](https://solpq.xyz/research/#wire-pressure) · [Aggregate JSON](https://solpq.xyz/wire-pressure.json)
+
+Use a checkout containing commit `4313c947488f80cc4816243127314ffa88bac605`. The selection reads three hash-checked files from that revision with Git. Subsequent refreshes of the rolling sample do not change this study. Run from this directory after installing dependencies and configuring the RPC budget as described above.
+
+```sh
+node --import tsx src/wire-pressure.ts --fetch
+node --import tsx src/wire-pressure.ts --export
+python3 fixtures/check_pressure.py
+python3 fixtures/check_pressure.py --rpc
+```
+
+The fetch requests 6,168 finalized blocks plus any retries. The 5,164 weekly overflow blocks overlap five of the nine stress cases. Four more weekly slots complete the stress sample, alongside 1,000 separate LaserStream slots. It reserves targets in batches and resumes from ignored per-slot files under `out/forensics-v1/`. The exporter works offline and writes `out/wire-pressure.json`. Use a fresh cache when changing extraction logic. The offline Python check independently repacks both fee samples. The optional RPC check needs the same environment as `check_week.py`. It re-fetches at most 18 blocks including the stress cases, five stream slots and examples with high signer or creation counts. These additional requests are outside the batch counter. Only publish the aggregate file after applying provider disclosures.
+
+### Interpretation
+
+- **Eligibility.** The Dec 19–25 UTC midpoint sample has 10,076 available blocks. Re-fetch the 5,164 with at least one all-signer overflow above 12,288 bytes. Check the original non-vote count, execution CU and overflows at both limits. Include failed transactions. Match programs only on direct calls and classify ordered [Token-2022 instruction tags](https://docs.rs/spl-token-2022-interface/latest/src/spl_token_2022_interface/instruction.rs.html). A tag describes an attempted operation, including in a transaction that failed earlier. Each sequence family accepts exact repetitions and ignores unrelated programs. A transaction can invoke multiple programs.
+- **Signer sensitivity.** For successful transactions, identify direct System Program CreateAccount destinations among nonpayer signers with zero starting balance and positive ending balance. Subtract one 3,734-byte slot per distinct matching signer, with every account key retained. A match with Token-2022 InitializeMint or InitializeMint2 requires the same destination. A balance change alone does not establish account creation. The model omits inner calls, temporary accounts closed in the same transaction, new program instructions and additional signing requirements. A [program-derived address](https://solana.com/docs/core/pda) changes authority and address semantics. No row proves that migration is possible or splitting is required.
+- **Fee replay.** Re-fetch fees by RPC for the 1,000 most recent slots in the pinned stream export and, separately, nine weekly blocks selected for modeled budget drops. The latter are deliberately selected stress cases. Infer the leader share from [Solana fee rules](https://solana.com/docs/core/fees) using the paid fee less 2,500 lamports per charged signature, including Ed25519, secp256k1 and secp256r1 precompiles. Exclude out-of-band tips. Hold fees, execution CU and order fixed. Original wires and all four adoption levels use the same block budgets at both caps. Attribute exclusions to the wire cap first, then CU, then space. Rates divide total retained leader lamports by packed bytes including entry overhead or by consumed execution CU. This is a fixed-demand comparison. It does not simulate client-specific scheduling, bids for freed capacity, program changes or slot time.

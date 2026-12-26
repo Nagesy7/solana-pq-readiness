@@ -56,6 +56,7 @@ export const reportPages = {
       "provider-history": "Support history",
       "mainnet-week": "Weekly sample",
       "helius-mainnet": "Helius LaserStream",
+      "wire-pressure": "12 KiB overflow",
       "validator-speed": "Validator speed",
       "block-capacity": "Block capacity",
       "post-quantum-fees": "Fees",

@@ -30,6 +30,15 @@ function coverage(service: Service) {
         " modeled transactions",
     };
   }
+  if (service.coverage === "wirePressure")
+    return {
+      range: "Dec 19–26, 2026 UTC",
+      total:
+        fmt(sample.weekly.all.count) +
+        " overflows · " +
+        fmt(sample.stream.blocks + sample.constrained.blocks) +
+        " fee replay blocks",
+    };
   if (service.coverage !== "laserStreamDay")
     throw Error("Unsupported coverage");
   const { day } = sample.windows;

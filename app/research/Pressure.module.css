@@ -1,0 +1,64 @@
+.root h3 {
+  margin-top: var(--space-6);
+}
+.root p {
+  margin-block: var(--space-3);
+}
+.root a:not([class]) {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.root [role="group"] {
+  margin-block: var(--space-2);
+}
+.chart {
+  padding: var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--panel-radius);
+  background: var(--canvas);
+}
+.track,
+.legend {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font: var(--text-label)/1.5 var(--mono-font);
+}
+.track + .track {
+  margin-top: var(--space-3);
+}
+.track span {
+  width: 5.5em;
+}
+.track div {
+  flex: 1;
+  background: linear-gradient(to left, var(--control) 1px, transparent 1px)
+    no-repeat;
+}
+.track i {
+  display: block;
+  max-width: 100%;
+  height: var(--space-2);
+  background: var(--mint);
+}
+.track i + i {
+  margin-top: var(--space-1);
+  background: var(--violet);
+}
+.legend {
+  flex-wrap: wrap;
+  margin-top: var(--space-4);
+  justify-content: center;
+  color: var(--soft);
+}
+.legend span::before {
+  content: "";
+  display: inline-block;
+  width: var(--space-2);
+  height: var(--space-2);
+  margin-right: var(--space-2);
+  background: var(--mint);
+}
+.legend span + span::before {
+  background: var(--violet);
+}
