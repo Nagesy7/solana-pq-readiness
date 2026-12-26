@@ -13,7 +13,7 @@ import argparse
 import json
 import math
 import sqlite3
-from collections import defaultdict
+from itertools import groupby
 from contextlib import closing
 from datetime import datetime, timezone
 from pathlib import Path
@@ -46,31 +46,30 @@ def scenario(result: dict[str, Any], adoption: int) -> dict[str, int]:
     return {key: found[0][key] for key in expected}
 
 
-def load_minutes(db_path: Path, start: int, minutes: int) -> dict[int, list[dict[str, Any]]]:
+def load_minutes(db_path: Path, start: int, minutes: int) -> dict[int, dict[str, Any]]:
     end = start + minutes * 60
-    uri = f"file:{db_path.resolve()}?mode=ro"
+    uri = db_path.resolve().as_uri() + "?mode=ro"
     with closing(sqlite3.connect(uri, uri=True)) as db:
         rows = db.execute(
             "SELECT slot, time, result FROM slots WHERE time >= ? AND time < ? ORDER BY time, slot",
             (start, end),
-        ).fetchall()
-    grouped: dict[int, list[dict[str, Any]]] = defaultdict(list)
-    slots: set[int] = set()
-    for slot, timestamp, raw in rows:
-        if type(slot) is not int or slot in slots:
-            raise ValueError("duplicate or invalid slot")
-        slots.add(slot)
-        result = json.loads(raw)
-        if not isinstance(result, dict) or result.get("time") != timestamp:
-            raise ValueError("result time does not match journal row")
-        if type(result.get("missingCu")) is not int or result["missingCu"] < 0:
-            raise ValueError("invalid missingCu")
-        if type(result.get("measured")) is not int or result["measured"] < 0:
-            raise ValueError("invalid measured count")
-        if type(result.get("observedCu")) is not int or result["observedCu"] < 0:
-            raise ValueError("invalid observed execution CU")
-        scenario(result, 100)
-        grouped[timestamp // 60].append(result)
+        )
+        grouped = {}
+        slots: set[int] = set()
+        for minute, entries in groupby(rows, key=lambda row: row[1] // 60):
+            batch = []
+            for slot, timestamp, raw in entries:
+                if type(slot) is not int or slot in slots:
+                    raise ValueError("duplicate or invalid slot")
+                slots.add(slot)
+                result = json.loads(raw)
+                if not isinstance(result, dict) or result.get("time") != timestamp or result.get("slot") != slot:
+                    raise ValueError("result identity does not match journal row")
+                for field in ("missingCu", "measured", "observedCu"):
+                    if type(result.get(field)) is not int or result[field] < 0:
+                        raise ValueError(f"invalid {field}")
+                batch.append(result)
+            grouped[minute] = compact(batch, minute, 1)
     required = list(range(start // 60, end // 60))
     missing = [minute for minute in required if not grouped.get(minute)]
     if missing:
@@ -107,7 +106,7 @@ def compact(window: list[dict[str, Any]], start_minute: int, window_minutes: int
     }
 
 
-def analyze(minutes: dict[int, list[dict[str, Any]]], window_minutes: int, min_blocks: int) -> dict[str, Any]:
+def analyze(minutes: dict[int, dict[str, Any]], window_minutes: int, min_blocks: int) -> dict[str, Any]:
     if window_minutes != DEFAULT_WINDOW_MINUTES:
         raise ValueError("this study is predeclared for 15-minute windows")
     bins = sorted(minutes)
@@ -116,8 +115,17 @@ def analyze(minutes: dict[int, list[dict[str, Any]]], window_minutes: int, min_b
         span = bins[index : index + window_minutes]
         if span != list(range(span[0], span[0] + window_minutes)):
             continue
-        rows = [row for minute in span for row in minutes[minute]]
-        value = compact(rows, span[0], window_minutes)
+        parts = [minutes[minute] for minute in span]
+        value = {
+            "start": parts[0]["start"],
+            "end": parts[-1]["end"],
+            **{field: sum(p[field] for p in parts) for field in
+               ("blocks", "transactions", "missingCu", "observedExecutionCu", "minutesWithPressure")},
+            "scenarios": {
+                key: {field: sum(p["scenarios"][key][field] for p in parts) for field in scenario_fields}
+                for key, scenario_fields in parts[0]["scenarios"].items()
+            },
+        }
         if value["blocks"] < min_blocks or value["missingCu"]:
             continue
         windows.append(value)

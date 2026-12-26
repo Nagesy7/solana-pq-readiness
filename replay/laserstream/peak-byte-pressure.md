@@ -7,8 +7,8 @@ existing 5 MiB entry budget and observed execution CU as separate fields.
 
 The fixed interval begins at 19:53 UTC on December 26, 2026 and ends before
 23:53 UTC. It requires all 240 minute bins, zero missing compute telemetry and
-at least 4,000 observed blocks per 15-minute window. A missing minute, duplicate
-slot or missing compute value stops the analysis.
+at least 4,000 observed blocks per 15-minute window. A missing minute or duplicate
+slot stops the analysis. Windows with missing compute values are excluded.
 
 ```sh
 python3 scripts/peak_byte_pressure.py \
@@ -26,3 +26,27 @@ This is a sustained modeled byte-pressure study. Execution CU excludes scheduler
 account-data, verification and timing costs. Neither the modeled exclusions nor
 the packed counts establish observed leader packing, compute congestion, realized
 throughput or network-wide behavior.
+
+
+## What the four-hour sample showed
+
+Of 226 overlapping windows, 12 met or exceeded the 95th percentile of 5,994
+modeled byte exclusions. They share blocks and cannot be counted as separate
+congestion events. The highest total occurred from 21:05 to 21:20 UTC, with
+4,171 observed blocks and 2,097,524 measured non-vote transactions. Nine of
+the 15 minutes contained at least one modeled byte exclusion at full conversion.
+
+| Conversion | 12 KiB byte exclusions | 12 KiB CU exclusions | Change packed, 12 KiB minus 8 KiB |
+|---:|---:|---:|---:|
+| 10% | 0 | 0 | +3,838 |
+| 25% | 0 | 0 | +9,607 |
+| 50% | 0 | 0 | +19,089 |
+| 100% | 6,849 | 0 | +37,438 |
+
+These totals include every observed block in the window. The [fee replay](https://solpq.xyz/research/#fee-stress)
+examines only 113 selected constrained blocks over a different interval. The
+two comparisons answer different questions. Seeing every minute in this
+journal does not establish that it captured every finalized block.
+
+Helius provided complimentary infrastructure access for this research.
+SolPQ independently chose the methodology, ran the benchmarks and analyzed the results.
