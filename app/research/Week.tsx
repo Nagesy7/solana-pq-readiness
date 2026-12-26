@@ -331,13 +331,13 @@ export default function Week({
       <p className="replay-footnote">
         We divided each UTC day into {fmt(study.planned / 7)} equal slot
         intervals and targeted the midpoint of each. We retrieved{" "}
-        {fmt(study.blocks)} of {fmt(study.planned)} targets through Helius
-        JSON-RPC. Of {fmt(study.nonVotes)} non-vote transactions,{" "}
-        {fmt(study.unencodable)} could not be rebuilt as TxV2.{" "}
+        {fmt(study.blocks)} of {fmt(study.planned)} targets. Of{" "}
+        {fmt(study.nonVotes)} non-vote transactions, {fmt(study.unencodable)}{" "}
+        could not be rebuilt as TxV2.{" "}
         <a href="/mainnet-week-slots.csv" download>
           Download the sampled slots (CSV) ↓
         </a>{" "}
-        <a href="#helius-mainnet">Compare the separate LaserStream pilot ↓</a>
+        <a href="#helius-mainnet">Compare the separate stream sample ↓</a>
       </p>
     </section>
   );

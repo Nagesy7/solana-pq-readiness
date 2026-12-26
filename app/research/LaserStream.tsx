@@ -112,11 +112,7 @@ export default function LaserStream() {
         </a>
       </div>
       <div className={s.credit}>
-        <ProviderByline
-          providerId="helius"
-          serviceId="laserstream"
-          includeServiceCredit
-        />
+        <ProviderByline dataset="/laserstream.json" />
       </div>
       <h3>
         24-hour window ·{" "}

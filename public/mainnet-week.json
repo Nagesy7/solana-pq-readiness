@@ -743,5 +743,14 @@
       "slot-csv.ts": "9d187bbeb4ea2997b964fc00d9a2369d719a75dd556b0ca2f50652b7d3af4d3d"
     },
     "validation": "fixtures/check_week.py compares three predetermined slots per day against the Python reference. This is a spot check only."
+  },
+  "attribution": "Helius JSON-RPC. Helius provided complimentary infrastructure access for this research. SolPQ independently developed the methodology, ran the benchmarks and analyzed the results.",
+  "support": {
+    "providerId": "helius",
+    "serviceId": "mainnet-week",
+    "category": "complimentary",
+    "label": "Infrastructure support",
+    "statement": "Helius provided complimentary infrastructure access for this research.",
+    "disclosure": "Helius provided complimentary infrastructure access for this research. SolPQ independently developed the methodology, ran the benchmarks and analyzed the results."
   }
 }

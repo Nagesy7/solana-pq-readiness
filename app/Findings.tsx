@@ -16,7 +16,8 @@ export default function Findings() {
           fit and {over12288.toLocaleString("en-US")} would still be too large.
           SolPQ modeled {measured.toLocaleString("en-US")} non-vote transactions
           from {study.blocks.toLocaleString("en-US")} finalized blocks sampled
-          via Helius RPC, {study.start} through {study.days.at(-1)?.date} UTC.
+          via {study.source}, {study.start} through {study.days.at(-1)?.date}{" "}
+          UTC. {study.support.statement}
         </p>
         <span>Compare limits and signer counts →</span>
       </a>

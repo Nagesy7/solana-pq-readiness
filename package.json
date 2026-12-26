@@ -6,7 +6,8 @@
     "pulse:archive": "tsc -p scripts/pulse-tsconfig.json && node node_modules/.cache/pulse/scripts/archive-pulse.js",
     "edgenet": "tsc -p scripts/edgenet-tsconfig.json && node node_modules/.cache/edgenet/scripts/edgenet-cli.js",
     "dev": "next dev",
-    "build": "next build",
+    "disclosures": "tsc -p scripts/providers-tsconfig.json && node node_modules/.cache/providers/scripts/provider-disclosures.js",
+    "build": "pnpm disclosures && next build",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "python3 scripts/run_tests.py && pnpm build && playwright test",
     "format": "prettier --write app lib tests/*.ts next.config.ts playwright.config.ts"

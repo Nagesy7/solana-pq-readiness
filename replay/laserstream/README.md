@@ -10,7 +10,7 @@ Three modes share one decoder and byte model.
 | `--mode rpc-sample` | Standard Helius key | Helius mainnet JSON-RPC `getBlock` (finalized), latest N produced blocks |
 | `--mode laserstream` | Business or Professional (mainnet LaserStream) | Helius LaserStream gRPC block subscription (`blocks` filter, `includeTransactions: true`) |
 
-[Read the 1,000-block pilot report](pilot-2026-12-26.md). [Powered by Helius LaserStream](https://www.helius.dev/laserstream). Data access provided by Helius. SolPQ publishes the [sample and models](https://solpq.xyz/research/#helius-mainnet) and [JSON dataset](https://solpq.xyz/laserstream.json). A separate JSON-RPC check on slots 486033778 through 486033780 matched the Python byte model on 864 of 864 non-vote transactions.
+[Read the 1,000-block pilot report](pilot-2026-12-26.md). [Powered by Helius LaserStream](https://www.helius.dev/laserstream). Helius provided complimentary infrastructure access for these benchmarks. SolPQ publishes the [sample and models](https://solpq.xyz/research/#helius-mainnet) and [JSON dataset](https://solpq.xyz/laserstream.json). A separate JSON-RPC check on slots 486033778 through 486033780 matched the Python byte model on 864 of 864 non-vote transactions.
 
 ## Sample seven complete UTC days with Helius JSON-RPC
 
@@ -209,3 +209,9 @@ This offline adapter reads standard RPC records from stdin. It cannot authentica
 ### Register another source on the research page
 
 Place an approved logo under `public/providers/` and a sanitized version 1 snapshot in `public/`. Add a provider to `public/providers.json` with its unique ID, name, website, logo and services. Each service needs a dataset path, exact source string, link and coverage format (`mainnetWeek` or `laserStreamDay`). Use the weekly schema for a systematic RPC sample and the window schema for streamed blocks. Include the provider's requested credit and URL if applicable. The static build checks the source, network, schema version and commitment, then reads counts and dates from each dataset. Keep credentials, account arrangements and usage logs outside this public registry.
+
+### Disclose support for every published dataset
+
+Set `support` on each service in `public/providers.json` according to how that sample was obtained. Use `complimentary` for free infrastructure access, `self-funded` for access purchased by SolPQ, `sponsored` for financial research sponsorship and `community` for donated data or infrastructure. Confirm that SolPQ independently designed and conducted the study before using these disclosures. Use a separate service ID and dataset path when terms change. Mark historical entries `archived: true` to preserve their original disclosure without listing them as current studies.
+
+After exporting a public snapshot, run `pnpm disclosures --write` at the repository root. Review the JSON changes and run `pnpm build`. The build rejects missing or stale disclosures. Chart bylines take the dataset path and use its registered terms. Private reruns, local benchmark reports and raw CSV rows do not inherit SolPQ’s arrangements. Share the corresponding JSON and disclosure with any CSV.
