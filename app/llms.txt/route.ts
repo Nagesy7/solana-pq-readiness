@@ -30,6 +30,8 @@ Use /mainnet-week.json and /mainnet-week-slots.csv for the seven-day Helius RPC 
 
 For /research/#lookup-budget compare groups["lookup:2"] and groups["static:2"] in /mainnet-week.json or its highLoad subset. Divide over8192 or over12288 by measured within each group. Both include execution failures. The model inlines loaded addresses. These are different transaction populations, so the rates cannot establish a causal effect of address lookup tables.
 
+Use /research/#byte-study and /byte-study.json for the separate two-signer byte breakdown from consecutive LaserStream slots checked against Helius RPC. Divide component totals by the same cohort count for means. Do not add marginal percentiles, infer causality or pool these rows with the weekly sample.
+
 Use /research/#wire-pressure and /wire-pressure.json for the pinned 12 KiB overflow study and per-byte and per-CU fee estimates. Signer removal is a size-only counterfactual. Keep historical execution results, modeled overflow and estimated leader fees separate. Do not extrapolate the nine stress cases to mainnet.
 
 Use /research/#program-overflow for direct program calls. Compare windows independently. Optional programReplay in /mainnet-week.json groups transaction signatures, not proposal approvals. observedMinutes in /laserstream.json counts nonempty 60-second bins ending at windowEnd and cannot establish completeness.

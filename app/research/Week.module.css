@@ -158,3 +158,10 @@
   height: 100%;
   background: var(--mint);
 }
+.byteFilters,
+.root .byteTitle {
+  margin-top: var(--space-4);
+}
+.byteFilters button {
+  padding-inline: var(--space-2);
+}
