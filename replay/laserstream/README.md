@@ -275,6 +275,8 @@ node --import tsx src/fee-stress.ts --export
 
 Compare the compact JSON SHA-256 printed by selection with `manifestSha256`. The selection also includes a digest of the increasing slot array. Each RPC replay checks count, compute and both wire overflows against the original stream. Every selected block must reproduce a resource exclusion. The per-slot `cases` array follows the top-level scenario order. Original-wire controls packed all rows at both caps so the per-slot control is stored once. Add the registry disclosure with the root disclosure task after copying the exported JSON to public.
 
+For a reproducible offline sensitivity check that preserves observed order first and then compares stable fee-proxy and reversed orderings, see [fee-order-sensitivity.md](fee-order-sensitivity.md). It uses the same frozen 113 selected blocks and does not make scheduler or leader-policy claims.
+
 ### Two-signer byte breakdown
 
 [Wire byte breakdown](https://solpq.xyz/research/#byte-study) uses the last 1,000 slot rows of the December 26 export ending at slot 486338296. The slot range is consecutive, unlike the broader rolling sample. The study excludes votes and includes failed executions. We compare finalized RPC and LaserStream aggregates using the same rebuild code. A match checks the two inputs, and cannot establish validator acceptance.
