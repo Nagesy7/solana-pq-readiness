@@ -4,7 +4,6 @@
  * These are byte-level reference messages. They are never submitted to an RPC
  * node and deliberately do not model nonce-account state or device memory.
  */
-import { writeFileSync } from "node:fs";
 import { deepStrictEqual } from "node:assert";
 import {
   buildV2Transaction,
@@ -193,16 +192,4 @@ export async function nonceBufferReport() {
       "Byte counts describe serialized message and signed wire buffers only. They do not establish durable-nonce execution, hardware-wallet RAM, clear-signing support, account state, fees or validator acceptance.",
     shapes,
   };
-}
-
-async function main() {
-  const out = process.argv[2] ?? "public/nonce-buffer.json";
-  writeFileSync(out, JSON.stringify(await nonceBufferReport(), null, 2) + "\n");
-}
-
-if (process.argv[1]?.endsWith("nonce-buffer.ts")) {
-  main().catch((error: unknown) => {
-    console.error(error instanceof Error ? error.message : String(error));
-    process.exitCode = 1;
-  });
 }
