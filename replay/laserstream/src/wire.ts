@@ -159,6 +159,15 @@ export function decodeWireTransaction(raw: Uint8Array, rpcVersion?: unknown): De
   };
 }
 
+export interface MessageParts {
+  framing: number;
+  staticKeys: number;
+  loadedKeys: number;
+  instructionHeaders: number;
+  instructionIndexes: number;
+  instructionData: number;
+}
+
 export interface RebuiltMessage {
   /** Serialized TxV2 message bytes, or null when it cannot be encoded (>255 accounts/instructions). */
   message: Uint8Array | null;
@@ -167,7 +176,7 @@ export interface RebuiltMessage {
   instructions: number;
 }
 
-export function rebuildV2Message(d: DecodedTx, loaded: [Uint8Array[], Uint8Array[]]): RebuiltMessage {
+export function rebuildV2Message(d: DecodedTx, loaded: [Uint8Array[], Uint8Array[]], inspect?: (parts: MessageParts) => void): RebuiltMessage {
   const keys = d.staticKeys;
   const signers = d.numRequiredSignatures;
   let price: number | null = null;
@@ -242,6 +251,20 @@ export function rebuildV2Message(d: DecodedTx, loaded: [Uint8Array[], Uint8Array
     parts.push(...ix.data);
   }
   const message = Uint8Array.from(parts);
+  if (inspect) {
+    const loadedKeys = (writable.length + readonly.length) * 32;
+    const bytes = {
+      framing: 42 + config.length,
+      staticKeys: order.length * 32 - loadedKeys,
+      loadedKeys,
+      instructionHeaders: kept.length * 4,
+      instructionIndexes: kept.reduce((n, ix) => n + ix.accountIndexes.length, 0),
+      instructionData: kept.reduce((n, ix) => n + ix.data.length, 0),
+    };
+    if (Object.values(bytes).reduce((a, b) => a + b, 0) !== message.length)
+      throw Error("Message byte accounting mismatch");
+    inspect(bytes);
+  }
   return { message, messageBytes: message.length, accounts: order.length, instructions: kept.length };
 }
 

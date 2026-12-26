@@ -62,7 +62,10 @@ const sectionResults: Result[] = Object.entries(reportPages).flatMap(
   ([path, report]) =>
     Object.entries(report.sections).map(([id, title]) => ({
       title,
-      detail: report.name,
+      detail:
+        id === "byte-study"
+          ? "Research · Two signers, ALT addresses and instruction data"
+          : report.name,
       href: path + "#" + id,
       kind: "Section" as const,
     })),

@@ -30,6 +30,15 @@ function coverage(service: Service) {
         " modeled transactions",
     };
   }
+  if (service.coverage === "byteStudy")
+    return {
+      range: sample.firstTime.slice(0, 10) + " UTC",
+      total:
+        fmt(sample.blocks) +
+        " matched blocks · " +
+        fmt(sample.all.count) +
+        " two-signer transactions",
+    };
   if (service.coverage === "wirePressure")
     return {
       range: "Dec 19–26, 2026 UTC",

@@ -438,6 +438,8 @@ function LookupBudget({
         workloads, so the gap cannot measure the effect of adding a lookup table
         to the same transaction.{" "}
         <a href="/mainnet-week.json">Weekly data (JSON) ↗</a>
+        {" · "}
+        <a href="#byte-study">See the modeled byte breakdown ↓</a>
       </p>
     </section>
   );

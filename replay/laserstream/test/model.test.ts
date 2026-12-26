@@ -194,3 +194,20 @@ test("incremental block reports retain slot order and count decode errors separa
   assert.equal(bench.totals.nonVoteTransactions,2);
   assert.equal(bench.totals.voteTransactions,0);
 });
+
+test("byte study reconciles rebuilt messages and inlined addresses", () => {
+  let inspected = 0;
+  for (const f of Object.values(fixtures)) {
+    const tx = input(f);
+    const decoded = decodeWireTransaction(tx.raw, tx.rpcVersion);
+    const loaded = decoded.altResolvedAccounts;
+    rebuildV2Message(decoded, [tx.meta.loadedWritable, tx.meta.loadedReadonly], (parts) => {
+      inspected++;
+      assert.equal(parts.loadedKeys, loaded * 32);
+      assert.equal(parts.staticKeys, (f.expected.accounts - loaded) * 32);
+      assert.equal(parts.instructionHeaders, f.expected.instructions * 4);
+      assert.equal(Object.values(parts).reduce((a,b) => a+b, 0), f.expected.message_bytes);
+    });
+  }
+  assert.equal(inspected, Object.keys(fixtures).length);
+});

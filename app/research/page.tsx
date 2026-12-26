@@ -1,3 +1,4 @@
+import ByteStudy from "./ByteStudy";
 import WirePressure from "./WirePressure";
 import Week from "./Week";
 import Providers, { ProviderByline } from "./Providers";
@@ -63,6 +64,7 @@ export default function Page() {
         }}
       />
       <LaserStream />
+      <ByteStudy />
       <WirePressure />
       <ValidatorSpeed />
       <BlockCapacity />
