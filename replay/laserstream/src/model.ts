@@ -32,6 +32,7 @@ export interface TxInput {
   raw: Uint8Array;
   rpcVersion?: unknown;
   meta: {
+    computeUnitsConsumed?: number;
     err: unknown;
     preBalances: Array<number | string>;
     postBalances: Array<number | string>;
@@ -65,7 +66,7 @@ export function isVote(d: DecodedTx): boolean {
 }
 
 /** Returns null for vote transactions (excluded, as in the study). */
-export function measureTx(index: number, tx: TxInput): TxRow | null {
+export function measureTx(index: number, tx: TxInput, scope: "accounts" | "instructions" = "accounts"): TxRow | null {
   const d = decodeWireTransaction(tx.raw, tx.rpcVersion);
   if (isVote(d)) return null;
   const loaded: [Uint8Array[], Uint8Array[]] = [tx.meta.loadedWritable, tx.meta.loadedReadonly];
@@ -79,7 +80,8 @@ export function measureTx(index: number, tx: TxInput): TxRow | null {
   if (!counts) throw new Error("Missing signer balances");
   const { oneOff, unfunded } = counts;
   const every = [...d.staticKeys, ...loaded[0], ...loaded[1]];
-  const programs = [...new Set(every.map((k) => IDS.get(hex(k))).filter((x): x is string => !!x))].sort();
+  const keys = scope === "accounts" ? every : d.instructions.map(ix => every[ix.programIdIndex]);
+  const programs = [...new Set(keys.map((k) => IDS.get(hex(k))).filter((x): x is string => !!x))].sort();
   const sizes = {} as Record<Scenario, number | null>;
   for (const s of SCENARIOS) {
     sizes[s] = rebuilt.messageBytes === null ? null : modeledSize(rebuilt.messageBytes, pqSigners(s, n, oneOff, unfunded), n);

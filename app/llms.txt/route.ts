@@ -22,6 +22,10 @@ SolPQ publishes evidence about post-quantum transaction compatibility across the
 
 Use /pulse/?category=interop and /pulse.json for published runs. In /interop.json, reviewedRetests contains per-wire SDK outcomes and current lockfile matches. readerProbe covers a pinned Allbridge method with simulated HTTP replies. Use readerComparison.variants to compare the locked SDK, the preview and an in-memory V2 decoder change on the same fixtures. Only the locked run represents the pinned reader with its original dependency. These replays cannot establish full application behavior or network acceptance.
 
+## Mainnet capacity
+
+Use /laserstream.json and /research/#helius-mainnet for finalized mainnet samples powered by Helius LaserStream. Report the first and last observed block times, block count and measured denominator. The 24-hour and 7-day windows may contain the same partial sample. Wire sizes, data shreds and packing are modeled. Program rows count direct instructions once per transaction per tracked program and may overlap.
+
 ## Check ecosystem progress
 
 Read progress in /sync.json for transaction projects, direct V2 results, lockfile coverage and Edgenet source matches. Each cohort links to its filtered index. An SDK pass does not establish application support. Compare observedAt with collectedAt before citing deployment evidence.

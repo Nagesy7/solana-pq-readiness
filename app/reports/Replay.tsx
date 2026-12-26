@@ -484,6 +484,9 @@ export default function Replay() {
           overflow rates or validator acceptance.
         </p>
         <p className="replay-footnote replay-files">
+          <a href="/research/#helius-mainnet">
+            Finalized mainnet sample · Powered by Helius LaserStream →
+          </a>
           <a href={source + "/tree/main/replay/laserstream"}>
             Sample blocks with Helius RPC or LaserStream ↗
           </a>

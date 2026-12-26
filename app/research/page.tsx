@@ -1,3 +1,4 @@
+import LaserStream from "./LaserStream";
 import manifest from "../../data/benchmarks.json";
 import { reportPages } from "../../lib/sections";
 import { pageMetadata } from "../../lib/site";
@@ -32,6 +33,7 @@ export default function Page() {
       }}
     >
       <BenchmarkIndex />
+      <LaserStream />
       <ValidatorSpeed />
       <BlockCapacity />
       <Fees />

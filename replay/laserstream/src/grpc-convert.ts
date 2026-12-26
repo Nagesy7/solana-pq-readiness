@@ -38,6 +38,7 @@ export interface GrpcTxInfo {
   index?: unknown;
   transaction?: { signatures?: Bytes[]; message?: GrpcMessage | null } | null;
   meta?: {
+    computeUnitsConsumed?: unknown;
     err?: { err?: Bytes } | null;
     preBalances?: unknown[];
     postBalances?: unknown[];
@@ -117,6 +118,7 @@ export function grpcTxToInput(info: GrpcTxInfo): TxInput {
     raw,
     rpcVersion: version,
     meta: {
+      ...(meta.computeUnitsConsumed != null ? { computeUnitsConsumed: num(meta.computeUnitsConsumed) } : {}),
       err: meta.err ? toBytes(meta.err.err) : null,
       preBalances: (meta.preBalances ?? []).map((x) => String(x)),
       postBalances: (meta.postBalances ?? []).map((x) => String(x)),
