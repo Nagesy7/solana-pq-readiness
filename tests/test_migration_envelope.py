@@ -18,7 +18,8 @@ class MigrationEnvelopeTests(unittest.TestCase):
         sponsor = SAVED["models"]["shared_sponsor"]["shape"]
         self.assertEqual(unique["requested_compute_units"], migration.REGISTER_CU)
         self.assertEqual(unique["entry_bytes"], migration.REGISTER_BYTES + migration_envelope.ENTRY_OVERHEAD)
-        self.assertEqual(sponsor["requested_compute_units"], migration.REGISTER_CU + migration.SIGNATURE_CU)
+        self.assertEqual(sponsor["requested_compute_units"], migration.REGISTER_CU + migration.SIGNATURE_CU + migration.WRITE_LOCK_CU)
+        self.assertEqual(sponsor["entry_bytes"], migration.REGISTER_BYTES + 64 + 32 + migration_envelope.ENTRY_OVERHEAD)
         self.assertEqual(sponsor["shared_account_compute_units"], sponsor["requested_compute_units"])
 
     def test_shared_sponsor_is_limited_by_the_per_account_compute_limit(self):
@@ -28,11 +29,10 @@ class MigrationEnvelopeTests(unittest.TestCase):
 
     def test_residual_bounds_never_exceed_the_reserved_quota(self):
         for model in SAVED["models"].values():
-            for field in model["after_aggregate_registrations"].values():
-                for share, values in field.items():
-                    self.assertLessEqual(values["0"], values["50"])
-                    self.assertLessEqual(values["50"], values["100"])
-                    self.assertLessEqual(values["100"], model["dedicated_quota_registrations"][share])
+            for share, values in model["after_requested_aggregate_registrations"].items():
+                self.assertLessEqual(values["0"], values["50"])
+                self.assertLessEqual(values["50"], values["100"])
+                self.assertLessEqual(values["100"], model["dedicated_quota_registrations"][share])
 
 
 if __name__ == "__main__":

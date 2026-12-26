@@ -23,18 +23,16 @@ ENTRY_OVERHEAD = 56
 REGISTER = {
     "unique_payer": {
         "requested_compute_units": migration.REGISTER_CU,
-        "charged_compute_units": migration.REGISTER_CU,
         "entry_bytes": migration.REGISTER_BYTES + ENTRY_OVERHEAD,
         "shared_account_compute_units": None,
     },
-    # This sensitivity case adds one sponsor signature and treats that signer as
-    # a shared writable account.  It is an upper bound because scheduler locks
-    # and account layout are intentionally outside this aggregate model.
+    # This sensitivity case adds one sponsor signature and a third writable
+    # static account. It is an upper bound because scheduler locks and account
+    # layout are intentionally outside this aggregate model.
     "shared_sponsor": {
-        "requested_compute_units": migration.REGISTER_CU + migration.SIGNATURE_CU,
-        "charged_compute_units": migration.REGISTER_CU + migration.SIGNATURE_CU,
-        "entry_bytes": migration.REGISTER_BYTES + 64 + ENTRY_OVERHEAD,
-        "shared_account_compute_units": migration.REGISTER_CU + migration.SIGNATURE_CU,
+        "requested_compute_units": migration.REGISTER_CU + migration.SIGNATURE_CU + migration.WRITE_LOCK_CU,
+        "entry_bytes": migration.REGISTER_BYTES + 64 + 32 + ENTRY_OVERHEAD,
+        "shared_account_compute_units": migration.REGISTER_CU + migration.SIGNATURE_CU + migration.WRITE_LOCK_CU,
     },
 }
 
@@ -107,19 +105,16 @@ def build():
             for share in SHARES
         }
         residual = {}
-        for field in ("requested_compute_remaining", "charged_compute_remaining"):
-            by_share = {}
-            for share in SHARES:
-                values = [
-                    min(
-                        capacity(limits["compute_units"], limits["entry_bytes"], shape, limits, share),
-                        capacity(row[field], row["entry_bytes_remaining"], shape, limits),
-                    )
-                    for row in blocks
-                ]
-                by_share[str(share)] = quantiles(values)
-            residual[field] = by_share
-        models[name] = {"shape": shape, "dedicated_quota_registrations": quota, "after_aggregate_registrations": residual}
+        for share in SHARES:
+            values = [
+                min(
+                    capacity(limits["compute_units"], limits["entry_bytes"], shape, limits, share),
+                    capacity(row["requested_compute_remaining"], row["entry_bytes_remaining"], shape, limits),
+                )
+                for row in blocks
+            ]
+            residual[str(share)] = quantiles(values)
+        models[name] = {"shape": shape, "dedicated_quota_registrations": quota, "after_requested_aggregate_registrations": residual}
     return {
         "schema_version": 1,
         "kind": "offline_migration_campaign_capacity_envelope",
@@ -145,7 +140,7 @@ def build():
         },
         "interpretation": {
             "dedicated_quota": "Integer registrations fitting in an independent compute-and-entry-byte fraction of one block.",
-            "after_aggregate": "Arithmetic registrations that fit after the frozen aggregate transaction totals, capped by the requested quota. Requested and charged compute are separate bounds.",
+            "after_requested_aggregate": "Arithmetic registrations that fit after the frozen requested-compute and entry-byte aggregates, capped by the requested quota. Charged-compute residual is context only and is never used as an admission count.",
             "does_not_estimate": [
                 "active wallets or campaign participation",
                 "fees, rank, arrival, inclusion, or transaction delay",
