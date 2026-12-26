@@ -189,10 +189,9 @@ test("frozen RPC and stream intervals reproduce coverage and verified slots", as
   await expect(area).toContainText(
     c.returnedNotSampled.toLocaleString("en-US"),
   );
-  await expect(area.getByRole("link")).toHaveAttribute(
-    "href",
-    "/stream-coverage.json",
-  );
+  await expect(
+    area.getByRole("link", { name: /Download slot ranges/ }),
+  ).toHaveAttribute("href", "/stream-coverage.json");
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
     320,
   );
