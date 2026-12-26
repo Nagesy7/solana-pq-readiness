@@ -81,7 +81,7 @@ jobs:
       - name: Compare the pinned Allbridge reader with the preview and V2 decoder
         run: node compat/apps/allbridge.mjs --compare
 
-  site:
+  site-build:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -99,19 +99,60 @@ jobs:
           pnpm install --frozen-lockfile --ignore-scripts
       # next build type-checks too, but through the TypeScript API it drops *.spec.ts diagnostics,
       # so tsc checks the whole tsconfig.json after it (next build has generated .next/types).
-      - name: Build and type-check the site while installing the browser
+      - name: Build and type-check the site
         run: |
-          timeout -k 10 300 pnpm exec playwright install --with-deps --only-shell --no-progress chromium \
-            > "$RUNNER_TEMP/browser.log" 2>&1 < /dev/null &
-          browser_pid=$!
-          trap 'kill "$browser_pid" 2>/dev/null || true' EXIT
           pnpm build
           python3 scripts/check_public.py --export out
           pnpm exec tsc --noEmit
-          status=0
-          wait "$browser_pid" || status=$?
-          trap - EXIT
-          cat "$RUNNER_TEMP/browser.log" || true
-          exit "$status"
+      - name: Archive the checked static site
+        run: tar -C out -czf "$RUNNER_TEMP/solpq-site.tar.gz" .
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: solpq-site-${{ github.sha }}
+          path: ${{ runner.temp }}/solpq-site.tar.gz
+          retention-days: 1
+          if-no-files-found: error
+
+  site-browser:
+    needs: site-build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0 # tests read the pinned scanner commit
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - name: Install test dependencies and Chromium
+        run: |
+          corepack enable
+          pnpm install --frozen-lockfile --ignore-scripts
+          pnpm exec playwright install --with-deps --only-shell --no-progress chromium
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: solpq-site-${{ github.sha }}
+          path: ${{ runner.temp }}
+      - name: Restore the checked static site
+        run: |
+          mkdir -p out
+          tar -C out -xzf "$RUNNER_TEMP/solpq-site.tar.gz"
       - name: Test the site in a browser
-        run: pnpm exec playwright test
+        run: pnpm exec playwright test --shard=${{ matrix.shard }}/2
+
+  site:
+    if: always()
+    needs: [site-build, site-browser]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Require the site build and every browser shard
+        run: |
+          test "${{ needs.site-build.result }}" = success
+          test "${{ needs.site-browser.result }}" = success
