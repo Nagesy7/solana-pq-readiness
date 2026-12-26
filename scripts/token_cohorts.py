@@ -42,7 +42,7 @@ def checked_row(row):
         raise ValueError("unexpected row shape")
     if (
         not isinstance(row["signers"], int) or row["signers"] < 1
-        or not isinstance(row["version"], (int, str))
+        or type(row["version"]) is bool or row["version"] not in ("legacy", 0, 1)
         or not isinstance(row["succeeded"], bool)
         or not isinstance(row["bytes"], int) or row["bytes"] <= 0
         or not all(isinstance(row[name], int) and row[name] >= 0 for name in ("oneOffSigners", "unfundedSigners", "altAddressesInlined"))
@@ -69,10 +69,12 @@ def checked_row(row):
     return row
 
 
-def load(input_dir):
+def load(input_dir, pins=None):
     slots = json.loads((input_dir / "slots.json").read_text())
     if not isinstance(slots, list) or len(slots) != 200 or len(set(slots)) != 200:
         raise ValueError("expected 200 unique fixed slots")
+    if pins is not None and slots != list(pins):
+        raise ValueError("slot order differs from frozen sample")
     grouped = {name: [] for name in WINDOWS}
     hashes = []
     for slot in slots:
@@ -81,7 +83,10 @@ def load(input_dir):
         memberships = [name for name, (lo, hi) in WINDOWS.items() if lo <= slot <= hi]
         if len(memberships) != 1:
             raise ValueError("slot outside paired windows")
-        payload = json.loads((input_dir / f"{slot}.json").read_text())
+        raw = (input_dir / f"{slot}.json").read_bytes()
+        if pins is not None and hashlib.sha256(raw).hexdigest() != pins[slot]:
+            raise ValueError(f"changed sample for slot {slot}")
+        payload = json.loads(raw)
         if payload.get("slot") != slot or not isinstance(payload.get("hash"), str) or not payload["hash"]:
             raise ValueError("slot identity or block hash mismatch")
         hashes.append(payload["hash"])
@@ -107,6 +112,9 @@ def classify(row):
         "pump_excluding_token": PUMP in row["programs"] and not direct,
         "succeeded" if row["succeeded"] else "failed": True,
         "signers_" + bucket_signers(row["signers"]): True,
+        "direct_token_first_burn": direct and row["tags"][0][1] == 8,
+        "direct_token_first_burn_four_signers": direct and row["tags"][0][1] == 8 and row["signers"] == 4,
+        "direct_token_other_shapes": direct and not (row["tags"][0][1] == 8 and row["signers"] == 4),
         "direct_token_overlap": direct and len(row["programs"]) > 1,
     }
 
@@ -115,9 +123,8 @@ def counts(rows):
     output = defaultdict(Counter)
     for row in rows:
         for name, include in classify(row).items():
-            if include:
-                output[name]["count"] += 1
-                output[name]["over12288"] += row["bytes"] > 12288
+            output[name]["count"] += int(include)
+            output[name]["over12288"] += int(include and row["bytes"] > 12288)
     return {
         name: {"count": values["count"], "over12288": values["over12288"], "rate": rate(values["over12288"], values["count"])}
         for name, values in sorted(output.items())
@@ -164,8 +171,8 @@ def matched(early, late, detailed):
     }
 
 
-def study(input_dir):
-    windows, slots, hashes = load(input_dir)
+def study(input_dir, pins=None):
+    windows, slots, hashes = load(input_dir, pins)
     return {
         "schemaVersion": 1,
         "scope": "Offline paired direct-invocation cohort description. No causal program attribution.",
@@ -193,8 +200,14 @@ def main():
     parser.add_argument("--input-dir", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
+    path = Path(__file__).resolve().parents[1] / "replay/laserstream/fixtures/token-slots.json"
+    manifest = path.read_bytes().strip()
+    if hashlib.sha256(manifest).hexdigest() != "06b0fdbbc876d2fb26fe9d9e2dc9cd5af9f0f86fccbdab7a3bd0477476a64a02":
+        raise ValueError("changed frozen manifest")
+    result = study(args.input_dir, dict(json.loads(manifest)))
+    result["sample"]["manifestSha256"] = hashlib.sha256(manifest).hexdigest()
     with args.output.open("x") as target:
-        json.dump(study(args.input_dir), target, indent=2, sort_keys=True)
+        json.dump(result, target, indent=2, sort_keys=True)
         target.write("\n")
 
 

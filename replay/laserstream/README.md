@@ -251,6 +251,8 @@ The fetch requests 6,168 finalized blocks plus any retries. The 5,164 weekly ove
 
 `signatureSlotLowerBound` is an arithmetic histogram for the over-12-KiB rows. It holds each message fixed and computes `ceil((pqBytes - 12288) / 3734)`. Rows whose result would remove every signer are reported separately. It cannot establish that an observed signer is removable, or that modifying a transaction would preserve authority, account addresses, CPI behavior, rent, compute, or execution.
 
+[Compare direct Token-2022 transactions](token-cohorts.md) across two 100-block samples, including matching by signer count and instruction.
+
 ### Interpretation
 
 - **Eligibility.** The Dec 19–25 UTC midpoint sample has 10,076 available blocks. Re-fetch the 5,164 with at least one all-signer overflow above 12,288 bytes. Check the original non-vote count, execution CU and overflows at both limits. Include failed transactions. Match programs only on direct calls and classify ordered [Token-2022 instruction tags](https://docs.rs/spl-token-2022-interface/latest/src/spl_token_2022_interface/instruction.rs.html). A tag describes an attempted operation, including in a transaction that failed earlier. Each sequence family accepts exact repetitions and ignores unrelated programs. A transaction can invoke multiple programs.

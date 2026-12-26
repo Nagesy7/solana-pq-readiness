@@ -15,7 +15,7 @@ def row(slot, token=True, over=False, signers=1, tag=1, succeeded=True):
     programs = ["Token-2022"] if token else ["Pump.fun"]
     return {
         "signers": signers,
-        "version": 2,
+        "version": 0,
         "oneOffSigners": 0,
         "unfundedSigners": 0,
         "messageBytes": 100,
@@ -41,6 +41,21 @@ class TokenCohortsTests(unittest.TestCase):
                 mutate(payload)
             (path / f"{slot}.json").write_text(json.dumps(payload))
         return directory, path
+
+    def test_changed_frozen_rows_are_rejected(self):
+        directory, path = self.make_input()
+        self.addCleanup(directory.cleanup)
+        slots = json.loads((path / "slots.json").read_text())
+        with self.assertRaisesRegex(ValueError, "changed sample"):
+            cohorts.study(path, dict.fromkeys(slots, "0" * 64))
+
+    def test_only_first_direct_instruction_classifies_burn(self):
+        burn = row(0, tag=8, signers=4, over=True)
+        other = row(0, tag=12, signers=4, over=True)
+        other["tags"].append([1, 8])
+        counts = cohorts.counts([burn, other])
+        self.assertEqual(counts["direct_token_first_burn_four_signers"]["count"], 1)
+        self.assertEqual(counts["direct_token_other_shapes"]["count"], 1)
 
     def test_builds_pooled_matched_rates_and_overlap(self):
         directory, path = self.make_input()
