@@ -399,3 +399,34 @@
 .outcomes b[data-pass="true"] {
   color: var(--mint);
 }
+
+.coverage,
+.lock {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  min-height: var(--target);
+  font-size: var(--text-label);
+  overflow-wrap: anywhere;
+}
+.coverage {
+  border-top: 1px solid var(--line);
+  padding: var(--space-2) 0;
+}
+.coverage span {
+  color: var(--soft);
+}
+.coverage a {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target);
+}
+.lock {
+  justify-content: space-between;
+  padding: var(--space-2) 0;
+}
+.lock + .lock {
+  border-top: 1px solid var(--line);
+}

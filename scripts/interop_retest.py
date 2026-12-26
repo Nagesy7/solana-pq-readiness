@@ -111,8 +111,8 @@ def affected_records(target):
     return [record["repo"] for record in records if record.get("package") in packages]
 
 
-def exact_retest_leads(target, version):
-    """Return current lockfile leads for one exact SDK version.
+def current_locks(target):
+    """Return current lockfile leads for a target SDK.
 
     Matching evidence identifies a project that merits an application retest.
     It does not transfer a library verdict to the application. The score row
@@ -141,7 +141,7 @@ def exact_retest_leads(target, version):
             or record.get("package") != target["package"]
             or test.get("version") != record.get("tested_version")
             or record.get("status") not in ("single", "multiple")
-            or version not in record.get("versions", [])
+            or not isinstance(record.get("versions"), list)
         ):
             continue
         leads.append(
@@ -155,6 +155,24 @@ def exact_retest_leads(target, version):
             }
         )
     return sorted(leads, key=lambda lead: lead["repo"].lower())
+
+
+def exact_retest_leads(target, version):
+    return [lead for lead in current_locks(target) if version in lead["versions"]]
+
+
+def locked_versions(target):
+    """Match the exact versions in the website queue, once per SDK build."""
+    return sorted({
+        version
+        for lead in current_locks(target)
+        for version in lead["versions"]
+        if isinstance(version, str) and VERSION.fullmatch(version)
+    })
+
+
+# 1.87.6 imports dist/lib/client, missing in newer 7.x releases.
+INSTALL_PINS = {("@solana/web3.js", "1.87.6"): "rpc-websockets@7.5.1"}
 
 
 def run_probe(target, version, runner=subprocess.run):
@@ -175,6 +193,7 @@ def run_probe(target, version, runner=subprocess.run):
         )
         (work / "wires.json").write_text((ROOT / "compat" / "wires.json").read_text())
         clean_env = minimal_env(work)
+        pin = INSTALL_PINS.get((target["package"], version))
         try:
             install = runner(
                 [
@@ -185,6 +204,7 @@ def run_probe(target, version, runner=subprocess.run):
                     "--no-fund",
                     "--package-lock=false",
                     "{}@{}".format(target["package"], version),
+                    *([pin] if pin else []),
                 ],
                 cwd=work,
                 text=True,
@@ -212,11 +232,12 @@ def run_probe(target, version, runner=subprocess.run):
         except (OSError, subprocess.TimeoutExpired) as error:
             return incomplete_run(target, version, f"probe unavailable: {error}")
         if done.returncode:
-            return incomplete_run(
-                target,
-                version,
-                "probe failed: " + done.stderr[-300:].strip(),
+            # The tail of a Node stack often contains only frames and a version.
+            reason = next(
+                (line for line in done.stderr.splitlines() if re.match(r"^\w*Error(?: \[.*?\])?:", line)),
+                done.stderr.strip(),
             )
+            return incomplete_run(target, version, "probe failed: " + reason[:300])
         try:
             run = json.loads(done.stdout)
         except (json.JSONDecodeError, TypeError) as error:
@@ -247,6 +268,8 @@ def validate_run(target, version, run):
         diagnostics.append("probe reported a different package")
     if run.get("version") != version:
         diagnostics.append("probe reported a different version")
+    if run.get("installPin") != INSTALL_PINS.get((target["package"], version)):
+        diagnostics.append("probe reported a different dependency pin")
     outcomes = run.get("outcomes")
     if not isinstance(outcomes, list):
         diagnostics.append("probe did not report outcomes")
@@ -389,7 +412,9 @@ def result(target, versions, fetch=urlopen, runner=subprocess.run, release_info=
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--package", action="append", default=[])
-    parser.add_argument("--version", action="append", default=[])
+    selection = parser.add_mutually_exclusive_group()
+    selection.add_argument("--version", action="append", default=[])
+    selection.add_argument("--locked", action="store_true", help="Include every exact version in current application lockfiles")
     parser.add_argument("--metadata-only", action="store_true")
 
     parser.add_argument("--fail-on-regression", action="store_true")
@@ -398,6 +423,10 @@ def main():
     targets = [
         t for t in load_targets() if not args.package or t["package"] in args.package
     ]
+    if args.locked and args.metadata_only:
+        parser.error("--locked requires a replay")
+    if args.locked and (not RESOLVED.exists() or not SCOREBOARD.exists()):
+        parser.error("--locked requires dependency evidence and the scoreboard")
     if any(not VERSION.fullmatch(v) for v in args.version):
         parser.error("supply an exact npm version")
     if args.version and len(targets) != 1:
@@ -438,7 +467,8 @@ def main():
                 }
             )
         else:
-            report["runs"].append(result(target, args.version, release_info=latest))
+            versions = locked_versions(target) if args.locked else args.version
+            report["runs"].append(result(target, versions, release_info=latest))
     encoded = json.dumps(report, indent=2) + "\n"
     if args.output:
         args.output.write_text(encoded)

@@ -1,5 +1,6 @@
 import { resolved, type Resolved } from "./resolved";
 import { resolutionHref } from "./retest";
+import { reviewedRetests } from "./reviewed";
 import { matrix } from "./interop-report";
 
 const packages = ["@solana/web3.js", "@solana/kit"];
@@ -46,6 +47,9 @@ export function lockedReleases(rows: Resolved[]) {
     .map(({ sdk, version, projects }) => {
       const id = "locked-" + sdk.slice(8) + "-" + version;
       const build = matrix.find((m) => m.sdk === sdk && m.version === version);
+      const reviewed = reviewedRetests.find(
+        (r) => r.sdk === sdk && r.version === version,
+      );
       const single = projects.filter((p) => p.status === "single").length;
       return {
         sdk,
@@ -56,6 +60,16 @@ export function lockedReleases(rows: Resolved[]) {
         id,
         href: "/interop/#" + id,
         inMatrix: Boolean(build),
+        review: reviewed
+          ? {
+              href: reviewed.href,
+              run: reviewed.run,
+              testedAt: reviewed.testedAt,
+              v2: reviewed.v2,
+              controls: reviewed.controls,
+              notes: reviewed.notes,
+            }
+          : null,
         command:
           "python3 scripts/interop_retest.py --package " +
           sdk +
@@ -73,3 +87,23 @@ export function lockedReleases(rows: Resolved[]) {
     );
 }
 export const retestQueue = lockedReleases(resolved);
+
+const gaps = retestQueue.filter((r) => !r.review);
+export const retestCoverage = {
+  command:
+    "python3 scripts/interop_retest.py --locked --fail-on-regression --output interop-retest.json",
+  total: retestQueue.length,
+  reviewed: retestQueue.length - gaps.length,
+  remaining: gaps.length,
+  next: gaps[0]?.href ?? null,
+};
+
+// Pass only the exact matches to the browser. The full queue uses server-only evidence.
+export const projectLocks = resolved.map((row) => ({
+  ...row,
+  releases: retestQueue
+    .filter((r) =>
+      r.projects.some((p) => p.repo === row.repo && p.commit === row.commit),
+    )
+    .map(({ sdk, version, href, review }) => ({ sdk, version, href, review })),
+}));

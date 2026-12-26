@@ -1,14 +1,13 @@
 "use client";
 import reader from "../../data/allbridge-reader.json";
 import { useState, useCallback } from "react";
-import type { Resolved } from "../../lib/resolved";
 import { evidenceLabels } from "../../lib/evidence-labels";
-import { retestPlan } from "../../lib/retest";
+import { retestPlan, type ProjectLock } from "../../lib/retest";
 import Command from "../CopyCommand";
 import { useSyncLocation } from "../sync/useSyncLocation";
 import s from "./interop.module.css";
 const empty = { repo: "", family: "", evidence: "", q: "" };
-export default function Dependencies({ rows }: { rows: Resolved[] }) {
+export default function Dependencies({ rows }: { rows: ProjectLock[] }) {
   const [state, set] = useState(empty);
   const ready = useSyncLocation(
     useCallback(
@@ -163,6 +162,28 @@ export default function Dependencies({ rows }: { rows: Resolved[] }) {
             )}
             {row.versions.length > 0 && !row.versions.includes(row.version) && (
               <p>The version tested differs from the versions listed here.</p>
+            )}
+            {plan.releases.length > 0 && (
+              <div className={s.next}>
+                <h3>SDK evidence for locked versions</h3>
+                {plan.releases.map(({ sdk, version, review, href }) => (
+                  <a key={href} className={s.lock} href={review?.href ?? href}>
+                    <code>
+                      {sdk}@{version}
+                    </code>
+                    <span>
+                      {review
+                        ? review.v2 +
+                          " V2 · " +
+                          review.controls +
+                          " controls · " +
+                          review.testedAt.slice(0, 10)
+                        : "View retest command"}{" "}
+                      →
+                    </span>
+                  </a>
+                ))}
+              </div>
             )}
             {row.importers.length > 0 && (
               <details>

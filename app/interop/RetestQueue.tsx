@@ -1,5 +1,4 @@
-import { reviewedRetests } from "../../lib/reviewed";
-import { retestQueue } from "../../lib/retest-queue";
+import { retestCoverage, retestQueue } from "../../lib/retest-queue";
 import Command from "../CopyCommand";
 import s from "./interop.module.css";
 
@@ -14,11 +13,34 @@ export default function RetestQueue() {
         <a href="/interop.json">Download evidence ↓</a>
       </div>
       <p>
-        {projects.size} projects list {retestQueue.length} distinct Kit or
-        web3.js releases in their lockfiles. Start with the versions shared by
-        the most projects. A project can appear under several versions. Confirm
-        which one its reader imports before attributing a result.
+        {projects.size} projects list {retestCoverage.total} Kit or web3.js
+        versions. The queue ranks versions by project count. A lockfile can
+        include several versions. Confirm which one the application imports.
       </p>
+      <div className={s.coverage}>
+        <strong>
+          {retestCoverage.reviewed} of {retestCoverage.total} versions reviewed
+        </strong>
+        {retestCoverage.remaining > 0 && (
+          <span>{retestCoverage.remaining} awaiting SDK retests</span>
+        )}
+        {retestCoverage.next && (
+          <a href={retestCoverage.next}>Next unreviewed version ↓</a>
+        )}
+      </div>
+      <details className={s.next}>
+        <summary>Retest all locked versions</summary>
+        <p>
+          Run this in a disposable SolPQ checkout without credentials. It tests
+          each locked SDK version alongside npm latest and the pinned
+          references. Review the JSON results before updating evidence.
+        </p>
+        <Command
+          block
+          label="Retest locked SDKs"
+          text={retestCoverage.command}
+        />
+      </details>
       <div className={s.panel}>
         {retestQueue.map((r) => (
           <details key={r.id} className={s.queue}>
@@ -34,20 +56,24 @@ export default function RetestQueue() {
                 {r.single} single · {r.multiple} multi-version
               </span>
               <small>
-                {r.inMatrix ? "In release matrix" : "Outside matrix"}
+                {r.review
+                  ? "Reviewed · " + r.review.v2 + " V2"
+                  : "Awaiting retest"}
               </small>
             </summary>
             <div id={r.id} className={s.queueBody}>
               <h3>
                 {r.sdk}@{r.version}
               </h3>
-              {reviewedRetests
-                .filter((t) => t.sdk === r.sdk && t.version === r.version)
-                .map((t) => (
-                  <a href={t.href} key={t.href}>
-                    Reviewed SDK retest · {t.v2} V2 passes ↑
-                  </a>
-                ))}
+              {r.review && (
+                <a href={r.review.href}>
+                  Reviewed {r.review.testedAt.slice(0, 10)} · {r.review.v2} V2 ·{" "}
+                  {r.review.controls} controls ↑
+                </a>
+              )}
+              {r.inMatrix && (
+                <a href="/interop/#release-matrix">In release matrix ↑</a>
+              )}
               <p>
                 Run in a clean SolPQ checkout without credentials. This tests
                 the SDK alongside npm latest and the pinned references. Open a

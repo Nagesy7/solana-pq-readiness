@@ -250,11 +250,15 @@ python3 scripts/validator_deployments.py
 python3 scripts/interop_retest.py --package @solana/kit --version 8.7.0 --fail-on-regression --output /tmp/interop-retest.json
 ```
 
-The [retest queue](https://solpq.xyz/interop/#retest-queue) ranks exact Kit and web3.js lockfile versions by distinct project count. In [Interop JSON](https://solpq.xyz/interop.json), use `retestQueue[].projects` for project commits, lockfile status and retest links. A multi-version project can appear in more than one group. The command runs SDK code, including npm latest and the pinned references. Use an isolated environment without credentials. Check the application separately.
+The [retest queue](https://solpq.xyz/interop/#retest-queue) ranks exact Kit and web3.js lockfile versions by distinct project count. In [Interop JSON](https://solpq.xyz/interop.json), use `retestQueue[].projects` for project commits, lockfile status and retest links. The `retestCoverage` object gives counts, the next unreviewed version link and the batch command. Use `dependencies[].retest.releases` for exact lockfile matches. A null `review` means the release has no reviewed retest. A multi-version project can appear in more than one group. The command runs SDK code, including npm latest and the pinned references. Use an isolated environment without credentials. Check the application separately.
+
+To replay all locked versions, run `python3 scripts/interop_retest.py --locked --fail-on-regression --output /tmp/interop-retest.json` or select **locked** in the manual workflow. Optionally select one package and leave the version blank. Each build runs once alongside the latest and reference builds. The daily job keeps its existing scope.
 
 Both collectors accept `--check` for offline validation. The graph covers projects with an indirect library failure and no direct reader test. It checks root pnpm, npm, Yarn and Cargo locks and Go requirements at the indexed commit. A matching version identifies a retest candidate. Multiple versions can belong to different workspaces. Go can select a higher version. Test the application before changing its verdict.
 
 [Retests](.github/workflows/interop-retest.yml) run daily, manually or on a `solpq-sdk-release` repository dispatch with `package` and `version` in the client payload. The daily run checks npm latest for Kit and web3.js alongside [pinned references](data/interop-retest-targets.json). It compares individual fixture passes, flags lost passes and retains a JSON artifact for 30 days. An incomplete probe fails separately. Review the artifact before refreshing published results or scores.
+
+The importer rejects incomplete builds. For a complete run, `baselineGap` identifies fixtures that failed on a build and passed on its baseline in the same run. An older version can trigger the regression gate this way. The web3.js 1.87.6 probe pins `rpc-websockets@7.5.1` because newer 7.x packages removed a module path that this SDK imports. The artifact records the resolved pin in `installPin`.
 
 ### Publish reviewed evidence
 

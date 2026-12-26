@@ -62,6 +62,7 @@ def load_artifact(path):
             raise ValueError("artifact has no completed SDK builds")
         required = {target["baseline"], target["preview"], latest}
         seen = set()
+        first = len(rows)
         for run in runs:
             if not isinstance(run, dict) or run.get("complete") is not True:
                 raise ValueError("artifact has an invalid SDK run")
@@ -84,6 +85,7 @@ def load_artifact(path):
                     "sdk": package,
                     "version": version,
                     "testedAt": tested_at,
+                    **({"installPin": checked["installPin"]} if checked.get("installPin") else {}),
                     "outcomes": [
                         {
                             "transaction": outcome["transaction"],
@@ -98,6 +100,17 @@ def load_artifact(path):
             raise ValueError(
                 "artifact is missing baseline, preview, or latest SDK build"
             )
+        # Compare only within this run, even if a later import replaces its baseline.
+        builds = rows[first:]
+        baseline = next(row for row in builds if row["version"] == target["baseline"])
+        passed = {o["transaction"] for o in baseline["outcomes"] if o["result"] == "passed"}
+        for row in builds:
+            misses = [
+                o["transaction"] for o in row["outcomes"]
+                if o["transaction"] in passed and o["result"] == "failed"
+            ]
+            if misses:
+                row["baselineGap"] = {"version": baseline["version"], "transactions": misses}
     return rows
 
 
