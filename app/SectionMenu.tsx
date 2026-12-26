@@ -1,5 +1,5 @@
 "use client";
-import { useRef } from "react";
+import { useCallback, useRef } from "react";
 import Icon from "./Icon";
 import styles from "./SiteHeader.module.css";
 
@@ -9,6 +9,21 @@ export default function SectionMenu({
   children: React.ReactNode;
 }) {
   const trigger = useRef<HTMLButtonElement>(null);
+  const activeSection = useRef<string | null>(null);
+
+  const menu = useCallback((directory: HTMLElement | null) => {
+    if (!directory) return;
+    const captureActiveSection = () => {
+      activeSection.current =
+        document
+          .querySelector('.report-rail a[aria-current="location"]')
+          ?.getAttribute("href") ?? location.hash;
+    };
+    directory.addEventListener("beforetoggle", captureActiveSection);
+    return () =>
+      directory.removeEventListener("beforetoggle", captureActiveSection);
+  }, []);
+
   return (
     <>
       <button
@@ -24,6 +39,7 @@ export default function SectionMenu({
         <span>Sections</span>
       </button>
       <nav
+        ref={menu}
         id="sections"
         aria-label="Explore SolPQ"
         popover="auto"
@@ -31,10 +47,8 @@ export default function SectionMenu({
         onToggle={(e) => {
           if (!e.currentTarget.matches(":popover-open")) return;
           e.currentTarget.scrollTop = 0;
-          const here =
-            document
-              .querySelector('.report-rail a[aria-current="location"]')
-              ?.getAttribute("href") ?? location.hash;
+          const here = activeSection.current ?? location.hash;
+          activeSection.current = null;
           for (const link of e.currentTarget.querySelectorAll('a[href^="#"]')) {
             if (here && link.getAttribute("href") === here)
               link.setAttribute("aria-current", "location");

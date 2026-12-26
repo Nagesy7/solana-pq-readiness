@@ -108,6 +108,21 @@ test("the directory groups pages like the footer and keeps jumps local", async (
     page.locator('.report-rail a[href="#wire-pressure"]'),
   ).toHaveAttribute("aria-current", "location");
   const trigger = page.getByRole("button", { name: "Sections", exact: true });
+  await page.locator("#sections").evaluate((directory) => {
+    // The app listener is already registered; this emulates the rail update caused by opening.
+    directory.addEventListener(
+      "beforetoggle",
+      () => {
+        document
+          .querySelector('.report-rail a[href="#wire-pressure"]')
+          ?.removeAttribute("aria-current");
+        document
+          .querySelector('.report-rail a[href="#byte-study"]')
+          ?.setAttribute("aria-current", "location");
+      },
+      { once: true },
+    );
+  });
   await trigger.click();
   const directory = page.locator("#sections");
   for (const name of ["Readiness", "Network", "Build"]) {
