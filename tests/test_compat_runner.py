@@ -1,3 +1,4 @@
+import io
 import json
 import subprocess
 import sys
@@ -24,6 +25,16 @@ class CompatRunnerTests(unittest.TestCase):
             text=True,
             capture_output=True,
         )
+
+    def run_main_parser(self, *args):
+        """Exercise argparse without starting a second Python interpreter."""
+        with (
+            patch.object(sys, "argv", [str(RUNNER), *args]),
+            patch("sys.stderr", new_callable=io.StringIO) as stderr,
+        ):
+            with self.assertRaises(SystemExit) as exited:
+                compat_run.main()
+        return exited.exception.code, stderr.getvalue()
 
     def test_list_probes_prints_all_probes(self):
         done = self.run_cli("--list-probes")
@@ -104,9 +115,9 @@ class CompatRunnerTests(unittest.TestCase):
             ("--list-probes", "--boundaries"),
         ):
             with self.subTest(args=args):
-                done = self.run_cli(*args)
-                self.assertEqual(done.returncode, 2)
-                self.assertIn("cannot be combined", done.stderr)
+                code, error = self.run_main_parser(*args)
+                self.assertEqual(code, 2)
+                self.assertIn("cannot be combined", error)
 
     def test_combined_only_and_repo_union_order(self):
         chosen = set(compat_run.resolve_only_probes(["kora"]))
