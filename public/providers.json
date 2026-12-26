@@ -59,6 +59,16 @@
           "agreement": "benchmark-access"
         },
         {
+          "id": "fee-stress",
+          "name": "Block capacity and fee replay",
+          "coverage": "feeStress",
+          "href": "#fee-stress",
+          "dataset": "/fee-stress.json",
+          "source": "Helius JSON-RPC",
+          "support": "complimentary",
+          "agreement": "benchmark-access"
+        },
+        {
           "id": "laserstream-pilot",
           "name": "Helius LaserStream pilot \u00b7 1,000 blocks",
           "coverage": "laserStreamDay",

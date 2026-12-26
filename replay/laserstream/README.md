@@ -257,6 +257,24 @@ The fetch requests 6,168 finalized blocks plus any retries. The 5,164 weekly ove
 - **Signer sensitivity.** For successful transactions, identify direct System Program CreateAccount destinations among nonpayer signers with zero starting balance and positive ending balance. Subtract one 3,734-byte slot per distinct matching signer, with every account key retained. A match with Token-2022 InitializeMint or InitializeMint2 requires the same destination. A balance change alone does not establish account creation. The model omits inner calls, temporary accounts closed in the same transaction, new program instructions and additional signing requirements. A [program-derived address](https://solana.com/docs/core/pda) changes authority and address semantics. No row proves that migration is possible or splitting is required.
 - **Fee replay.** Re-fetch fees by RPC for the 1,000 most recent slots in the pinned stream export and, separately, nine weekly blocks selected for modeled budget drops. The latter are deliberately selected stress cases. Infer the leader share from [Solana fee rules](https://solana.com/docs/core/fees) using the paid fee less 2,500 lamports per charged signature, including Ed25519, secp256k1 and secp256r1 precompiles. Exclude out-of-band tips. Hold fees, execution CU and order fixed. Original wires and all four adoption levels use the same block budgets at both caps. Attribute exclusions to the wire cap first, then CU, then space. Rates divide total retained leader lamports by packed bytes including entry overhead or by consumed execution CU. This is a fixed-demand comparison. It does not simulate client-specific scheduling, bids for freed capacity, program changes or slot time.
 
+### Fees in blocks that ran out of space
+
+[Conditional fee replay](https://solpq.xyz/research/#fee-stress) · [Per-block results](https://solpq.xyz/fee-stress.json) · [Target manifest](fixtures/fee-targets.json)
+
+The frozen sample spans finalized slots 486320433 through 486357457. It includes 37,000 successive returned blocks in the Helius RPC slot list, with 25 slot numbers absent from that response. For each block we preserved non-vote order, including failed executions. We applied the same nested signature buckets as the stream at 10%, 25%, 50% and 100% conversion, at both 8 and 12 KiB. We selected the union of blocks where any otherwise eligible transaction exceeded the remaining 5 MiB entry budget or 100M execution CU proxy. A per-transaction wire overflow alone does not qualify a block.
+
+The union contained 113 blocks and 133,024 non-vote rows. At full conversion, 12 KiB admitted 1,870 more transactions at the individual wire check than 8 KiB. Another 2,648 transactions were excluded by the block byte limit, leaving 778 fewer packed. The modeled leader fee total rose by 42,087,524 lamports. These effects are conditional on stress selection and fixed transaction order. The model holds observed fees constant, subtracts 2,500 lamports per charged signature, and excludes tips, priority changes, extra verification cost, retries and contention. It cannot predict realized leader revenue.
+
+Run from this directory. The first command optionally reconstructs the target manifest from the matching frozen local journal. The second uses the committed manifest and reserves RPC targets against the configured daily limit. It needs up to 113 finalized block calls plus retries and usage checks. The final command runs offline on the saved aggregates.
+
+```sh
+node --import tsx src/fee-stress.ts --select
+node --import tsx src/fee-stress.ts --fetch
+node --import tsx src/fee-stress.ts --export
+```
+
+Compare the compact JSON SHA-256 printed by selection with `manifestSha256`. The selection also includes a digest of the increasing slot array. Each RPC replay checks count, compute and both wire overflows against the original stream. Every selected block must reproduce a resource exclusion. The per-slot `cases` array follows the top-level scenario order. Original-wire controls packed all rows at both caps so the per-slot control is stored once. Add the registry disclosure with the root disclosure task after copying the exported JSON to public.
+
 ### Two-signer byte breakdown
 
 [Wire byte breakdown](https://solpq.xyz/research/#byte-study) uses the last 1,000 slot rows of the December 26 export ending at slot 486338296. The slot range is consecutive, unlike the broader rolling sample. The study excludes votes and includes failed executions. We compare finalized RPC and LaserStream aggregates using the same rebuild code. A match checks the two inputs, and cannot establish validator acceptance.
