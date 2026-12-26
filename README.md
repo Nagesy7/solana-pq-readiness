@@ -21,6 +21,10 @@ SolPQ helps Solana maintainers find code that may need to change for post-quantu
 | [Sync](https://solpq.xyz/sync/) | Which evidence changed, who should retest a dependency and how to replay a finalized V2 transfer |
 | [Developers](https://solpq.xyz/developers/) | How to raise a score and run the checks locally or in CI |
 
+### Durable-nonce wire buffers
+
+[Nonce buffer fixture](https://solpq.xyz/nonce-buffer.json) measures three synthetic TxV2 message and signed-wire shapes. It compares a recent-hash transfer with a durable-nonce transfer where the fee payer is the nonce authority and another with a separate ML-DSA-44 authority. The fixture uses ephemeral in-memory keys and does not contact a validator. It verifies serializing, signing, parsing and typed-signature verification. It measures buffer bytes only. It does not establish durable-nonce execution, hardware-wallet memory, clear-signing support or device compatibility. The durable-nonce instruction ordering follows the [Solana durable nonce guide](https://solana.com/developers/guides/advanced/introduction-to-durable-nonces). Regenerate it with `tsx replay/nonce-buffer-cli.ts`.
+
 ## Quick start
 
 With Git and Python 3.11 or newer, read a bundled report without installing packages or connecting a wallet.
