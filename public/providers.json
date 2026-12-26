@@ -1,0 +1,30 @@
+{
+  "providers": [
+    {
+      "id": "helius",
+      "name": "Helius",
+      "url": "https://www.helius.dev/",
+      "logo": "/providers/helius.svg",
+      "services": [
+        {
+          "id": "mainnet-week",
+          "name": "Helius JSON-RPC",
+          "coverage": "mainnetWeek",
+          "href": "#mainnet-week",
+          "dataset": "/mainnet-week.json",
+          "source": "Helius JSON-RPC"
+        },
+        {
+          "id": "laserstream",
+          "name": "Helius LaserStream gRPC",
+          "coverage": "laserStreamDay",
+          "href": "#helius-mainnet",
+          "credit": "Powered by Helius LaserStream",
+          "creditUrl": "https://www.helius.dev/laserstream",
+          "dataset": "/laserstream.json",
+          "source": "Helius LaserStream"
+        }
+      ]
+    }
+  ]
+}

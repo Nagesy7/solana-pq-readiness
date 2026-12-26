@@ -24,6 +24,10 @@ Use /pulse/?category=interop and /pulse.json for published runs. In /interop.jso
 
 ## Mainnet capacity
 
+Read /providers.json for benchmark attribution and /research/#data-providers for local comparisons. Compare only shared finalized slots processed under the same model. Report unmatched coverage separately. Agreement on aggregates cannot establish provider latency.
+
+Use /mainnet-week.json and /mainnet-week-slots.csv for the seven-day Helius RPC study. Report the date range, retrieved slots and execution scope. The 17 curve entries count modeled transactions strictly over 8,192 through 16,384 bytes in 512-byte steps. highLoad selects the top tenth by non-vote execution CU. This systematic sample is separate from the consecutive LaserStream pilot.
+
 Use /laserstream.json and /research/#helius-mainnet for finalized mainnet samples powered by Helius LaserStream. Report the first and last observed block times, block count and measured denominator. The 24-hour and 7-day windows may contain the same partial sample. Wire sizes, data shreds and packing are modeled. Program rows count direct instructions once per transaction per tracked program and may overlap.
 
 ## Check ecosystem progress

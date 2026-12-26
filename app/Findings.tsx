@@ -1,27 +1,24 @@
-import { batch, overall } from "./reports/Replay";
+import study from "../public/mainnet-week.json";
 import { released } from "./reports/SdkTests";
 
 export default function Findings() {
-  const { payer, wallets } = overall.schemes.ml_dsa_44;
-  const over = wallets.over["8192"];
+  const { measured, over8192, over12288 } = study.groups.all;
   const v2 = released.filter((s) => s.v2).length;
   return (
     <section className="findings" aria-label="Test results">
-      <a href="/transactions/#replay">
+      <a href="/research/#mainnet-week">
         <h2>
-          {over.pct.toFixed(1)}% of sampled mainnet transactions would exceed
-          8,192 B if every wallet used ML-DSA-44
+          {((100 * over8192) / measured).toFixed(2)}% of sampled mainnet
+          transactions would exceed 8 KiB with ML-DSA-44 for every signer
         </h2>
         <p>
-          At the modeled 12 KiB limit, {wallets.over["12288"].pct.toFixed(2)}%
-          would still be too large. Edgenet uses 8,192 B. One repeated batch
-          raises the figure, mostly with co-signers that never hold SOL. Without
-          it the share is {batch.without["8192"].pct.toFixed(1)}%. With only the
-          fee payer switched, {payer.over["8192"].count || "none"} go over.
-          Modeled from {overall.transactions.toLocaleString("en-US")}{" "}
-          transactions in random blocks.
+          At 12 KiB, {(over8192 - over12288).toLocaleString("en-US")} more would
+          fit and {over12288.toLocaleString("en-US")} would still be too large.
+          SolPQ modeled {measured.toLocaleString("en-US")} non-vote transactions
+          from {study.blocks.toLocaleString("en-US")} finalized blocks sampled
+          via Helius RPC, {study.start} through {study.days.at(-1)?.date} UTC.
         </p>
-        <span>See the transaction data →</span>
+        <span>Compare limits and signer counts →</span>
       </a>
       <a href="/transactions/#sdk-tests">
         <h2>

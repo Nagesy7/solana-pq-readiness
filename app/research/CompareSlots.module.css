@@ -1,0 +1,39 @@
+.compare {
+  border-top: 1px solid var(--line);
+  margin-top: 1rem;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.compare summary {
+  cursor: pointer;
+  padding: 1rem 0;
+  color: var(--mint);
+  font-weight: 600;
+}
+.compare p {
+  max-width: 76ch;
+  line-height: 1.55;
+  margin: 0 0 1rem;
+}
+.compare input {
+  display: block;
+  width: 100%;
+  margin: 0.5rem 0;
+  font: inherit;
+  min-width: 0;
+}
+.compare input::file-selector-button {
+  background: var(--mint);
+  color: #07141a;
+  padding: 0.75rem 1rem;
+  border-radius: 0.5rem;
+  border: 0;
+  margin-right: 0.75rem;
+  cursor: pointer;
+  font-weight: 600;
+}
+.compare p[role="status"]:not(:empty) {
+  padding: 1rem;
+  border-left: 3px solid var(--mint);
+  margin-top: 1rem;
+}

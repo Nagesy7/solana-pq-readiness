@@ -124,7 +124,7 @@ export function snapshot(rows: Iterable<SlotResult>, end: number) {
     generatedAt: new Date().toISOString(),
     source: "Helius LaserStream",
     attribution:
-      "Powered by Helius LaserStream. Helius provided one complimentary month of Business access.",
+      "Powered by Helius LaserStream. Data access provided by Helius.",
     cluster: "mainnet-beta",
     commitment: "finalized",
     windowEnd: iso(end),

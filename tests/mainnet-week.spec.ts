@@ -1,0 +1,141 @@
+import { createHash } from "node:crypto";
+import { test, expect } from "@playwright/test";
+import snapshot from "../public/mainnet-week.json";
+
+test("the public slot file reproduces the weekly and high-compute headlines", async ({
+  request,
+}) => {
+  const result = await request.get("/mainnet-week.json");
+  expect(await result.json()).toEqual(snapshot);
+  const csv = await request.get("/mainnet-week-slots.csv");
+  expect(
+    createHash("sha256")
+      .update(await csv.body())
+      .digest("hex"),
+  ).toBe(snapshot.provenance.csvSha256);
+  const [header, ...lines] = (await csv.text()).trim().split("\n");
+  expect(header).toBe(
+    "slot,unix_time,non_votes,unencodable,measured,over8192,over12288,execution_cu",
+  );
+  const rows = lines.map((r) => r.split(",").map(Number));
+  expect(rows.length + snapshot.unavailable.length).toBe(10080);
+  const slots = rows.map((r) => r[0]);
+  expect(new Set(slots).size).toBe(rows.length);
+  const missing = new Set(snapshot.unavailable);
+  const targets = snapshot.bounds
+    .slice(0, -1)
+    .flatMap((a, i) =>
+      Array.from(
+        { length: 1440 },
+        (_, j) =>
+          a + Math.floor(((snapshot.bounds[i + 1] - a) * (2 * j + 1)) / 2880),
+      ),
+    );
+  expect(slots).toEqual(targets.filter((s) => !missing.has(s)));
+  const sorted = [...rows].sort((a, b) => b[7] - a[7] || a[0] - b[0]);
+  for (const [sample, group] of [
+    [rows, snapshot],
+    [sorted.slice(0, Math.ceil(rows.length / 10)), snapshot.highLoad],
+  ] as const) {
+    expect(sample.length).toBe(group.blocks);
+    expect(
+      [2, 3, 4, 5, 6, 7].map((i) => sample.reduce((s, r) => s + r[i], 0)),
+    ).toEqual([
+      group.nonVotes,
+      group.unencodable,
+      group.groups.all.measured,
+      group.groups.all.over8192,
+      group.groups.all.over12288,
+      group.cu,
+    ]);
+    expect(group.curve).toHaveLength(17);
+    expect(group.curve).toEqual([...group.curve].sort((a, b) => b - a));
+    expect(group.curve[8]).toBe(group.groups.all.over12288);
+    expect(group.packing[3].over8192).toBe(group.curve[0]);
+  }
+});
+test("weekly scenarios preserve filters and expose exact cap counts on mobile", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 850 });
+  await page.goto("/");
+  await page
+    .getByRole("link", { name: /Compare limits and signer counts/ })
+    .click();
+  await expect(page).toHaveURL("/research/#mainnet-week");
+  const section = page.locator("#mainnet-week");
+  const slider = section.getByRole("slider", {
+    name: "Transaction size limit",
+  });
+  await expect(section).toBeInViewport();
+  await section
+    .getByRole("button", { name: "Highest CU", exact: false })
+    .click();
+  await slider.press("End");
+  await expect(slider).toHaveValue("16384");
+  await expect(section.locator("#week-result")).toContainText(
+    snapshot.highLoad.curve[16].toLocaleString("en-US") + " over",
+  );
+  await slider.press("Home");
+  await expect(section.locator("#week-result")).toContainText(
+    snapshot.highLoad.curve[0].toLocaleString("en-US") + " over",
+  );
+  await section
+    .getByRole("button", { name: "Successful", exact: true })
+    .click();
+  const table = section.getByRole("table", {
+    name: "Modeled overflow by signer count",
+  });
+  await expect(
+    table.locator("tbody tr").nth(1).locator("td").first(),
+  ).toHaveText(
+    snapshot.highLoad.groups["success:2"].measured.toLocaleString("en-US"),
+  );
+  await section
+    .getByRole("button", { name: "All blocks", exact: true })
+    .click();
+  await expect(
+    table.locator("tbody tr").nth(1).locator("td").first(),
+  ).toHaveText(snapshot.groups["success:2"].measured.toLocaleString("en-US"));
+  await section.locator("summary").filter({ hasText: "Daily samples" }).click();
+  await expect(
+    section.getByRole("table", { name: /Daily sample/ }).locator("tbody tr"),
+  ).toHaveCount(7);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    320,
+  );
+});
+
+test("provider comparison separates disagreements, duplicate and absent slots locally", async ({
+  page,
+  request,
+}) => {
+  const [header, a, b] = (
+    await (await request.get("/mainnet-week-slots.csv")).text()
+  ).split("\n");
+  await page.setViewportSize({ width: 320, height: 900 });
+  await page.goto("/research/#data-providers");
+  const section = page.locator("#data-providers");
+  await section.getByText("Compare another provider’s slots").click();
+  const status = section.locator("[role=status]");
+  const csv = async (...rows: string[]) =>
+    section
+      .locator("input[type=file]")
+      .setInputFiles({
+        name: "sample.csv",
+        mimeType: "text/csv",
+        buffer: Buffer.from([header, ...rows].join("\n")),
+      });
+  await csv(a, b.replace(/,\d+$/, ",0"), "1,1,1,0,1,0,0,0");
+  await expect(status).toContainText(
+    "2 shared slots · 1 identical row · 1 different row",
+  );
+  await expect(status).toContainText("1 only in your file");
+  await csv(a, a);
+  await expect(status).toContainText("duplicate slot");
+  await csv("1,1,1,0,1,0,0,0");
+  await expect(status).toContainText("No shared slots");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    320,
+  );
+});

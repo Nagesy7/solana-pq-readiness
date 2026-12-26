@@ -1,3 +1,6 @@
+import Week from "./Week";
+import Providers, { ProviderByline } from "./Providers";
+import study from "../../public/mainnet-week.json";
 import LaserStream from "./LaserStream";
 import manifest from "../../data/benchmarks.json";
 import { reportPages } from "../../lib/sections";
@@ -33,6 +36,27 @@ export default function Page() {
       }}
     >
       <BenchmarkIndex />
+      <Providers />
+      <Week
+        byline={<ProviderByline providerId="helius" serviceId="mainnet-week" />}
+        study={{
+          start: study.start,
+          endExclusive: study.endExclusive,
+          planned: study.planned,
+          blocks: study.blocks,
+          nonVotes: study.nonVotes,
+          unencodable: study.unencodable,
+          groups: study.groups,
+          curve: study.curve,
+          days: study.days,
+          highLoad: {
+            blocks: study.highLoad.blocks,
+            groups: study.highLoad.groups,
+            curve: study.highLoad.curve,
+            minCu: study.highLoad.minCu,
+          },
+        }}
+      />
       <LaserStream />
       <ValidatorSpeed />
       <BlockCapacity />

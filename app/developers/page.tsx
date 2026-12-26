@@ -252,7 +252,9 @@ export default function Page() {
           <h3>Validator and RPC</h3>
           <p>
             Compare the <a href="/transactions/#replay">mainnet replay</a> with
-            the transaction shapes your client handles. Use the{" "}
+            the transaction shapes your client handles. Check the{" "}
+            <a href="/research/#mainnet-week">weekly sample by signer count</a>{" "}
+            for high-compute blocks. Use the{" "}
             <a href={source + "#edgenet-validator-compatibility"}>
               read-only Edgenet probe
             </a>{" "}
