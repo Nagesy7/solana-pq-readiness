@@ -1,0 +1,79 @@
+import { test, expect } from "@playwright/test";
+import { registerProviders, describeSupport } from "../lib/providerSupport";
+import { providers } from "../lib/providers";
+import registry from "../public/providers.json";
+
+test("support follows the dataset across different terms and providers", () => {
+  const provider = registry.providers[0],
+    service = provider.services[0];
+  const other = {
+    ...provider,
+    id: "other",
+    name: "Example",
+    services: ["complimentary", "self-funded", "sponsored", "community"].map(
+      (support, i) => ({
+        ...service,
+        id: String(i),
+        dataset: "/example-" + i + ".json",
+        source: "Example RPC",
+        support,
+      }),
+    ),
+  };
+  const registered = registerProviders({ providers: [provider, other] })[1];
+  expect(registered.services.map((s) => s.label)).toEqual([
+    "Infrastructure support",
+    "Independently funded",
+    "Research sponsor",
+    "Community contributor",
+  ]);
+  for (const s of registered.services)
+    expect(s.metadata.attribution).not.toContain("Helius");
+  expect(registered.services[1].metadata.support.disclosure).toContain(
+    "SolPQ paid",
+  );
+  expect(registered.services[2].metadata.support.disclosure).toContain(
+    "provided funding",
+  );
+  expect(() => describeSupport("Example", "unknown")).toThrow();
+  expect(() =>
+    registerProviders({
+      providers: [provider, { ...other, services: [service] }],
+    }),
+  ).toThrow(/duplicate/);
+});
+test("public studies, historical snapshots and mobile bylines disclose support", async ({
+  page,
+  request,
+}) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto("/research/#data-providers");
+  const section = page.locator("#data-providers");
+  for (const provider of providers) {
+    const current = provider.services.filter((s) => !s.archived);
+    if (current.length) {
+      const title = current.every((s) => s.support === current[0].support)
+        ? current[0].heading
+        : provider.name;
+      await expect(
+        section.getByRole("heading", { name: title, exact: true }).first(),
+      ).toBeVisible();
+    }
+    for (const service of provider.services) {
+      const snapshot = await (await request.get(service.dataset)).json();
+      expect(snapshot.support).toEqual(service.metadata.support);
+      expect(snapshot.attribution).toBe(service.metadata.attribution);
+      if (service.archived) continue;
+      await expect(section).toContainText(snapshot.support.disclosure);
+      if (service.href.startsWith("#")) {
+        const chart = page.locator(service.href);
+        await expect(chart).toContainText(service.short);
+        await chart.getByRole("link", { name: /Disclosure/ }).click();
+        await expect(section).toBeInViewport();
+      }
+    }
+  }
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    320,
+  );
+});

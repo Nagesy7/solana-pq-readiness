@@ -38,7 +38,7 @@ export default function Page() {
       <BenchmarkIndex />
       <Providers />
       <Week
-        byline={<ProviderByline providerId="helius" serviceId="mainnet-week" />}
+        byline={<ProviderByline dataset="/mainnet-week.json" />}
         study={{
           start: study.start,
           endExclusive: study.endExclusive,

@@ -144,3 +144,30 @@
     radial-gradient(ellipse at 50% 110%, #ff693421, transparent 72%),
     var(--panel);
 }
+.title {
+  margin: 0 0 var(--space-2);
+  color: var(--ink);
+  font-size: clamp(1.125rem, 2vw, 1.375rem);
+  letter-spacing: -0.025em;
+  line-height: 1.3;
+}
+.statement {
+  max-width: 76ch;
+}
+.service strong {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+.service strong span,
+.category {
+  color: var(--mint);
+}
+.byline .details {
+  color: var(--mint);
+  font-weight: 500;
+}
+.byline {
+  row-gap: var(--space-1);
+}

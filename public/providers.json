@@ -12,7 +12,8 @@
           "coverage": "mainnetWeek",
           "href": "#mainnet-week",
           "dataset": "/mainnet-week.json",
-          "source": "Helius JSON-RPC"
+          "source": "Helius JSON-RPC",
+          "support": "complimentary"
         },
         {
           "id": "laserstream",
@@ -22,7 +23,20 @@
           "credit": "Powered by Helius LaserStream",
           "creditUrl": "https://www.helius.dev/laserstream",
           "dataset": "/laserstream.json",
-          "source": "Helius LaserStream"
+          "source": "Helius LaserStream",
+          "support": "complimentary"
+        },
+        {
+          "id": "laserstream-pilot",
+          "name": "Helius LaserStream gRPC",
+          "coverage": "laserStreamDay",
+          "href": "https://github.com/0xNyk/solana-pq-readiness/blob/main/replay/laserstream/pilot-2026-12-26.md",
+          "credit": "Powered by Helius LaserStream",
+          "creditUrl": "https://www.helius.dev/laserstream",
+          "dataset": "/laserstream-pilot-2026-12-26.json",
+          "source": "Helius LaserStream",
+          "support": "complimentary",
+          "archived": true
         }
       ]
     }
