@@ -69,19 +69,34 @@ test.describe("site navigation handoff", () => {
   }
 });
 
-test("finds Constellation sections without the infrastructure feed", async ({
+test("finds Constellation sections without the search feed", async ({
   page,
 }) => {
-  await page.route("**/infrastructure.json", (route) => route.abort());
+  await page.route("**/search.json", (route) => route.abort());
   await page.goto("/");
   await page.getByRole("button", { name: "Search SolPQ" }).click();
   const field = page.getByRole("combobox", { name: "Search SolPQ" });
+  await expect(page.getByText("Infrastructure unavailable.")).toBeVisible();
   await field.fill("Constellation scoring");
   await expect(
     page.getByRole("option", { name: /Constellation scoring rules/ }),
   ).toBeVisible();
   await field.press("Enter");
   await expect(page).toHaveURL(/\/constellation\/#scoring$/);
+});
+
+test("loads compact infrastructure results without horizontal overflow on mobile", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Search SolPQ" }).click();
+  const field = page.getByRole("combobox", { name: "Search SolPQ" });
+  await field.fill("0759");
+  await expect(page.getByRole("option", { name: /SIMD-0759/ })).toBeVisible();
+  await expect
+    .poll(() => page.evaluate(() => document.documentElement.scrollWidth))
+    .toBeLessThanOrEqual(390);
 });
 
 test("the directory groups pages like the footer and keeps jumps local", async ({

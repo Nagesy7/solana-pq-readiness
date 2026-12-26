@@ -12,12 +12,11 @@ type Result = {
   kind: "Section" | "Page" | "Report" | "Project" | "Validator" | "Protocol";
 };
 
-type Infrastructure = {
-  nodes?: Array<{ repo: string; layer: string; pq: number | null }>;
-  validators?: {
-    repositories?: Array<{ repo: string; client_ids: Array<{ name: string }> }>;
-  };
-  gates?: { metadata?: Record<string, { title?: string; status?: string }> };
+type SearchIndex = {
+  schemaVersion: 1;
+  nodes: Array<[repo: string, pq: number | null, layer: string]>;
+  validators: Array<[repo: string, names: string[]]>;
+  gates: Array<[id: string, title: string | null, status: string | null]>;
 };
 
 const pages: Result[] = [
@@ -158,38 +157,34 @@ export default function QuickSearch() {
     setLoading(true);
     setUnavailable(false);
     try {
-      const response = await fetch("/infrastructure.json");
+      const response = await fetch("/search.json");
       if (!response.ok) throw new Error("Unavailable");
-      const data = (await response.json()) as Infrastructure;
-      const projectResults = (data.nodes ?? []).map((node) => ({
-        title: node.repo,
-        detail: `${node.layer}${node.pq === null ? " · unscored source" : ` · PQ ${node.pq}/100`}`,
-        href: `/sync/?project=${encodeURIComponent(node.repo)}#infrastructure`,
+      const data = (await response.json()) as SearchIndex;
+      const projectResults = data.nodes.map(([repo, pq, layer]) => ({
+        title: repo,
+        detail: `${layer}${pq === null ? " · unscored source" : ` · PQ ${pq}/100`}`,
+        href: `/sync/?project=${encodeURIComponent(repo)}#infrastructure`,
         kind: "Project" as const,
       }));
-      const validatorResults = (data.validators?.repositories ?? []).map(
-        (entry) => ({
-          title: entry.client_ids.map((client) => client.name).join(" / "),
-          detail: entry.repo,
-          href: `/sync/?client=${encodeURIComponent(entry.repo)}#validator-upgrades`,
-          kind: "Validator" as const,
-        }),
-      );
-      const protocolResults = Object.entries(data.gates?.metadata ?? {}).map(
-        ([id, meta]) => ({
-          title: `SIMD-${id} · ${meta.title ?? "Protocol reference"}`,
-          detail: meta.status ?? "Status not recorded",
-          href: `/sync/?simd=${id}#protocol-map`,
-          kind: "Protocol" as const,
-        }),
-      );
-      const reports = (data.nodes ?? [])
-        .filter((n) => n.pq !== null)
-        .map((n) => ({
-          title: n.repo,
-          detail: "PQ report · " + n.pq + "/100",
+      const validatorResults = data.validators.map(([repo, names]) => ({
+        title: names.join(" / "),
+        detail: repo,
+        href: `/sync/?client=${encodeURIComponent(repo)}#validator-upgrades`,
+        kind: "Validator" as const,
+      }));
+      const protocolResults = data.gates.map(([id, title, status]) => ({
+        title: `SIMD-${id} · ${title ?? "Protocol reference"}`,
+        detail: status ?? "Status not recorded",
+        href: `/sync/?simd=${id}#protocol-map`,
+        kind: "Protocol" as const,
+      }));
+      const reports = data.nodes
+        .filter(([, pq]) => pq !== null)
+        .map(([repo, pq]) => ({
+          title: repo,
+          detail: "PQ report · " + pq + "/100",
           kind: "Report" as const,
-          href: "/repositories/" + n.repo.toLowerCase() + "/",
+          href: "/repositories/" + repo.toLowerCase() + "/",
         }));
       setRemote([
         ...validatorResults,

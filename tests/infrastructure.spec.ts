@@ -27,6 +27,54 @@ test.describe("SolPQ infrastructure sync", () => {
     expect(Array.isArray(body.validators.missing_release_sources)).toBeTruthy();
   });
 
+  test("publishes the smaller quick-search projection without changing results", async ({
+    request,
+  }) => {
+    const [fullResponse, searchResponse] = await Promise.all([
+      request.get("/infrastructure.json"),
+      request.get("/search.json"),
+    ]);
+    const full = await fullResponse.json();
+    const search = await searchResponse.json();
+    expect(search.schemaVersion).toBe(1);
+    expect(search.nodes).toEqual(
+      full.nodes.map(
+        ({
+          repo,
+          pq,
+          layer,
+        }: {
+          repo: string;
+          pq: number | null;
+          layer: string;
+        }) => [repo, pq, layer],
+      ),
+    );
+    expect(search.validators).toEqual(
+      full.validators.repositories.map(
+        ({
+          repo,
+          client_ids,
+        }: {
+          repo: string;
+          client_ids: Array<{ name: string }>;
+        }) => [repo, client_ids.map(({ name }) => name)],
+      ),
+    );
+    expect(search.gates).toEqual(
+      Object.entries(
+        full.gates.metadata as Record<
+          string,
+          { title?: string; status?: string }
+        >,
+      ).map(([id, meta]: [string, { title?: string; status?: string }]) => [
+        id,
+        meta.title ?? null,
+        meta.status ?? null,
+      ]),
+    );
+  });
+
   test("explores the project graph and links to report and CI evidence", async ({
     page,
   }) => {
