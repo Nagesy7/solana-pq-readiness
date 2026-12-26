@@ -1,31 +1,9 @@
-import { reportPages, type ReportPath } from "../lib/sections";
+import { navigationGroups as groups } from "../lib/navigation";
 import { nykX, source, vardek, vardekX } from "../lib/site";
 import type { IndexKind } from "../lib/audit";
 import Mark from "./Mark";
 import Icon from "./Icon";
 import s from "./SiteFooter.module.css";
-
-const report = (path: ReportPath) => [reportPages[path].name, path] as const;
-const groups = {
-  Readiness: [
-    ["Post-quantum", "/"],
-    ["Constellation", "/constellation/"],
-    report("/roadmap/"),
-    report("/research/"),
-  ],
-  Ecosystem: [
-    report("/ecosystem/"),
-    report("/sync/"),
-    report("/interop/"),
-    report("/pulse/"),
-  ],
-  Build: [
-    report("/developers/"),
-    report("/transactions/"),
-    ["Wallet demo", "/demo/"],
-    ["Agent guide", "/llms.txt"],
-  ],
-} as const;
 
 export default function SiteFooter({
   kind,

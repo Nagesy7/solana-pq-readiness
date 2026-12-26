@@ -3823,6 +3823,27 @@ select,
 }
 .report-rail[data-overflow="true"] nav {
   scrollbar-width: none;
+  scroll-padding-inline: var(--space-3);
+}
+.report-rail[data-overflow="true"] button:enabled {
+  background: var(--panel);
+  border-color: var(--control);
+  border-radius: var(--action-radius);
+}
+.report-rail[data-overflow="true"] button:enabled:hover {
+  background: var(--raised);
+  border-color: var(--lattice);
+}
+.report-rail[data-overflow="true"] nav {
+  margin-inline: var(--space-2);
+}
+.report-rail nav a[aria-current] {
+  border-bottom-color: var(--ink);
+}
+@media (pointer:coarse) {
+  .long-report :where(button,select):not([hidden]) {
+    min-height:var(--target);
+  }
 }
 .table-controls {
   display: flex;

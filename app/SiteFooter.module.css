@@ -47,7 +47,24 @@ footer.footer {
 }
 .footer .start {
   color: var(--ink);
+  padding-inline: var(--space-3);
+  border: 1px solid var(--control);
+  border-radius: var(--action-radius);
   font-weight: 550;
+}
+.footer .start:hover,
+.footer .top:hover {
+  background: var(--raised);
+  border-color: var(--lattice);
+  text-decoration: none;
+}
+.directory a[aria-current]::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--mint);
 }
 .directory nav {
   display: flex;

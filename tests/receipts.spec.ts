@@ -69,7 +69,11 @@ const receiptChecks: [string, (string | (() => string))[]][] = [
 test("Dec 22 receipts are reachable from the index", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Sections" }).click();
-  await page.getByRole("link", { name: "Dec 22 receipts" }).click();
+  const menu = page.locator("#sections");
+  await menu.getByRole("link", { name: "Research", exact: true }).click();
+  await expect(page).toHaveURL("/research/");
+  await page.getByRole("button", { name: "Sections" }).click();
+  await menu.getByRole("link", { name: "Dec 22 receipts" }).click();
   await expect(page).toHaveURL("/research/#dec22-receipts");
   await expect(page.locator("#dec22-receipts")).toBeVisible();
   await expect(
