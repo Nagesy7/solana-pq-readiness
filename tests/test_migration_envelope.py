@@ -34,6 +34,11 @@ class MigrationEnvelopeTests(unittest.TestCase):
                 self.assertLessEqual(values["50"], values["100"])
                 self.assertLessEqual(values["100"], model["dedicated_quota_registrations"][share])
 
+    def test_account_rows_require_the_same_ordered_transaction_identities(self):
+        expected = [(101, 0), (102, 1)]
+        with self.assertRaisesRegex(ValueError, "account rows"):
+            migration_envelope.require_matching_account_rows(list(reversed(expected)), expected)
+
 
 if __name__ == "__main__":
     unittest.main()

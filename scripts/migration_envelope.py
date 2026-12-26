@@ -5,10 +5,12 @@ This is an offline arithmetic envelope.  It does not model transaction rank, arr
 lock conflicts, fees, users, wallets, or how long a real campaign would take.
 """
 import argparse
+import csv
 import gzip
 import json
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -85,18 +87,37 @@ def quantiles(values):
     return {str(p): values[(len(values) - 1) * p // 100] for p in (0, 50, 100)}
 
 
+def account_row_keys():
+    """Return the frozen account rows in their saved order."""
+    with gzip.open(ROOT / "replay/inclusion.csv.gz", "rt") as source:
+        return [
+            (int(row["slot"]), int(row["index"]))
+            for row in csv.DictReader(source)
+        ]
+
+
+def require_matching_account_rows(actual, expected):
+    """Keep the account data tied to exactly the selected fee transactions."""
+    if actual != expected:
+        raise ValueError("account rows do not match frozen nearly-full fee rows")
+
+
 def build():
     limits = build_limits()
     sample = fees.load()
     full = sample.full
-    selected = type("Selected", (), {})()
-    for name in ("block", "requested_cost", "cost_units", "bytes"):
-        setattr(selected, name, getattr(sample, name)[full])
-    # Inclusion's saved rows are exactly the nearly-full fee rows. Keep this
-    # check as a reproducibility contract rather than inferring their count.
-    rows = sum(1 for _ in gzip.open(ROOT / "replay/inclusion.csv.gz", "rt")) - 1
-    if rows != len(selected.block):
-        raise ValueError("inclusion rows do not match frozen nearly-full fee rows")
+    selected = SimpleNamespace(
+        **{
+            name: getattr(sample, name)[full]
+            for name in ("block", "requested_cost", "cost_units", "bytes")
+        }
+    )
+    # Inclusion's saved rows are exactly the nearly-full fee rows. Compare the
+    # ordered identity rather than only the count so equal-length substitutions
+    # cannot silently change the aggregate input.
+    expected_account_rows = list(zip(sample.slot[full].tolist(), sample.index[full].tolist()))
+    rows = account_row_keys()
+    require_matching_account_rows(rows, expected_account_rows)
     blocks = aggregate(selected, limits)
     models = {}
     for name, shape in REGISTER.items():
@@ -124,7 +145,7 @@ def build():
             "fee_rows": int(len(sample.slot)),
             "nearly_full_blocks": len(blocks),
             "nearly_full_transactions": int(len(selected.block)),
-            "account_rows": rows,
+            "account_rows": len(rows),
             "fee_file": "replay/fees.csv.gz",
             "account_file": "replay/inclusion.csv.gz",
             "entry_overhead_bytes": ENTRY_OVERHEAD,
