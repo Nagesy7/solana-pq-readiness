@@ -73,8 +73,23 @@ jobs:
           package-manager-cache: false
       - name: Reproduce the payment evidence from clean installs
         run: |
-          npm ci --ignore-scripts --prefix compat/apps --no-audit --no-fund
-          npm ci --ignore-scripts --prefix compat/js --no-audit --no-fund
+          set -euo pipefail
+          apps_log="$RUNNER_TEMP/compat-apps-install.log"
+          js_log="$RUNNER_TEMP/compat-js-install.log"
+          npm ci --ignore-scripts --prefix compat/apps --no-audit --no-fund >"$apps_log" 2>&1 &
+          apps_pid=$!
+          npm ci --ignore-scripts --prefix compat/js --no-audit --no-fund >"$js_log" 2>&1 &
+          js_pid=$!
+          cleanup() {
+            kill "$apps_pid" "$js_pid" 2>/dev/null || true
+          }
+          trap cleanup EXIT
+          status=0
+          wait "$apps_pid" || status=1
+          wait "$js_pid" || status=1
+          cat "$apps_log" "$js_log"
+          if [ "$status" -ne 0 ]; then exit "$status"; fi
+          trap - EXIT
           node compat/apps/payment.mjs
       - name: Check pinned source retries and offline verification
         run: node --test compat/apps/pinned-source.test.mjs
