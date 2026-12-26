@@ -1,3 +1,4 @@
+import io
 import json
 import subprocess
 import sys
@@ -24,6 +25,23 @@ class CompatRunnerTests(unittest.TestCase):
             text=True,
             capture_output=True,
         )
+
+    def run_main_parser(self, *args):
+        """Exercise argparse without starting a second Python interpreter."""
+        with tempfile.TemporaryDirectory(prefix="compat-parser-") as temp:
+            with (
+                patch.object(sys, "argv", [str(RUNNER), *args]),
+                patch.object(compat_run, "HERE", Path(temp)),
+                patch.object(
+                    compat_run,
+                    "run",
+                    side_effect=AssertionError("parser reached a probe"),
+                ),
+                patch("sys.stderr", new_callable=io.StringIO) as stderr,
+            ):
+                with self.assertRaises(SystemExit) as exited:
+                    compat_run.main()
+        return exited.exception.code, stderr.getvalue()
 
     def test_list_probes_prints_all_probes(self):
         done = self.run_cli("--list-probes")
@@ -104,15 +122,26 @@ class CompatRunnerTests(unittest.TestCase):
             ("--list-probes", "--boundaries"),
         ):
             with self.subTest(args=args):
-                done = self.run_cli(*args)
-                self.assertEqual(done.returncode, 2)
-                self.assertIn("cannot be combined", done.stderr)
+                code, error = self.run_main_parser(*args)
+                self.assertEqual(code, 2)
+                self.assertIn("cannot be combined", error)
 
     def test_combined_only_and_repo_union_order(self):
-        chosen = set(compat_run.resolve_only_probes(["kora"]))
-        chosen.update(compat_run.resolve_repo_probes(["BitGo/BitGoJS"]))
-        ordered = sorted(chosen, key=compat_run.PROBE_INDEX.__getitem__)
-        self.assertEqual(ordered, ["callers", "kora"])
+        with (
+            patch.object(
+                sys,
+                "argv",
+                [str(RUNNER), "--only", "kora", "--repo", "BitGo/BitGoJS"],
+            ),
+            patch.object(compat_run, "ThreadPoolExecutor") as executor,
+        ):
+            pool = executor.return_value.__enter__.return_value
+            pool.map.side_effect = AssertionError("stop after probe selection")
+            with self.assertRaisesRegex(AssertionError, "stop after"):
+                compat_run.main()
+
+        selected = [name for name, _command in pool.map.call_args.args[1]]
+        self.assertEqual(selected, ["callers", "kora"])
 
     def test_sizes_row_probe_does_not_fallback_to_apps(self):
         self.assertEqual(
