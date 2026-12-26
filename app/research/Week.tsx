@@ -7,7 +7,10 @@ import TableScroll from "../TableScroll";
 import s from "./Week.module.css";
 
 type Counts = { measured: number; over8192: number; over12288: number };
-type Population = {
+type Population = Pick<
+  typeof import("../../public/mainnet-week.json"),
+  "packing" | "packingOutcomes"
+> & {
   blocks: number;
   groups: Record<string, Counts>;
   curve: number[];
@@ -169,6 +172,7 @@ export default function Week({
         <a href="/transactions/#simulator">Try the size simulator →</a>
       </p>
 
+      <Packing population={population} />
       <div className={s.line}>
         <h3>Signer outcomes at 8 and 12 KiB</h3>
         <div
@@ -338,6 +342,121 @@ export default function Week({
           Download the sampled slots (CSV) ↓
         </a>{" "}
         <a href="#helius-mainnet">Compare the separate stream sample ↓</a>
+      </p>
+    </section>
+  );
+}
+
+function Packing({ population }: { population: Population }) {
+  const [level, setLevel] = useState(3);
+  const row = population.packing[level];
+  const result = population.packingOutcomes[level];
+  const signed = (n: number) => (n > 0 ? "+" : "") + fmt(n);
+  return (
+    <section
+      className={s.panel}
+      id="weekly-packing"
+      aria-labelledby="packing-title"
+    >
+      <div className={s.line}>
+        <h3 id="packing-title">How many transactions fit per block?</h3>
+        <div role="group" aria-label="Target PQ adoption" className={s.filters}>
+          <span>PQ adoption</span>
+          {population.packing.map(({ adoption }, i) => (
+            <button
+              type="button"
+              key={adoption}
+              aria-pressed={i === level}
+              onClick={() => setLevel(i)}
+            >
+              {adoption}%
+            </button>
+          ))}
+        </div>
+      </div>
+      <p className="sim-sub">
+        Choose a target share of transactions to convert to ML-DSA-44. We
+        compare fixed 8 and 12 KiB limits across all execution outcomes in the
+        selected {fmt(population.blocks)} blocks.
+      </p>
+      <div className={s.room} aria-live="polite">
+        {(
+          [
+            ["Newly within limit", fmt(row.over8192 - row.over12288)],
+            ["Packed at 8 KiB", fmt(row.packed8)],
+            ["Packed at 12 KiB", fmt(row.packed12)],
+            ["Net change", signed(row.packed12 - row.packed8)],
+          ] as const
+        ).map(([label, value]) => (
+          <div key={label}>
+            <span>{label}</span>
+            <strong>{value}</strong>
+          </div>
+        ))}
+      </div>
+      <p className="sim-sub">
+        At 12 KiB, {fmt(result.more)} blocks fit more transactions,{" "}
+        {fmt(result.equal)} fit the same number and {fmt(result.fewer)} fit
+        fewer. An early large transaction can displace several smaller ones
+        later in the block.
+      </p>
+      {result.constrained.length > 0 && (
+        <details className={s.details}>
+          <summary>
+            Inspect blocks that reached a budget ({result.constrained.length})
+          </summary>
+          <p className="sim-sub">
+            At 8 KiB, the byte budget excluded {fmt(row.byteLimited8)}{" "}
+            transactions and the compute budget excluded {fmt(row.cuLimited8)}.
+            At 12 KiB, those counts were {fmt(row.byteLimited12)} and{" "}
+            {fmt(row.cuLimited12)}, respectively.
+          </p>
+          <TableScroll>
+            <table
+              className="replay-table"
+              aria-label="Budget-constrained blocks"
+            >
+              <thead>
+                <tr>
+                  <th scope="col">Mainnet slot</th>
+                  {[
+                    "Newly within limit",
+                    "Packed at 8 KiB",
+                    "Packed at 12 KiB",
+                    "Net change",
+                  ].map((label) => (
+                    <th key={label} scope="col" className="num">
+                      {label}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {result.constrained.map((b) => (
+                  <tr key={b.slot}>
+                    <th scope="row">
+                      <a href={"https://explorer.solana.com/block/" + b.slot}>
+                        {b.slot} ↗
+                      </a>
+                    </th>
+                    <td className="num">{fmt(b.wireGain)}</td>
+                    <td className="num">{fmt(b.packed8)}</td>
+                    <td className="num">{fmt(b.packed12)}</td>
+                    <td className="num">{signed(b.packed12 - b.packed8)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </TableScroll>
+        </details>
+      )}
+      <p className="replay-footnote">
+        We replay non-votes in observed order, skipping transactions that exceed
+        the wire limit or remaining block budget. Each block gets 5 MiB
+        including 56 bytes per transaction for entry overhead, and 100M
+        execution CU. This model excludes new verification costs and account
+        contention. It cannot establish 200 ms execution or actual shred
+        packing.
       </p>
     </section>
   );

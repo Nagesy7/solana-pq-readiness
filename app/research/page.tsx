@@ -48,11 +48,15 @@ export default function Page() {
           unencodable: study.unencodable,
           groups: study.groups,
           curve: study.curve,
+          packing: study.packing,
+          packingOutcomes: study.packingOutcomes,
           days: study.days,
           highLoad: {
             blocks: study.highLoad.blocks,
             groups: study.highLoad.groups,
             curve: study.highLoad.curve,
+            packing: study.highLoad.packing,
+            packingOutcomes: study.highLoad.packingOutcomes,
             minCu: study.highLoad.minCu,
           },
         }}

@@ -51,6 +51,34 @@ test("the public slot file reproduces the weekly and high-compute headlines", as
     expect(group.curve).toHaveLength(17);
     expect(group.curve).toEqual([...group.curve].sort((a, b) => b - a));
     expect(group.curve[8]).toBe(group.groups.all.over12288);
+    for (const [i, outcome] of group.packingOutcomes.entries()) {
+      const row = group.packing[i];
+      expect(outcome.adoption).toBe(row.adoption);
+      expect(outcome.more + outcome.equal + outcome.fewer).toBe(group.blocks);
+      expect(
+        outcome.constrained.filter((b) => b.packed12 < b.packed8),
+      ).toHaveLength(outcome.fewer);
+      const lost = outcome.constrained.reduce(
+        (total, b) => total + b.wireGain - (b.packed12 - b.packed8),
+        0,
+      );
+      expect(row.packed12 - row.packed8).toBe(
+        row.over8192 - row.over12288 - lost,
+      );
+    }
+    const deltas = new Map(
+      group.packingOutcomes[3].constrained.map((b) => [
+        b.slot,
+        b.packed12 - b.packed8,
+      ]),
+    );
+    const counts = sample.map((r) => deltas.get(r[0]) ?? r[5] - r[6]);
+    expect(counts.filter((n) => n > 0)).toHaveLength(
+      group.packingOutcomes[3].more,
+    );
+    expect(counts.reduce((a, b) => a + b, 0)).toBe(
+      group.packing[3].packed12 - group.packing[3].packed8,
+    );
     expect(group.packing[3].over8192).toBe(group.curve[0]);
   }
 });
@@ -71,6 +99,25 @@ test("weekly scenarios preserve filters and expose exact cap counts on mobile", 
   await section
     .getByRole("button", { name: "Highest CU", exact: false })
     .click();
+  const packing = section.locator("#weekly-packing");
+  await expect(packing).toContainText(
+    "+" +
+      (
+        snapshot.highLoad.packing[3].packed12 -
+        snapshot.highLoad.packing[3].packed8
+      ).toLocaleString("en-US"),
+  );
+  await packing.locator("summary").click();
+  const first = snapshot.highLoad.packingOutcomes[3].constrained[0];
+  await expect(packing.getByRole("link").first()).toHaveAttribute(
+    "href",
+    "https://explorer.solana.com/block/" + first.slot,
+  );
+  await expect(
+    packing.locator("tbody tr").first().locator("td").last(),
+  ).toHaveText(String(first.packed12 - first.packed8));
+  await packing.getByRole("button", { name: "10%", exact: true }).click();
+  await expect(packing.locator("details")).toHaveCount(0);
   await slider.press("End");
   await expect(slider).toHaveValue("16384");
   await expect(section.locator("#week-result")).toContainText(
@@ -119,13 +166,11 @@ test("provider comparison separates disagreements, duplicate and absent slots lo
   await section.getByText("Compare another provider’s slots").click();
   const status = section.locator("[role=status]");
   const csv = async (...rows: string[]) =>
-    section
-      .locator("input[type=file]")
-      .setInputFiles({
-        name: "sample.csv",
-        mimeType: "text/csv",
-        buffer: Buffer.from([header, ...rows].join("\n")),
-      });
+    section.locator("input[type=file]").setInputFiles({
+      name: "sample.csv",
+      mimeType: "text/csv",
+      buffer: Buffer.from([header, ...rows].join("\n")),
+    });
   await csv(a, b.replace(/,\d+$/, ",0"), "1,1,1,0,1,0,0,0");
   await expect(status).toContainText(
     "2 shared slots · 1 identical row · 1 different row",
