@@ -36,7 +36,7 @@ type Target = {
   fees: boolean;
   weekly: boolean;
 };
-async function collect(t: Target) {
+export async function collect(t: Target) {
   const b = await rpcCall<{ transactions: FeeInput[] }>("getBlock", [
     t.slot,
     {

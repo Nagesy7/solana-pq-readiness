@@ -48,6 +48,15 @@ function coverage(service: Service) {
         fmt(sample.stream.blocks + sample.constrained.blocks) +
         " fee replay blocks",
     };
+  if (service.coverage === "feeStress")
+    return {
+      range: "Slots " + fmt(sample.firstSlot) + " – " + fmt(sample.lastSlot),
+      total:
+        fmt(sample.blocks) +
+        " constrained blocks · " +
+        fmt(sample.rows) +
+        " transactions",
+    };
   if (service.coverage !== "laserStreamDay")
     throw Error("Unsupported coverage");
   const { day } = sample.windows;

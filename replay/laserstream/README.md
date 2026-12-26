@@ -270,3 +270,21 @@ node --import tsx src/byte-study.ts out/byte-reference.json
 The runner compares time, slot, non-vote and measured counts, both overflow counts, execution CU and missing CU, signers, multi-signer counts and loaded addresses. It stops on a mismatch. The output in `out/byte-study.json` includes the SHA-256 of the compact JSON slot array in source order. Compare it with the published file before comparing totals. Use the provider disclosure task when staging a new snapshot.
 
 Each modeled message includes the fixed header and lifetime, configuration, retained static keys, inlined addresses, instruction headers, account indexes and instruction payloads. We check the sum against the serialized message length. The modeled wire adds two 3,734-byte signer slots. Divide component totals by message totals for byte shares or by the group count for average bytes. The original wire size comes from RPC. Percentiles use nearest ranks within each group. The study does not retain transaction identifiers or estimate causal effects of lookup use.
+
+### Fees in blocks that ran out of space
+
+[Conditional fee replay](https://solpq.xyz/research/#fee-stress) · [Per-block results](https://solpq.xyz/fee-stress.json) · [Target manifest](fixtures/fee-targets.json)
+
+The frozen sample spans finalized slots 486320433 through 486357457. It includes 37,000 successive returned blocks in the Helius RPC slot list, with 25 slot numbers absent from that response. For each block we preserved non-vote order, including failed executions. We applied the same nested signature buckets as the stream at 10%, 25%, 50% and 100% conversion, at both 8 and 12 KiB. We selected the union of blocks where any otherwise eligible transaction exceeded the remaining 5 MiB entry budget or 100M execution CU proxy. A per-transaction wire overflow alone does not qualify a block.
+
+The union contained 113 blocks and 133,024 non-vote rows. At full conversion, 12 KiB admitted 1,870 more transactions at the individual wire check than 8 KiB. Another 2,648 transactions were excluded by the block byte limit, leaving 778 fewer packed. The modeled leader fee total rose by 42,087,524 lamports. These effects are conditional on stress selection and fixed transaction order. The model holds observed fees constant, subtracts 2,500 lamports per charged signature, and excludes tips, priority changes, extra verification cost, retries and contention. It cannot predict realized leader revenue.
+
+Run from this directory. The first command optionally reconstructs the target manifest from the matching frozen local journal. The second uses the committed manifest and reserves RPC targets against the configured daily limit. It needs up to 113 finalized block calls plus retries and usage checks. The final command runs offline on the saved aggregates.
+
+```sh
+node --import tsx src/fee-stress.ts --select
+node --import tsx src/fee-stress.ts --fetch
+node --import tsx src/fee-stress.ts --export
+```
+
+Compare the compact JSON SHA-256 printed by selection with `manifestSha256`. The selection also includes a digest of the increasing slot array. Each RPC replay checks count, compute and both wire overflows against the original stream. Every selected block must reproduce a resource exclusion. The per-slot `cases` array follows the top-level scenario order. Original-wire controls packed all rows at both caps so the per-slot control is stored once. Add the registry disclosure with the root disclosure task after copying the exported JSON to public.
