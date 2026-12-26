@@ -65,3 +65,40 @@ test("program breakdown counts top-level calls only", () => {
     }
   assert.ok(excluded > 0);
 });
+test("minutes are anchored to the last block and ignore empty intervals", () => {
+  const { windows } = snapshot(
+    [604800, 604799, 86400, 86399, 60, 59, 1, 0].map((age, i) => ({
+      ...row,
+      time: end - age,
+      slot: i + 1,
+    })),
+    end,
+  );
+  assert.equal(windows.day.observedMinutes, 3);
+  assert.equal(windows.week.observedMinutes, 5);
+});
+
+import { programSigners } from "../src/program-signers.ts";
+test("program signer breakdown reconciles against direct calls only", () => {
+  let checked = 0;
+  for (const block of examples) {
+    const totals = summarizeSlot({ ...block, blockTime: end }).programs;
+    for (const [name, counts] of Object.entries(totals)) {
+      const groups = programSigners(block, name, counts);
+      assert.equal(
+        Object.values(groups).reduce((n, c) => n + c.measured, 0),
+        counts.measured,
+      );
+      assert.throws(
+        () =>
+          programSigners(block, name, {
+            ...counts,
+            over8192: counts.over8192 + 1,
+          }),
+        /mismatch/,
+      );
+      checked++;
+    }
+  }
+  assert.ok(checked > 0);
+});

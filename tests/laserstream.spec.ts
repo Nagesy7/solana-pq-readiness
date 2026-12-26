@@ -79,3 +79,55 @@ test("the replay links to attributed mainnet research on mobile", async ({
     320,
   );
 });
+
+import study from "../public/mainnet-week.json";
+test("program rankings switch samples and reconcile direct signer evidence", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 900 });
+  await page.goto("/research/#program-overflow");
+  const area = page.locator("#program-overflow");
+  const rows = area.locator("tbody tr");
+  await expect(rows).toHaveCount(snapshot.windows.day.programs.length);
+  await area.getByRole("button", { name: "Stream · 7 days" }).click();
+  await expect(rows).toHaveCount(snapshot.windows.week.programs.length);
+  await area.getByRole("button", { name: "Weekly RPC" }).click();
+  const programs = Object.entries(study.groups).filter(([k]) =>
+    k.startsWith("program:"),
+  );
+  await expect(rows).toHaveCount(programs.length);
+  await area.getByRole("button", { name: "Over 12 KiB" }).click();
+  const values = await rows.locator("td:nth-child(5)").allTextContents();
+  expect(values.map((v) => Number(v.replaceAll(",", "")))).toEqual(
+    programs.map(([, c]) => c.over12288).sort((a, b) => b - a),
+  );
+  for (const [k, c] of programs) {
+    const row = rows.filter({ hasText: k.slice(8) });
+    await expect(row.locator("td").first()).toHaveText(
+      c.measured.toLocaleString("en-US"),
+    );
+  }
+  const evidence = study as typeof study & {
+    programReplay?: {
+      program: string;
+      signers: Record<
+        string,
+        { measured: number; over8192: number; over12288: number }
+      >;
+    };
+  };
+  if (evidence.programReplay) {
+    const { program, signers } = evidence.programReplay;
+    const counts = programs.find(([k]) => k === "program:" + program)![1];
+    for (const k of ["measured", "over8192", "over12288"] as const)
+      expect(Object.values(signers).reduce((n, r) => n + r[k], 0)).toEqual(
+        counts[k],
+      );
+    await expect(page.locator("#squads-signers tbody tr")).toHaveCount(
+      Object.keys(signers).length,
+    );
+  }
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    320,
+  );
+});
