@@ -1,3 +1,4 @@
+import reader from "../../data/allbridge-reader.json";
 import { retestCoverage, retestQueue } from "../../lib/retest-queue";
 import Command from "../CopyCommand";
 import s from "./interop.module.css";
@@ -71,6 +72,15 @@ export default function RetestQueue() {
                   {r.review.controls} controls ↑
                 </a>
               )}
+              {r.sdk === reader.sdk &&
+                r.version === reader.version &&
+                r.projects.some(
+                  (p) => p.repo === reader.repo && p.commit === reader.commit,
+                ) && (
+                  <a href="#allbridge-comparison">
+                    Compare Allbridge decoders →
+                  </a>
+                )}
               {r.inMatrix && (
                 <a href="/interop/#release-matrix">In release matrix ↑</a>
               )}

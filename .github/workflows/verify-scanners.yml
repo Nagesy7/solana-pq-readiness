@@ -76,8 +76,8 @@ jobs:
           node compat/apps/payment.mjs
       - name: Check pinned source retries and offline verification
         run: node --test compat/apps/pinned-source.test.mjs
-      - name: Replay the pinned Allbridge swap reader
-        run: node compat/apps/allbridge.mjs
+      - name: Compare the pinned Allbridge reader with the preview and V2 decoder
+        run: node compat/apps/allbridge.mjs --compare
 
   site:
     runs-on: ubuntu-24.04
