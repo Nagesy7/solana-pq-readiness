@@ -3,6 +3,7 @@ import math
 import sqlite3
 import tempfile
 import unittest
+from contextlib import closing
 from pathlib import Path
 
 from scripts import peak_byte_pressure as peak
@@ -27,7 +28,7 @@ class PeakPressureTests(unittest.TestCase):
         temp = tempfile.NamedTemporaryFile(suffix=".sqlite", delete=False)
         temp.close()
         path = Path(temp.name)
-        with sqlite3.connect(path) as db:
+        with closing(sqlite3.connect(path)) as db:
             db.execute("CREATE TABLE slots(slot INTEGER PRIMARY KEY, time INTEGER NOT NULL, result TEXT NOT NULL)")
             for slot, timestamp, value in rows:
                 db.execute("INSERT INTO slots VALUES (?, ?, ?)", (slot, timestamp, json.dumps(value)))
@@ -43,6 +44,7 @@ class PeakPressureTests(unittest.TestCase):
         output = peak.analyze(peak.load_minutes(self.database(rows), start, 240), 15, 4000)
         self.assertEqual(output["candidateWindows"], 226)
         self.assertEqual(output["rankedWindows"][0]["blocks"], 4500)
+        self.assertEqual(output["rankedWindows"][0]["minutesWithPressure"], 15)
         self.assertEqual(output["rankedWindows"][0]["scenarios"]["100"]["byteLimited12"], sum(range(225, 240)) * 300)
         self.assertEqual(output["percentile"]["threshold"], sorted(
             row["scenarios"]["100"]["byteLimited12"] for row in output["rankedWindows"]
@@ -56,6 +58,14 @@ class PeakPressureTests(unittest.TestCase):
         full = [(minute, start + minute * 60, result(start + minute * 60, missing=1)) for minute in range(240)]
         with self.assertRaisesRegex(ValueError, "no complete window"):
             peak.analyze(peak.load_minutes(self.database(full), start, 240), 15, 1)
+
+    def test_refuses_to_replace_output(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "result.json"
+            peak.write_result(path, {"first": True})
+            with self.assertRaises(FileExistsError):
+                peak.write_result(path, {"second": True})
+            self.assertEqual(json.loads(path.read_text()), {"first": True})
 
 
 if __name__ == "__main__":

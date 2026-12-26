@@ -96,6 +96,13 @@ def compact(window: list[dict[str, Any]], start_minute: int, window_minutes: int
         "transactions": totals["measured"],
         "missingCu": totals["missingCu"],
         "observedExecutionCu": totals["observedCu"],
+        "minutesWithPressure": len(
+            {
+                row["time"] // 60
+                for row in window
+                if scenario(row, 100)["byteLimited12"] > 0
+            }
+        ),
         "scenarios": scenarios,
     }
 
@@ -137,6 +144,12 @@ def analyze(minutes: dict[int, list[dict[str, Any]]], window_minutes: int, min_b
     }
 
 
+def write_result(path: Path, result: dict[str, Any]) -> None:
+    with path.open("x", encoding="utf-8") as output:
+        json.dump(result, output, indent=2, sort_keys=True)
+        output.write("\n")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--db", type=Path, required=True)
@@ -148,7 +161,7 @@ def main() -> None:
     if args.minutes != DEFAULT_MINUTES or args.min_blocks < 1:
         raise ValueError("this study uses the predeclared 240-minute range and positive block threshold")
     result = analyze(load_minutes(args.db, parse_start(args.start), args.minutes), DEFAULT_WINDOW_MINUTES, args.min_blocks)
-    args.output.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    write_result(args.output, result)
 
 
 if __name__ == "__main__":
