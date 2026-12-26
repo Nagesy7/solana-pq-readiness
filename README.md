@@ -31,6 +31,13 @@ cd solana-pq-readiness
 python3 solpq.py report anza-xyz/agave
 ```
 
+For many bundled reports in one agent call, use `--batch --json`. The output is
+one JSON array in the order supplied.
+
+```sh
+python3 solpq.py report --batch --json anza-xyz/agave anza-xyz/kit
+```
+
 ### Run with uvx (no clone)
 
 With [uv](https://docs.astral.sh/uv/) and Git, run `solpq` directly from GitHub without cloning this repository (zero runtime dependencies):

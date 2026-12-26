@@ -226,8 +226,11 @@ def report(args):
     con = args.index == "constellation"
     filename = "constellation.json" if con else "scoreboard.json"
     snapshot = json.loads((audit.DATA_DIR / filename).read_text())
-    for row in snapshot["repos"]:
-        if row["repo"].lower() == args.repo.lower():
+    rows = {row["repo"].lower(): row for row in snapshot["repos"]}
+
+    def one(name):
+        row = rows.get(name.lower())
+        if row:
             return dict(
                 kind="snapshot",
                 index=args.index,
@@ -237,9 +240,12 @@ def report(args):
                 **({"source_score": row["score"]} if con else {}),
                 **row,
             )
-    raise ValueError(
-        "Repository missing from selected bundled index. Use check for a local project."
-    )
+        raise ValueError(
+            "Repository missing from selected bundled index. Use check for a local project."
+        )
+
+    reports = [one(name) for name in args.repo]
+    return reports if args.batch else reports[0]
 
 
 def render(result):
@@ -557,7 +563,12 @@ def main():
     published = commands.add_parser(
         "report", help="Show a report from this clone's bundled snapshot"
     )
-    published.add_argument("repo", metavar="OWNER/REPO")
+    published.add_argument("repo", metavar="OWNER/REPO", nargs="+")
+    published.add_argument(
+        "--batch",
+        action="store_true",
+        help="Return reports for all supplied repositories as one JSON array",
+    )
     local = commands.add_parser(
         "check", help="Scan a Git working tree without publishing"
     )
@@ -601,6 +612,10 @@ def main():
     args = parser.parse_args()
     if args.command == "check" and args.json and args.sarif:
         parser.error("--sarif cannot be combined with --json")
+    if args.command == "report" and args.batch and not args.json:
+        parser.error("report --batch requires --json")
+    if args.command == "report" and not args.batch and len(args.repo) != 1:
+        parser.error("report accepts one repository unless --batch is set")
     if args.command == "check" and args.fail_on_regression and not args.base:
         parser.error("--fail-on-regression requires --base")
     try:

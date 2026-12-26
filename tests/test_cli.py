@@ -120,6 +120,52 @@ class SolPQCliTests(unittest.TestCase):
         )
         self.assertNotIn("runtime_status", report)
 
+    def test_batch_report_preserves_order_duplicates_and_failures(self):
+        reports = self.run_cli(
+            "report",
+            "--batch",
+            "--json",
+            "AnZa-XYz/Kit",
+            "solana-program/pq-key-registry",
+            "anza-xyz/kit",
+        )
+        self.assertEqual(reports.returncode, 0, reports.stderr)
+        result = json.loads(reports.stdout)
+        self.assertEqual(
+            [row["repo"] for row in result],
+            [
+                "anza-xyz/kit",
+                "solana-program/pq-key-registry",
+                "anza-xyz/kit",
+            ],
+        )
+        self.assertTrue(all(row["kind"] == "snapshot" for row in result))
+
+        constellation = self.run_cli(
+            "report",
+            "--batch",
+            "--json",
+            "anza-xyz/kit",
+            "--index",
+            "constellation",
+        )
+        self.assertEqual(constellation.returncode, 0, constellation.stderr)
+        self.assertEqual(json.loads(constellation.stdout)[0]["index"], "constellation")
+
+        missing = self.run_cli(
+            "report", "--batch", "--json", "anza-xyz/kit", "missing/example"
+        )
+        self.assertNotEqual(missing.returncode, 0)
+        self.assertEqual(missing.stdout, "")
+
+        no_json = self.run_cli("report", "--batch", "anza-xyz/kit")
+        self.assertNotEqual(no_json.returncode, 0)
+        self.assertIn("requires --json", no_json.stderr)
+
+        multiple = self.run_cli("report", "anza-xyz/kit", "solana-program/pq-key-registry")
+        self.assertNotEqual(multiple.returncode, 0)
+        self.assertIn("unless --batch", multiple.stderr)
+
     def test_constellation_check_preserves_ordered_dynamic_compute_evidence(self):
         self.write(
             "src/client.ts",
