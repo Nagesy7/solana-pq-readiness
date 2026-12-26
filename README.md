@@ -371,6 +371,14 @@ To replay the same responses through Kit, append `--kit /path/to/kit/packages/ki
 
 The probe only reads public data. It requires no wallet and cannot establish whether a new transaction would land. `pnpm test` replays the captured wires in `tests/fixtures/edgenet/wires.json` offline with modeled RPC responses.
 
+### TxV2 RPC and indexer format matrix
+
+[`/txid-interop.json`](https://solpq.xyz/txid-interop.json) records an offline parser and storage matrix for the TxV2 RPC prototype at Agave commit `6f54b247` and its SDK transaction-ID implementation at `68650ae7`. It is not a deployed RPC contract, a validator result or a Solana standard.
+
+The prototype accepts a V2 message hash as 64 hexadecimal characters, then creates a 64-byte signature-shaped lookup key by appending 32 bytes of `ff`. Its Base58 encoding is variable width. The included leading-zero fixture is 86 characters and the captured Edgenet V2 fixture is 88, so a parser or schema must validate decoded bytes instead of requiring an 88-character string. The same matrix keeps the legacy fixture distinct. Its prototype transaction ID is 128 hexadecimal characters.
+
+The machine-readable cases exercise lowercase and uppercase V2 IDs, padded lookup keys, legacy signatures, malformed strings and wrong decoded widths. They provide compatibility evidence for local parsers and storage layouts only. Test live `getBlock`, `getTransaction`, subscriptions and Geyser behavior separately against a pinned implementation before claiming RPC interoperability.
+
 ## Data and reports
 
 The [refresh log](REFRESH.md) lists the latest scores, changes to scanned commits and any repositories whose branch tips we could not verify.
