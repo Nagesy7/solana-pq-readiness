@@ -1,6 +1,8 @@
 import { readFileSync } from "node:fs";
 import mainnetWeek from "../../public/mainnet-week.json";
-import { providers, datasetCredit } from "../../lib/providers";
+import { ProviderList } from "./ProviderCredits";
+export { ProviderByline } from "./ProviderCredits";
+import { providers } from "../../lib/providers";
 import { CompareSlots } from "./CompareSlots";
 import s from "./Providers.module.css";
 
@@ -42,22 +44,6 @@ function coverage(service: Service) {
   };
 }
 
-export function ProviderByline({ dataset }: { dataset: string }) {
-  const { provider, service } = datasetCredit(dataset);
-  return (
-    <p className={s.byline}>
-      <a href={service.creditUrl ?? provider.url}>
-        <img src={provider.logo} alt="" />
-        {service.credit ?? service.name}
-      </a>
-      <span>{service.short}</span>
-      <a className={s.details} href="#data-providers">
-        Disclosure ↑
-      </a>
-    </p>
-  );
-}
-
 export default function Providers() {
   return (
     <section
@@ -74,62 +60,15 @@ export default function Providers() {
           </p>
         </div>
       </div>
-      <div className={s.providers}>
-        {providers.map((provider) => {
-          const current = provider.services.filter(
-            (service) => !service.archived,
-          );
-          if (!current.length) return null;
-          const common = current.every(
-            (service) => service.support === current[0].support,
-          )
-            ? current[0]
-            : null;
-          return (
-            <article className={s.provider} key={provider.id}>
-              <a
-                className={s.brand}
-                href={provider.url}
-                aria-label={`${provider.name} website`}
-              >
-                <img src={provider.logo} alt={provider.name} />
-              </a>
-              <div className={s.body}>
-                <h3 className={s.title}>{common?.heading ?? provider.name}</h3>
-                {common && (
-                  <p className={s.statement}>
-                    {common.metadata.support.disclosure}
-                  </p>
-                )}
-                <div className={s.services}>
-                  {current.map((service) => {
-                    const study = coverage(service);
-                    return (
-                      <a
-                        className={s.service}
-                        href={service.href}
-                        key={service.id}
-                      >
-                        <strong>
-                          {service.name} <span aria-hidden="true">↗</span>
-                        </strong>
-                        {!common && (
-                          <>
-                            <b className={s.category}>{service.label}</b>
-                            <span>{service.metadata.support.disclosure}</span>
-                          </>
-                        )}
-                        <span>{study.total}</span>
-                        <small>{study.range}</small>
-                      </a>
-                    );
-                  })}
-                </div>
-              </div>
-            </article>
-          );
-        })}
-      </div>
+      <ProviderList
+        studies={Object.fromEntries(
+          providers.flatMap((provider) =>
+            provider.services
+              .filter((service) => !service.archived)
+              .map((service) => [service.dataset, coverage(service)]),
+          ),
+        )}
+      />
       <CompareSlots
         baseline={mainnetWeek.source}
         url={mainnetWeek.methodology.slots}

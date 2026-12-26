@@ -215,3 +215,13 @@ Place an approved logo under `public/providers/` and a sanitized version 1 snaps
 Set `support` on each service in `public/providers.json` according to how that sample was obtained. Use `complimentary` for free infrastructure access, `self-funded` for access purchased by SolPQ, `sponsored` for financial research sponsorship and `community` for donated data or infrastructure. Confirm that SolPQ independently designed and conducted the study before using these disclosures. Use a separate service ID and dataset path when terms change. Mark historical entries `archived: true` to preserve their original disclosure without listing them as current studies.
 
 After exporting a public snapshot, run `pnpm disclosures --write` at the repository root. Review the JSON changes and run `pnpm build`. The build rejects missing or stale disclosures. Chart bylines take the dataset path and use its registered terms. Private reruns, local benchmark reports and raw CSV rows do not inherit SolPQ’s arrangements. Share the corresponding JSON and disclosure with any CSV.
+
+### End or renew a support arrangement
+
+Add a named entry to the provider’s `agreements` list and reference its `id` from each covered service’s `agreement`. Use `startedOn` (YYYY-MM-DD) for the actual start of support. Historical block dates may precede the agreement. Publish only after the start is confirmed. An omitted end date makes no promise about duration. Credits without either date stay in support history.
+
+- For a confirmed end, set `endsAt` to an exclusive UTC timestamp such as `2030-01-01T00:00:00Z`. The browser updates at that instant and rechecks when a tab becomes visible. Before the browser clock is available, dated credits appear with their end date and no promotional treatment.
+- If support has already ended without a publishable date, set `ended: true` instead. Publish that registry update. Avoid inferring dates from billing cycles.
+- After support ends, current provider placements and branded bylines retire. The [support history](https://solpq.xyz/research/#provider-history) keeps the provider, type of support, disclosed dates, original credit, study links and JSON. Study pages keep source attribution. The original snapshots, measurements and reports stay intact.
+- Use `archived: true` for a completed study even if the arrangement continues. Archiving one study never ends another. Renewals and new funding terms get separate agreement IDs and dataset paths. Keep older records.
+- The public registry controls attribution only. Stop or renew collection and billing independently.

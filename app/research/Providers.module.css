@@ -171,3 +171,54 @@
 .byline {
   row-gap: var(--space-1);
 }
+.history {
+  padding-top: var(--space-5);
+}
+.record {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: var(--space-4);
+  padding: var(--space-4) 0;
+}
+.record + .record {
+  border-top: 1px solid var(--line);
+}
+.record strong,
+.record small {
+  display: block;
+  line-height: 1.55;
+}
+.record small {
+  color: var(--muted);
+  font-size: var(--text-caption);
+}
+.record a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target);
+  margin-right: var(--space-4);
+  color: var(--mint);
+  font-size: var(--text-label);
+}
+.record a:hover {
+  text-decoration: underline;
+}
+@media (max-width: 700px) {
+  .record {
+    grid-template-columns: 1fr;
+    gap: var(--space-2);
+  }
+}
+.start {
+  display: block;
+  color: var(--muted);
+  font: var(--text-caption)/1.5 var(--mono-font);
+  margin-bottom: var(--space-2);
+}
+.study {
+  margin-top: var(--space-3);
+}
+.study + .study {
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--line);
+}

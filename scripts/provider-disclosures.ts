@@ -5,6 +5,13 @@ import { providers } from "../lib/providers";
 const drafts = [];
 for (const provider of providers)
   for (const service of provider.services) {
+    if (
+      service.term?.startedOn &&
+      Date.parse(service.term.startedOn) > Date.now()
+    )
+      throw Error(
+        "Publish support only after its confirmed start for " + service.dataset,
+      );
     const file = "public" + service.dataset;
     const text = readFileSync(file, "utf8");
     const data = JSON.parse(text);
