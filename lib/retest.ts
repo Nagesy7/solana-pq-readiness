@@ -1,5 +1,5 @@
 import reader from "../data/allbridge-reader.json";
-import type { Resolved } from "./resolved";
+import type { projectLocks } from "./retest-queue";
 import { officialOrigin, source, guideLink, reportPath } from "./site";
 import { blockerHref, releaseOf } from "./blockerLinks";
 import { evidenceLabels } from "./evidence-labels";
@@ -8,7 +8,9 @@ export const wireSource =
   source + "/blob/6f93001b00cf3540e218a9d0ab0bcc897613c295/compat/wires.json";
 export const resolutionHref = (repo: string) =>
   "/interop/?repo=" + encodeURIComponent(repo) + "#retest-plan";
-export function retestPlan(row: Resolved) {
+export type ProjectLock = (typeof projectLocks)[number];
+export function retestPlan(row: ProjectLock) {
+  const { releases } = row;
   const next = (
     {
       single: "Confirm the locked version reaches the transaction reader.",
@@ -39,6 +41,25 @@ export function retestPlan(row: Resolved) {
       evidenceLabels[row.status] +
       ". " +
       next,
+    ...releases.map(({ sdk, version, review, href }) => {
+      const locked = "Lockfile entry " + sdk + "@" + version + ". ";
+      return review
+        ? locked +
+            "SDK retest on " +
+            review.testedAt.slice(0, 10) +
+            " UTC passed " +
+            review.controls +
+            " controls and " +
+            review.v2 +
+            " V2 fixtures. " +
+            (review.notes.length ? review.notes.join(" ") + " " : "") +
+            officialOrigin +
+            review.href
+        : locked +
+            "No reviewed SDK retest yet. See the replay command at " +
+            officialOrigin +
+            href;
+    }),
     ...(row.repo === reader.repo && row.commit === reader.commit
       ? [
           "The isolated Jupiter response reader has a separate replay at " +
@@ -54,6 +75,7 @@ export function retestPlan(row: Resolved) {
   ].join("\n\n");
   return {
     next,
+    releases,
     prompt,
     links: {
       evidence: resolutionHref(row.repo),

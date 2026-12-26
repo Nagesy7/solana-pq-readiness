@@ -77,6 +77,34 @@ class PublishRetestTests(unittest.TestCase):
                     )
                 )
 
+    def test_published_differences_match_retained_baselines_from_the_same_run(self):
+        rows = json.loads(publish_retest.DEFAULT_OUTPUT.read_text())
+        targets = {t["package"]: t["baseline"] for t in publish_retest.interop_retest.load_targets()}
+        indexed = {(r["sdk"], r["version"], r["runId"]): r for r in rows}
+        for row in rows:
+            baseline = indexed.get((row["sdk"], targets[row["sdk"]], row["runId"]))
+            if not baseline:  # A newer observation may have replaced this baseline.
+                continue
+            passes = {o["transaction"] for o in baseline["outcomes"] if o["result"] == "passed"}
+            misses = [o["transaction"] for o in row["outcomes"]
+                      if o["transaction"] in passes and o["result"] == "failed"]
+            expected = {"version": baseline["version"], "transactions": misses} if misses else None
+            self.assertEqual(row.get("baselineGap"), expected, (row["sdk"], row["version"]))
+
+    def test_baseline_gap_uses_same_run_transaction_identity(self):
+        artifact = self.artifact()
+        row = artifact["runs"][0]["runs"][0]
+        control = next(o for o in row["outcomes"] if o["format"] == "v1")
+        control["result"] = "failed"
+        row["controls_passed"] -= 1
+        row["passed"] -= 1
+        with tempfile.TemporaryDirectory() as directory:
+            builds = publish_retest.load_artifact(self.write(artifact, directory))
+        self.assertEqual(builds[0]["baselineGap"], {
+            "version": "1.99.0", "transactions": [control["transaction"]]
+        })
+        self.assertFalse(any("baselineGap" in build for build in builds[1:]))
+
     def test_rejects_incomplete_or_substituted_results(self):
         cases = []
         incomplete = self.artifact()

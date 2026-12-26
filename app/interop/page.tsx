@@ -1,6 +1,6 @@
 import Reviewed from "./Reviewed";
 import RetestQueue from "./RetestQueue";
-import { retestQueue } from "../../lib/retest-queue";
+import { projectLocks, retestQueue } from "../../lib/retest-queue";
 import Downstream from "./Downstream";
 import ReportPage from "../ReportPage";
 import { pageMetadata, source } from "../../lib/site";
@@ -173,7 +173,7 @@ export default function Page() {
       <Reviewed />
       <RetestQueue />
       <Downstream />
-      <Dependencies rows={resolved} />
+      <Dependencies rows={projectLocks} />
       <Validators />
       <section className={s.block} id="release-retests">
         <div className={s.head}>

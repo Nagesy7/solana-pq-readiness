@@ -14,6 +14,24 @@ export default function Reviewed() {
         means no reference pass was lost. Open a release for individual outcomes
         and current lockfile matches.
       </p>
+      {reviewedRetests.some((r) => r.baselineGap) && (
+        <div className={s.next}>
+          <h3>Builds that missed a baseline pass</h3>
+          <p>
+            These builds failed a fixture that the reference SDK passed in the
+            same run. The comparison includes older versions.
+          </p>
+          <div className={s.links}>
+            {reviewedRetests
+              .filter((r) => r.baselineGap)
+              .map((r) => (
+                <a key={r.id} href={r.href}>
+                  {r.sdk}@{r.version} ↓
+                </a>
+              ))}
+          </div>
+        </div>
+      )}
       <div className={s.panel}>
         {reviewedRetests.map((r) => (
           <details key={r.id} className={s.queue}>
@@ -30,6 +48,9 @@ export default function Reviewed() {
               <h3>
                 {r.sdk}@{r.version}
               </h3>
+              {r.notes.map((note) => (
+                <p key={note}>{note}</p>
+              ))}
               <a href={r.run}>GitHub Actions run {r.runId} ↗</a>
               <div className={s.outcomes}>
                 {r.outcomes.map((f) => (

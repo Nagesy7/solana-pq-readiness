@@ -4,7 +4,11 @@ import wires from "../compat/wires.json";
 import { resolved } from "./resolved";
 import { source } from "./site";
 
-export function reviewedBuild(row: (typeof releases)[number]) {
+type Build = (typeof releases)[number] & {
+  installPin?: string;
+  baselineGap?: { version: string; transactions: string[] };
+};
+export function reviewedBuild(row: Build) {
   const outcomes = wires.map((w) => {
     const hits = row.outcomes.filter(
       (r) => r.transaction === w.transaction && r.format === w.format,
@@ -25,6 +29,31 @@ export function reviewedBuild(row: (typeof releases)[number]) {
       group.filter((r) => r.result === "passed").length + "/" + group.length
     );
   };
+  const gap = row.baselineGap;
+  const misses = gap?.transactions.map((id) => {
+    const wire = outcomes.find(
+      (outcome) => outcome.transaction === id && outcome.result === "failed",
+    );
+    if (!wire)
+      throw Error("Baseline difference must identify a failed fixture");
+    return wire.format.toUpperCase() + " (" + wire.bytes + " B)";
+  });
+  const notes = [
+    ...(gap
+      ? [
+          "This build failed " +
+            misses?.join(", ") +
+            ". Baseline " +
+            gap.version +
+            " passed " +
+            (misses?.length === 1 ? "that fixture" : "those fixtures") +
+            " in this run.",
+        ]
+      : []),
+    ...(row.installPin
+      ? ["The replay pins " + row.installPin + " to load the SDK."]
+      : []),
+  ];
   const projects = resolved
     .filter(
       (r) =>
@@ -38,6 +67,7 @@ export function reviewedBuild(row: (typeof releases)[number]) {
     ...row,
     outcomes,
     projects,
+    notes,
     controls: score(false),
     v2: score(true),
     id,
