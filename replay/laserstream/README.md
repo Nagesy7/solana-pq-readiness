@@ -31,6 +31,12 @@ The Python check recomputes 17 strict overflow counts from the original wires on
 
 [Block packing](https://solpq.xyz/research/#weekly-packing) pairs each entry in `packing` with `packingOutcomes` by adoption percentage. We bucket the base58 first signature with FNV-1a modulo 100 for repeatable nested samples. Compare `over8192 - over12288` (additional wire fits) with `packed12 - packed8` (net gain after block budgets). The constrained list includes any block with a byte or CU exclusion under either cap, sorted by net gain. All other blocks gain exactly their extra wire fits. The CSV describes the full-adoption wire model only.
 
+### Program and signer evidence
+
+[Program rankings](https://solpq.xyz/research/#program-overflow) compare direct calls in the two stream windows and the separate weekly RPC study. Rankings count observed transactions, including failed executions. Inner calls are excluded and rows may overlap. The optional command `npm run export-week -- 2026-12-19 out --squads` re-fetches only sampled blocks with measured Squads v4 calls using the configured RPC budget. It checks each block against the cached program totals before exporting `programReplay`. The signer groups describe signatures on individual transactions. Proposal approvals can span multiple transactions. The default export stays offline and omits the breakdown.
+
+Each stream window reports `observedMinutes`, the number of 60-second intervals with at least one observation, working backward from the latest block. A full set of bins can still contain gaps. Compare slot IDs with finalized RPC block lists before claiming completeness.
+
 ## Collect finalized blocks and publish a snapshot
 
 Use Node.js 22.13 or newer for the SQLite journal. Run these commands from `replay/laserstream`. Provide `HELIUS_API_KEY` through the process environment for collection and the RPC check. Review [streaming rates](https://www.helius.dev/pricing) before increasing the sample. Full blocks consume credits in proportion to data volume.

@@ -990,8 +990,32 @@
     "minCu": 24490371,
     "maxCu": 47772461
   },
+  "programReplay": {
+    "program": "Squads v4",
+    "blocks": 65,
+    "signers": {
+      "1": {
+        "measured": 47,
+        "over8192": 0,
+        "over12288": 0,
+        "successful": 47
+      },
+      "2": {
+        "measured": 14,
+        "over8192": 3,
+        "over12288": 0,
+        "successful": 14
+      },
+      "3": {
+        "measured": 9,
+        "over8192": 9,
+        "over12288": 3,
+        "successful": 9
+      }
+    }
+  },
   "provenance": {
-    "generatedAt": "2026-12-26T19:43:47.673Z",
+    "generatedAt": "2026-12-26T19:53:51.302Z",
     "modelVersion": 1,
     "csvSha256": "97b27bd23d5073ee4e7ce023d756597f56e9695a42086e86819bfb7e3d4f9361",
     "modelSha256": {
@@ -1004,7 +1028,8 @@
       "week-model.ts": "cea86efeaed66bd720a0f8196b559a2b06d96c02904e9b57e528956ee7e93eda",
       "rpc.ts": "064688082059c93980680b1bb07ca6ba32d97a510c8f0ac894c8b42bc2db6c7c",
       "week-summary.ts": "870e9750bb7f6b0257490b6dc9f8ce20a03d52d1be536d8bc9f81a0909e56dc0",
-      "slot-csv.ts": "9d187bbeb4ea2997b964fc00d9a2369d719a75dd556b0ca2f50652b7d3af4d3d"
+      "slot-csv.ts": "9d187bbeb4ea2997b964fc00d9a2369d719a75dd556b0ca2f50652b7d3af4d3d",
+      "program-signers.ts": "d58277fb9e3314922ef84ee4efa3c0853fd09e5876990690c6b116a95c9ac515"
     },
     "validation": "fixtures/check_week.py compares three predetermined slots per day against the Python reference at 17 limits and four adoption levels. --capacity also checks up to 50 budget-constrained slots. This is a spot check only."
   },

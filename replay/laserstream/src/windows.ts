@@ -2,7 +2,8 @@ import { emptyCounts, type SlotResult } from "./slot.ts";
 import { PACKING_MODEL } from "./packing.ts";
 import { ML_DSA_44_SLOT } from "./scenarios.ts";
 const iso = (s: number) => new Date(s * 1000).toISOString();
-function accumulator() {
+function accumulator(end: number) {
+  const minutes = new Set<number>();
   const totals = {
     ...emptyCounts(),
     blocks: 0,
@@ -25,6 +26,7 @@ function accumulator() {
   const scenarios = new Map<number, SlotResult["scenarios"][number]>();
   return {
     add(r: SlotResult) {
+      minutes.add(Math.floor((end - r.time) / 60));
       firstSlot = Math.min(firstSlot, r.slot);
       lastSlot = Math.max(lastSlot, r.slot);
       firstTime = Math.min(firstTime, r.time);
@@ -55,6 +57,7 @@ function accumulator() {
         lastSlot,
         firstTime: iso(firstTime),
         lastTime: iso(lastTime),
+        observedMinutes: minutes.size,
         unsampledSlotNumbers: lastSlot - firstSlot + 1 - totals.blocks,
         peak: {
           slot: peak.slot,
@@ -77,8 +80,8 @@ function accumulator() {
 
 // The journal's primary key deduplicates replayed slots. Iterate in slot order.
 export function snapshot(rows: Iterable<SlotResult>, end: number) {
-  const day = accumulator(),
-    week = accumulator();
+  const day = accumulator(end),
+    week = accumulator(end);
   const slots = [];
   let previous = -1;
   for (const row of rows) {
@@ -138,7 +141,7 @@ export function snapshot(rows: Iterable<SlotResult>, end: number) {
       packing:
         "Nested signature hash samples in observed order. Consumed execution CU proxy, no additional verification or contention. Data shreds before caps, no parity or FEC padding.",
       coverage:
-        "Sampled blocks only. The latest 1000 slot summaries are included. Slot number gaps can include skipped slots.",
+        "Sampled blocks only. observedMinutes counts distinct 60-second bins with a block, working backward from windowEnd. The latest 1000 slot summaries are included. Slot number gaps can include skipped slots.",
     },
     windows: { day: day.finish(), week: week.finish() },
     slots,
