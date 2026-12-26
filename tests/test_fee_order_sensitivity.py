@@ -89,3 +89,13 @@ class FeeOrderSensitivityTests(unittest.TestCase):
             (path / "7.json").write_text(json.dumps({"slot": 7, "fees": rows}))
             with self.assertRaisesRegex(ValueError, "Reference row count"):
                 study.study(reference, path)
+
+    def test_refuses_to_replace_an_existing_output(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory)
+            output = path / "output.json"
+            study.write_output(output, {"first": True})
+            self.assertEqual(json.loads(output.read_text()), {"first": True})
+            with self.assertRaises(FileExistsError):
+                study.write_output(output, {"replacement": True})
+            self.assertEqual(json.loads(output.read_text()), {"first": True})

@@ -165,6 +165,13 @@ def study(reference: dict[str, Any], input_dir: Path) -> dict[str, Any]:
     }
 
 
+def write_output(path: Path, result: dict[str, Any]) -> None:
+    """Write once so a command cannot replace a prior generated result."""
+    with path.open("x", encoding="utf-8") as destination:
+        json.dump(result, destination, indent=2, sort_keys=True)
+        destination.write("\n")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--input-dir", type=Path, required=True)
@@ -172,7 +179,7 @@ def main() -> None:
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     result = study(load_json(args.reference), args.input_dir)
-    args.output.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    write_output(args.output, result)
 
 
 if __name__ == "__main__":
