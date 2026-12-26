@@ -11,6 +11,42 @@ from scripts.check_public import LOCAL, PRIVATE, SUFFIX, check, findings
 
 
 class PublicationGuard(unittest.TestCase):
+    def test_prefilters_cover_every_credential_and_telemetry_spelling(self):
+        for key in [
+            "apikey",
+            "api_key",
+            "api-key",
+            "x-token",
+            "helius_project_id",
+            "helius_api_key",
+            "access_token",
+            "authorization",
+        ]:
+            self.assertIn(
+                "provider credential",
+                list(findings("example.txt", (key + "=" + "a" * 20).encode())),
+            )
+        for key in [
+            "apiKey",
+            "api_key",
+            "access_token",
+            "clientSecret",
+            "projectId",
+            "dailyBlocks",
+            "dailyRpcTargets",
+            "grpcCredits",
+            "creditsRemaining",
+            "creditCycle",
+            "creditsUsed",
+            "reservePlanCredits",
+            "bufferCredits",
+            "totalCredits",
+        ]:
+            self.assertIn(
+                "operator telemetry",
+                list(findings("snapshot.json", ('{"' + key + '": 1}').encode(), True)),
+            )
+
     def test_operator_files_and_export_fields(self):
         for path in [
             "public/snapshot.sqlite-wal",
