@@ -20,7 +20,7 @@ SolPQ publishes evidence about post-quantum transaction compatibility across the
 
 ## Reviewed outcomes
 
-Use /pulse/?category=interop and /pulse.json for published runs. In /interop.json, reviewedRetests contains per-wire SDK outcomes and current lockfile matches. readerProbe covers a pinned Allbridge method with simulated HTTP replies. Neither establishes full application behavior or network acceptance.
+Use /pulse/?category=interop and /pulse.json for published runs. In /interop.json, reviewedRetests contains per-wire SDK outcomes and current lockfile matches. readerProbe covers a pinned Allbridge method with simulated HTTP replies. Use readerComparison.variants to compare the locked SDK, the preview and an in-memory V2 decoder change on the same fixtures. Only the locked run represents the pinned reader with its original dependency. These replays cannot establish full application behavior or network acceptance.
 
 ## Check ecosystem progress
 

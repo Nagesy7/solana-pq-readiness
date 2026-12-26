@@ -1,3 +1,4 @@
+import ReaderComparison from "./ReaderComparison";
 import { readerProbe as reader, reviewedRetests } from "../../lib/reviewed";
 import { resolutionHref } from "../../lib/retest";
 import Command from "../CopyCommand";
@@ -129,10 +130,12 @@ export default function Reviewed() {
           </p>
         </details>
         <div className={s.links}>
+          <a href="#allbridge-comparison">Compare V2 decoders ↓</a>
           <a href={reader.source}>Pinned source ↗</a>
           <a href={resolutionHref(reader.repo)}>Application retest plan →</a>
         </div>
       </article>
+      <ReaderComparison />
     </section>
   );
 }

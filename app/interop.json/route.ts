@@ -1,3 +1,4 @@
+import readerComparison from "../../data/allbridge-comparison.json";
 import { reviewedRetests, readerProbe } from "../../lib/reviewed";
 import {
   projectLocks,
@@ -18,6 +19,10 @@ export function GET() {
     matrix,
     reviewedRetests,
     readerProbe,
+    readerComparison: {
+      ...readerComparison,
+      href: "/interop/#allbridge-comparison",
+    },
     retestQueue,
     retestCoverage,
     downstream,
