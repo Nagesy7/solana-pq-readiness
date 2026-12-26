@@ -207,3 +207,22 @@ test("the open research page changes credit at the public support boundary", asy
     await expect(chart).toContainText("Support ended");
   }
 });
+
+test("registry rejects extra private fields before publishing", () => {
+  const provider = registry.providers[0];
+  for (const item of [
+    { ...provider, internalNotes: "example" },
+    {
+      ...provider,
+      services: [{ ...provider.services[0], billingAccount: "example" }],
+    },
+    {
+      ...provider,
+      agreements: [{ ...provider.agreements[0], operatorEmail: "example" }],
+    },
+  ]) {
+    expect(() => registerProviders({ providers: [item] })).toThrow(
+      /Unexpected field/,
+    );
+  }
+});

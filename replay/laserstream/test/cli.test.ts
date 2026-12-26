@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
-import { mkdtemp, readdir, readFile, rm } from "node:fs/promises";
+import { mkdtemp, readdir, readFile, rm, stat } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
@@ -21,7 +21,9 @@ async function invoke(...args: string[]) {
 test("offline mode writes a benchmark, rows, and a modeled-only report", async () => {
   const out = await mkdtemp(path.join(tmpdir(), "solpq-laserstream-"));
   try {
-    await invoke("--mode", "offline", "--rows", "--out", out);
+    const result = await invoke("--mode", "offline", "--rows", "--out", out);
+    assert.ok(!result.stdout.includes(out));
+    assert.ok(!result.stderr.includes(out));
     const files = await readdir(out);
     const jsonFile = files.find((name) => /^benchmark-.*\.json$/.test(name));
     const markdownFile = files.find((name) => /^benchmark-.*\.md$/.test(name));
@@ -29,6 +31,10 @@ test("offline mode writes a benchmark, rows, and a modeled-only report", async (
     assert.ok(jsonFile);
     assert.ok(markdownFile);
     assert.ok(rowsFile);
+    if (process.platform !== "win32") {
+      for (const file of files)
+        assert.equal((await stat(path.join(out, file))).mode & 0o077, 0);
+    }
 
     const benchmark = JSON.parse(
       await readFile(path.join(out, jsonFile), "utf8"),
