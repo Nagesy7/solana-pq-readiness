@@ -23,7 +23,10 @@ const times = (n: number) => `${n.toFixed(n < 10 ? 1 : 0)}x`;
 const pct = (n: number) => `${Math.round(n)}%`;
 const ticks = [1, 2, 4, 8, 16];
 const top = 32;
-const at = (n: number) => `${(100 * Math.log2(n)) / Math.log2(top)}%`;
+const at = (n: number, fromRight = false) => {
+  const percent = (100 * Math.log2(n)) / Math.log2(top);
+  return Number((fromRight ? 100 - percent : percent).toFixed(3)) + "%";
+};
 
 export function FeesInteractive({
   schemes,
@@ -70,7 +73,7 @@ export function FeesInteractive({
                 <b
                   style={{
                     left: at(typical),
-                    right: `calc(100% - ${at(high)})`,
+                    right: at(high, true),
                   }}
                 />
                 <em style={{ left: at(typical) }} />

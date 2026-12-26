@@ -1,3 +1,5 @@
+import { datasetCredit } from "../lib/providers";
+import { featuredCredit } from "../lib/providerSupport";
 import { expect, test } from "@playwright/test";
 import snapshot from "../public/laserstream.json";
 
@@ -49,9 +51,17 @@ test("the replay links to attributed mainnet research on mobile", async ({
   await page.getByRole("link", { name: /Finalized mainnet sample/ }).click();
   const section = page.locator("#helius-mainnet");
   await expect(section).toBeInViewport();
-  await expect(
-    section.getByRole("link", { name: "Powered by Helius LaserStream" }),
-  ).toHaveAttribute("href", "https://www.helius.dev/laserstream");
+  const { service } = datasetCredit("/laserstream.json");
+  if (!featuredCredit(service, Date.now())) {
+    await expect(section).toContainText(service.source);
+    await expect(
+      section.getByRole("link", { name: "Powered by Helius LaserStream" }),
+    ).toHaveCount(0);
+  } else {
+    await expect(
+      section.getByRole("link", { name: "Powered by Helius LaserStream" }),
+    ).toHaveAttribute("href", "https://www.helius.dev/laserstream");
+  }
   await expect(section).toContainText(
     snapshot.windows.day.measured.toLocaleString("en-US"),
   );

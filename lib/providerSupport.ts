@@ -1,3 +1,63 @@
+export type Agreement = {
+  id: string;
+  startedOn?: string;
+  endsAt?: string;
+  ended?: boolean;
+};
+export function supportPhase(
+  agreement: Agreement | undefined,
+  now: number | null,
+) {
+  if (
+    agreement?.startedOn &&
+    now !== null &&
+    now < Date.parse(agreement.startedOn)
+  )
+    return "pending";
+  if (agreement?.ended) return "ended";
+  if (!agreement?.endsAt) return agreement?.startedOn ? "open" : "undated";
+  if (now === null) return "dated";
+  return now >= Date.parse(agreement.endsAt) ? "ended" : "current";
+}
+export function featuredCredit(
+  service: { archived?: boolean; term?: Agreement },
+  now: number | null,
+) {
+  const phase = supportPhase(service.term, now);
+  return !service.archived && (phase === "current" || phase === "open");
+}
+function agreementIndex(agreements: Agreement[]) {
+  const index = new Map<string, Agreement>();
+  for (const term of agreements) {
+    if (
+      !term.id ||
+      index.has(term.id) ||
+      (term.ended !== undefined && typeof term.ended !== "boolean")
+    )
+      throw Error("Invalid or duplicate agreement");
+    if (term.startedOn !== undefined) {
+      const start = Date.parse(term.startedOn);
+      if (
+        !Number.isFinite(start) ||
+        new Date(start).toISOString().slice(0, 10) !== term.startedOn
+      )
+        throw Error("Invalid agreement start date for " + term.id);
+    }
+    if (term.endsAt !== undefined) {
+      const time = Date.parse(term.endsAt);
+      if (
+        term.ended ||
+        (term.startedOn !== undefined && time <= Date.parse(term.startedOn)) ||
+        !Number.isFinite(time) ||
+        new Date(time).toISOString().replace(".000Z", "Z") !== term.endsAt ||
+        !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(term.endsAt)
+      )
+        throw Error("Use a UTC end time or an undated end for " + term.id);
+    }
+    index.set(term.id, term);
+  }
+  return index;
+}
 type Service = {
   id: string;
   name: string;
@@ -9,6 +69,7 @@ type Service = {
   creditUrl?: string;
   support: string;
   archived?: boolean;
+  agreement?: string;
 };
 type Provider = {
   id: string;
@@ -16,6 +77,7 @@ type Provider = {
   url: string;
   logo: string;
   services: Service[];
+  agreements?: Agreement[];
 };
 
 export function describeSupport(name: string, kind: string) {
@@ -69,6 +131,7 @@ export function registerProviders(registry: { providers: Provider[] }) {
       throw Error("Invalid or duplicate provider " + provider.id);
     ids.add(provider.id);
     const services = new Set<string>();
+    const agreements = agreementIndex(provider.agreements ?? []);
     return {
       ...provider,
       services: provider.services.map((service) => {
@@ -83,6 +146,12 @@ export function registerProviders(registry: { providers: Provider[] }) {
           );
         datasets.add(service.dataset);
         services.add(service.id);
+        const term =
+          service.agreement === undefined
+            ? undefined
+            : agreements.get(service.agreement);
+        if (service.agreement !== undefined && !term)
+          throw Error("Unknown agreement for " + service.dataset);
         const description = describeSupport(provider.name, service.support);
         const disclosure =
           description.statement +
@@ -91,6 +160,7 @@ export function registerProviders(registry: { providers: Provider[] }) {
           (service.credit || service.source) + ". " + disclosure;
         return {
           ...service,
+          term,
           ...description,
           metadata: {
             attribution,

@@ -1,5 +1,10 @@
 import { test, expect } from "@playwright/test";
-import { registerProviders, describeSupport } from "../lib/providerSupport";
+import {
+  featuredCredit,
+  registerProviders,
+  describeSupport,
+  supportPhase,
+} from "../lib/providerSupport";
 import { providers } from "../lib/providers";
 import registry from "../public/providers.json";
 
@@ -46,13 +51,19 @@ test("public studies, historical snapshots and mobile bylines disclose support",
   page,
   request,
 }) => {
+  const now = Date.now();
+  await page.clock.setFixedTime(new Date(now));
   await page.setViewportSize({ width: 320, height: 800 });
   await page.goto("/research/#data-providers");
   const section = page.locator("#data-providers");
   for (const provider of providers) {
-    const current = provider.services.filter((s) => !s.archived);
+    const current = provider.services.filter((s) => featuredCredit(s, now));
     if (current.length) {
-      const title = current.every((s) => s.support === current[0].support)
+      const title = current.every(
+        (s) =>
+          s.support === current[0].support &&
+          s.agreement === current[0].agreement,
+      )
         ? current[0].heading
         : provider.name;
       await expect(
@@ -63,11 +74,31 @@ test("public studies, historical snapshots and mobile bylines disclose support",
       const snapshot = await (await request.get(service.dataset)).json();
       expect(snapshot.support).toEqual(service.metadata.support);
       expect(snapshot.attribution).toBe(service.metadata.attribution);
+      if (service.term?.startedOn)
+        await expect(
+          section
+            .locator('time[datetime="' + service.term.startedOn + '"]')
+            .first(),
+        ).toBeVisible();
+      const past = !featuredCredit(service, now);
+      if (past) {
+        const history = section.locator("#provider-history");
+        await expect(
+          history.locator('a[href="' + service.dataset + '"]'),
+        ).toBeVisible();
+        await expect(history).toContainText(snapshot.support.disclosure);
+        if (service.credit)
+          await expect(history).toContainText(
+            "Original credit · " + service.credit,
+          );
+      }
       if (service.archived) continue;
       await expect(section).toContainText(snapshot.support.disclosure);
       if (service.href.startsWith("#")) {
         const chart = page.locator(service.href);
-        await expect(chart).toContainText(service.short);
+        await expect(chart).toContainText(
+          past ? service.metadata.support.statement : service.short,
+        );
         await chart.getByRole("link", { name: /Disclosure/ }).click();
         await expect(section).toBeInViewport();
       }
@@ -76,4 +107,103 @@ test("public studies, historical snapshots and mobile bylines disclose support",
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
     320,
   );
+});
+
+test("agreements expire at the UTC boundary independently of saved attribution", () => {
+  const endsAt = "2030-01-01T00:00:00Z",
+    end = Date.parse(endsAt);
+  const base = registry.providers[0];
+  const example = {
+    ...base,
+    agreements: [
+      { id: "initial", endsAt },
+      { id: "renewal" },
+      { id: "closed", ended: true },
+    ],
+    services: base.services.slice(0, 3).map((service, i) => ({
+      ...service,
+      agreement: ["initial", "renewal", "closed"][i],
+    })),
+  };
+  const services = registerProviders({ providers: [example] })[0].services;
+  const [scheduled, renewal, closed] = services;
+  expect(supportPhase(scheduled.term, null)).toBe("dated");
+  expect(supportPhase(scheduled.term, end - 1)).toBe("current");
+  expect(supportPhase(scheduled.term, end)).toBe("ended");
+  expect(supportPhase(renewal.term, end + 1)).toBe("undated");
+  expect(featuredCredit(renewal, end + 1)).toBe(false);
+  expect(featuredCredit(scheduled, end)).toBe(false);
+  expect(supportPhase(closed.term, null)).toBe("ended");
+  expect(services.map((service) => service.metadata)).toEqual(
+    providers[0].services.slice(0, 3).map((service) => service.metadata),
+  );
+  for (const invalid of [
+    { endsAt: "2030-02-31T00:00:00Z" },
+    { endsAt: "2030-01-01" },
+    { endsAt, ended: true },
+  ]) {
+    expect(() =>
+      registerProviders({
+        providers: [
+          { ...example, agreements: [{ id: "initial", ...invalid }] },
+        ],
+      }),
+    ).toThrow(/UTC end time/);
+  }
+  expect(() =>
+    registerProviders({ providers: [{ ...example, agreements: [] }] }),
+  ).toThrow(/Unknown agreement/);
+});
+
+test("agreement dates are separate from block dates and reject reversed intervals", () => {
+  const provider = registry.providers[0];
+  const register = (startedOn: string, endsAt?: string) =>
+    registerProviders({
+      providers: [
+        {
+          ...provider,
+          agreements: [{ id: "sample", startedOn, endsAt }],
+          services: [{ ...provider.services[0], agreement: "sample" }],
+        },
+      ],
+    })[0].services[0];
+  expect(supportPhase(register("2026-12-26").term, null)).toBe("open");
+  expect(() => register("2026-02-30")).toThrow(/start date/);
+  expect(() => register("2026-12-26", "2026-12-25T00:00:00Z")).toThrow(
+    /end time/,
+  );
+  expect(register("2026-12-26").metadata).toEqual(
+    providers[0].services[0].metadata,
+  );
+});
+
+test("the open research page changes credit at the public support boundary", async ({
+  page,
+}) => {
+  const service = providers
+    .flatMap((p) => p.services)
+    .find(
+      (s) =>
+        !s.archived &&
+        s.term?.startedOn &&
+        !s.term.ended &&
+        s.href.startsWith("#"),
+    );
+  test.skip(!service, "No published support start available");
+  if (!service) return;
+  const start = Date.parse(service.term!.startedOn!);
+  await page.clock.install({ time: new Date(start - 60000) });
+  await page.goto("/research/#data-providers");
+  const chart = page.locator(service.href);
+  await expect(chart).toContainText(service.source);
+  await expect(chart.getByRole("link", { name: /Disclosure/ })).toHaveCount(0);
+  await page.clock.fastForward(60001);
+  await expect(chart).toContainText(service.short);
+  await expect(chart.getByRole("link", { name: /Disclosure/ })).toHaveCount(1);
+  if (service.term?.endsAt) {
+    const end = Date.parse(service.term.endsAt);
+    await page.clock.pauseAt(new Date(end - 1));
+    await page.clock.fastForward(1);
+    await expect(chart).toContainText("Support ended");
+  }
 });

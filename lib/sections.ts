@@ -53,6 +53,7 @@ export const reportPages = {
     sections: {
       "benchmark-index": "Benchmark data",
       "data-providers": "Data access",
+      "provider-history": "Support history",
       "mainnet-week": "Weekly sample",
       "helius-mainnet": "Helius LaserStream",
       "validator-speed": "Validator speed",
