@@ -5,6 +5,7 @@
   "scripts": {
     "pulse:archive": "tsc -p scripts/pulse-tsconfig.json && node node_modules/.cache/pulse/scripts/archive-pulse.js",
     "edgenet": "tsc -p scripts/edgenet-tsconfig.json && node node_modules/.cache/edgenet/scripts/edgenet-cli.js",
+    "edgenet:current": "tsc -p scripts/current-edgenet-tsconfig.json && node node_modules/.cache/current-edgenet/scripts/current-edgenet-cli.js",
     "dev": "next dev",
     "disclosures": "tsc -p scripts/providers-tsconfig.json && node node_modules/.cache/providers/scripts/provider-disclosures.js",
     "build": "pnpm disclosures && next build",
