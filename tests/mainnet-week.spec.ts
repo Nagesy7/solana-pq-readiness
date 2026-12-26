@@ -184,3 +184,43 @@ test("provider comparison separates disagreements, duplicate and absent slots lo
     320,
   );
 });
+
+test("two-signer lookup rates use matching populations at both wire limits", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 740 });
+  await page.goto("/research/#lookup-budget");
+  const panel = page.locator("#lookup-budget");
+  await expect(panel).toBeInViewport();
+  for (const sample of [snapshot, snapshot.highLoad]) {
+    if (sample === snapshot.highLoad)
+      await page.getByRole("button", { name: /Highest CU · top 10%/ }).click();
+    const lookup = sample.groups["lookup:2"],
+      plain = sample.groups["static:2"];
+    for (const key of ["measured", "over8192", "over12288"] as const) {
+      expect(lookup[key] + plain[key]).toBe(sample.groups["signers:2"][key]);
+    }
+    for (const cap of [8, 12]) {
+      await panel
+        .getByRole("button", { name: cap + " KiB", exact: true })
+        .click();
+      await expect(panel).toContainText(
+        cap === 8 ? "724 bytes left" : "4,820 bytes left",
+      );
+      for (const row of [lookup, plain]) {
+        const count = cap === 8 ? row.over8192 : row.over12288;
+        await expect(panel).toContainText(
+          count.toLocaleString("en-US") +
+            " of " +
+            row.measured.toLocaleString("en-US") +
+            " (" +
+            ((100 * count) / row.measured).toFixed(2) +
+            "%)",
+        );
+      }
+      expect(await panel.evaluate((e) => e.scrollWidth - e.clientWidth)).toBe(
+        0,
+      );
+    }
+  }
+});
