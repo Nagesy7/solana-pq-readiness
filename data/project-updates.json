@@ -1,5 +1,32 @@
 [
   {
+    "pr": 193,
+    "mergedAt": "2026-12-26T17:41:55Z",
+    "title": "Replay all 17 locked SDK releases and connect evidence to application retests",
+    "detail": "Merged into main at 2a0a2cc.",
+    "href": "/pulse/?category=project",
+    "action": "All project updates",
+    "commit": "2a0a2cc38a6c0b1ca1176e0668901ca75de9fbfa"
+  },
+  {
+    "pr": 192,
+    "mergedAt": "2026-12-26T17:25:33Z",
+    "title": "Make Allbridge replay resilient to temporary download failures and usable offline",
+    "detail": "Merged into main at 7539753.",
+    "href": "/pulse/?category=project",
+    "action": "All project updates",
+    "commit": "753975311d402aa492cdc1ce99fe52ec3cdb0dbf"
+  },
+  {
+    "pr": 191,
+    "mergedAt": "2026-12-26T16:59:06Z",
+    "title": "Collect merged SolPQ updates in the daily Pulse review",
+    "detail": "Merged into main at b9aec6f.",
+    "href": "/pulse/?category=project",
+    "action": "All project updates",
+    "commit": "b9aec6f477501830d05425965f214e5d37ff45a7"
+  },
+  {
     "pr": 190,
     "mergedAt": "2026-12-26T16:42:45Z",
     "title": "Trace offline signing evidence across Roadmap and Sync and restore Pulse history",

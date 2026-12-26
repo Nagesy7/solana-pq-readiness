@@ -17,6 +17,7 @@ VERSION = re.compile(
     r"[0-9]+[.][0-9]+[.][0-9]+(?:-[a-zA-Z0-9-]+(?:[.][a-zA-Z0-9-]+)*)?"
 )
 RESOLVED = ROOT / "data" / "resolved-dependencies.json"
+REVIEWED = ROOT / "data" / "reviewed-retests.json"
 RESULTS = ROOT / "compat" / "results.json"
 SCOREBOARD = ROOT / "data" / "scoreboard.json"
 
@@ -258,6 +259,58 @@ def incomplete_run(target, version, diagnostic):
     }
 
 
+def outcome_errors(outcomes, expected):
+    """Apply the same fixture contract to saved reviews and fresh probe output."""
+    diagnostics = []
+    ids = [row.get("transaction") for row in outcomes if isinstance(row, dict)]
+    if not all(isinstance(item, str) for item in ids):
+        return ["invalid transaction identifier"]
+    if (
+        len(ids) != len(outcomes)
+        or len(set(ids)) != len(ids)
+        or set(ids) != set(expected)
+    ):
+        diagnostics.append("probe outcomes do not cover every saved wire exactly once")
+    for row in outcomes:
+        if not isinstance(row, dict) or row.get("format") != expected.get(
+            row.get("transaction")
+        ):
+            diagnostics.append("probe outcome format differs from the saved wire")
+            break
+        if row.get("result") not in ("passed", "failed"):
+            diagnostics.append("probe outcome has an invalid result")
+            break
+    return diagnostics
+
+
+def reviewed_index():
+    """An empty pass set still represents a complete review."""
+    rows = json.loads(REVIEWED.read_text())
+    if not isinstance(rows, list):
+        raise ValueError("expected an array of reviewed SDK builds")
+    expected = fixture_contract()
+    index = {}
+    for row in rows:
+        if not isinstance(row, dict):
+            raise ValueError("invalid reviewed SDK build")
+        sdk, version = row.get("sdk"), row.get("version")
+        if not isinstance(sdk, str) or not isinstance(version, str) or not VERSION.fullmatch(version):
+            raise ValueError("invalid reviewed SDK identity")
+        key = (sdk, version)
+        if key in index:
+            raise ValueError(f"duplicate reviewed build {sdk}@{version}")
+        outcomes = row.get("outcomes")
+        if not isinstance(outcomes, list) or outcome_errors(outcomes, expected):
+            raise ValueError(f"invalid reviewed fixtures for {sdk}@{version}")
+        index[key] = {o["transaction"] for o in outcomes if o["result"] == "passed"}
+    return index
+
+
+def unreviewed_versions(target):
+    reviewed = reviewed_index()
+    return sorted({v for v in locked_versions(target) if (target["package"], v) not in reviewed})
+
+
 def validate_run(target, version, run):
     """Reject partial or substituted probe output before using it as evidence."""
     expected = fixture_contract()
@@ -274,24 +327,7 @@ def validate_run(target, version, run):
     if not isinstance(outcomes, list):
         diagnostics.append("probe did not report outcomes")
         outcomes = []
-    ids = [row.get("transaction") for row in outcomes if isinstance(row, dict)]
-    if not all(isinstance(item, str) for item in ids):
-        return incomplete_run(target, version, "invalid transaction identifier")
-    if (
-        len(ids) != len(outcomes)
-        or len(set(ids)) != len(ids)
-        or set(ids) != set(expected)
-    ):
-        diagnostics.append("probe outcomes do not cover every saved wire exactly once")
-    for row in outcomes:
-        if not isinstance(row, dict) or row.get("format") != expected.get(
-            row.get("transaction")
-        ):
-            diagnostics.append("probe outcome format differs from the saved wire")
-            break
-        if row.get("result") not in ("passed", "failed"):
-            diagnostics.append("probe outcome has an invalid result")
-            break
+    diagnostics.extend(outcome_errors(outcomes, expected))
     passed = sum(
         row.get("result") == "passed" for row in outcomes if isinstance(row, dict)
     )
@@ -364,6 +400,8 @@ def result(target, versions, fetch=urlopen, runner=subprocess.run, release_info=
             versions + [latest_version, target["baseline"], target["preview"]]
         )
     )
+    reviews = reviewed_index()
+    formats = fixture_contract()
     runs = [run_probe(target, version, runner) for version in requested]
     for run in runs:
         run["exact_retest_leads"] = exact_retest_leads(target, run["version"])
@@ -374,13 +412,16 @@ def result(target, versions, fetch=urlopen, runner=subprocess.run, release_info=
         version = run["version"]
         if version in incomplete:
             continue
+        prior = reviewed_passes(target, version) | reviews.get(
+            (target["package"], version), set()
+        )
         if version == target["preview"]:
-            expected = expected_passes(target) | reviewed_passes(target, version)
+            expected = expected_passes(target) | prior
             comparison = "preview"
         else:
             expected = (
                 expected_passes(target, "baseline")
-                | reviewed_passes(target, version)
+                | prior
                 | passed_fixtures(baseline)
             )
             comparison = (
@@ -389,11 +430,18 @@ def result(target, versions, fetch=urlopen, runner=subprocess.run, release_info=
                 else "requested"
             )
         for transaction in sorted(expected - passed_fixtures(run)):
+            loss = transaction in prior
             regressions.append(
                 {
+                    "kind": "reviewed_loss" if loss else "reference_gap",
+                    "version": version,
+                    "format": formats[transaction],
                     "comparison": comparison,
                     "transaction": transaction,
-                    "message": f"{version} lost a {comparison} reference pass",
+                    "message": (
+                        f"{version} lost a previously recorded pass"
+                        if loss else f"{version} missed a reference pass"
+                    ),
                 }
             )
     return {
@@ -415,6 +463,10 @@ def main():
     selection = parser.add_mutually_exclusive_group()
     selection.add_argument("--version", action="append", default=[])
     selection.add_argument("--locked", action="store_true", help="Include every exact version in current application lockfiles")
+    selection.add_argument(
+        "--unreviewed", action="store_true",
+        help="Include exact lockfile versions missing from reviewed retests",
+    )
     parser.add_argument("--metadata-only", action="store_true")
 
     parser.add_argument("--fail-on-regression", action="store_true")
@@ -423,10 +475,11 @@ def main():
     targets = [
         t for t in load_targets() if not args.package or t["package"] in args.package
     ]
-    if args.locked and args.metadata_only:
-        parser.error("--locked requires a replay")
-    if args.locked and (not RESOLVED.exists() or not SCOREBOARD.exists()):
-        parser.error("--locked requires dependency evidence and the scoreboard")
+    if args.locked or args.unreviewed:
+        if args.metadata_only:
+            parser.error("lockfile selection requires a replay")
+        if not RESOLVED.exists() or not SCOREBOARD.exists():
+            parser.error("lockfile selection requires dependency evidence and the scoreboard")
     if any(not VERSION.fullmatch(v) for v in args.version):
         parser.error("supply an exact npm version")
     if args.version and len(targets) != 1:
@@ -440,6 +493,11 @@ def main():
         "runs": [],
     }
     for target in targets:
+        versions = args.version
+        if args.unreviewed:
+            versions = unreviewed_versions(target)
+        elif args.locked:
+            versions = locked_versions(target)
         try:
             latest = release(target)
         except (OSError, ValueError, KeyError):
@@ -451,6 +509,7 @@ def main():
                 {
                     "package": target["package"],
                     "release": latest,
+                    **({"unreviewed_versions": versions} if args.unreviewed else {}),
                     "incomplete": ["npm latest"],
                     "error": str(error),
                     "runs": [],
@@ -467,8 +526,9 @@ def main():
                 }
             )
         else:
-            versions = locked_versions(target) if args.locked else args.version
             report["runs"].append(result(target, versions, release_info=latest))
+        if args.unreviewed:
+            report["runs"][-1]["unreviewed_versions"] = versions
     encoded = json.dumps(report, indent=2) + "\n"
     if args.output:
         args.output.write_text(encoded)
