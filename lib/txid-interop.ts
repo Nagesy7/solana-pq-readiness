@@ -38,6 +38,10 @@ function v2Case(name: string, id: string) {
     indexKeyBase58: base58,
     indexKeyBase58Characters: base58.length,
     indexKeyBytes: key.length,
+    hexInputEncoding: parsed.inputEncoding,
+    hexDecodedKind: parsed.kind,
+    base58InputEncoding: parseTransactionLookup(base58).inputEncoding,
+    base58DecodedKind: parseTransactionLookup(base58).kind,
     lookupDisplay: parsed.display,
   };
 }
@@ -59,6 +63,8 @@ function legacyCase() {
     signatureBase58: legacySignature,
     signatureBase58Characters: legacySignature.length,
     signatureBytes: key.length,
+    base58InputEncoding: parsed.inputEncoding,
+    base58DecodedKind: parsed.kind,
     transactionIdHex: hex(key),
     transactionIdHexCharacters: hex(key).length,
     lookupDisplay: parsed.display,
@@ -93,7 +99,9 @@ export function txidInteropDataset() {
       lookupKey:
         "64 decoded bytes. A trailing 32-byte 0xff suffix identifies a V2 message hash.",
       base58:
-        "An encoded 64-byte lookup key has variable character width. Do not require exactly 88 characters.",
+        "An encoded 64-byte lookup key has variable character width. Do not require exactly 88 characters. Its decoded padding, not the input encoding, distinguishes a V2 transaction ID from a legacy signature.",
+      legacyTransactionId:
+        "The pinned encoder displays pre-V2 IDs as 128 lowercase hexadecimal characters. Its lookup parser accepts only 64-character V2 hex or Base58 signature input, so it rejects the 128-character display form.",
     },
     storage: [
       {
@@ -130,6 +138,11 @@ export function txidInteropDataset() {
       },
       { input: "g".repeat(64), reason: "not hexadecimal and not valid Base58" },
       { input: "1".repeat(63), reason: "Base58 decodes to 63 bytes" },
+      {
+        input: legacy.transactionIdHex,
+        reason:
+          "128-character legacy display ID is not a supported lookup input in the pinned parser",
+      },
     ],
   };
 }

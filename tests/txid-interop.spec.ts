@@ -41,12 +41,14 @@ test("parses TxV2 IDs, padded lookup keys, and legacy signatures by bytes", () =
   expect(v2).toHaveLength(2);
   for (const row of v2) {
     const fromHex = parseTransactionLookup(row.transactionId!);
+    expect(fromHex.inputEncoding).toBe("hex");
     expect(fromHex.kind).toBe("transactionId");
     expect(fromHex.display).toBe(row.transactionId);
     expect(transactionIdFromIndexKey(fromHex.key)).toBe(row.transactionId);
 
     const fromBase58 = parseTransactionLookup(row.indexKeyBase58!);
-    expect(fromBase58.kind).toBe("signature");
+    expect(fromBase58.inputEncoding).toBe("base58");
+    expect(fromBase58.kind).toBe("transactionId");
     expect(fromBase58.key).toEqual(fromHex.key);
     expect(fromBase58.display).toBe(row.transactionId);
     expect(row.indexKeyBase58!.length).toBe(row.indexKeyBase58Characters);
@@ -58,9 +60,11 @@ test("parses TxV2 IDs, padded lookup keys, and legacy signatures by bytes", () =
 
   const legacy = published.cases.find((row) => row.kind === "legacySignature")!;
   const legacyLookup = parseTransactionLookup(legacy.signatureBase58!);
+  expect(legacyLookup.inputEncoding).toBe("base58");
   expect(legacyLookup.kind).toBe("signature");
   expect(legacyLookup.display).toBe(legacy.signatureBase58);
   expect(transactionIdFromIndexKey(legacyLookup.key)).toBeUndefined();
+  expect(() => parseTransactionLookup(legacy.transactionIdHex!)).toThrow();
 });
 
 test("rejects malformed or wrong-width lookup keys", () => {

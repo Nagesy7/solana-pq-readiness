@@ -45,6 +45,7 @@ export function transactionIdFromIndexKey(key: Uint8Array) {
 }
 
 export type ParsedTransactionLookup = {
+  inputEncoding: "hex" | "base58";
   kind: "transactionId" | "signature";
   key: Uint8Array;
   display: string;
@@ -59,6 +60,7 @@ export function parseTransactionLookup(value: string): ParsedTransactionLookup {
   if (/^[0-9a-f]{64}$/i.test(value)) {
     const key = transactionIndexKey(fromHex(value));
     return {
+      inputEncoding: "hex",
       kind: "transactionId",
       key,
       display: transactionIdHex(key.subarray(0, 32)),
@@ -67,9 +69,11 @@ export function parseTransactionLookup(value: string): ParsedTransactionLookup {
   const key = decodeBase58(value);
   if (key.length !== INDEX_KEY_BYTES)
     throw Error("Signature lookup key must decode to 64 bytes");
+  const id = transactionIdFromIndexKey(key);
   return {
-    kind: "signature",
+    inputEncoding: "base58",
+    kind: id ? "transactionId" : "signature",
     key,
-    display: transactionIdFromIndexKey(key) ?? encodeBase58(key),
+    display: id ?? encodeBase58(key),
   };
 }

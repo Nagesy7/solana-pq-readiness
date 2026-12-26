@@ -14,7 +14,8 @@
   "parser": {
     "v2TransactionId": "64 hexadecimal characters, accepted case-insensitively and displayed lowercase",
     "lookupKey": "64 decoded bytes. A trailing 32-byte 0xff suffix identifies a V2 message hash.",
-    "base58": "An encoded 64-byte lookup key has variable character width. Do not require exactly 88 characters."
+    "base58": "An encoded 64-byte lookup key has variable character width. Do not require exactly 88 characters. Its decoded padding, not the input encoding, distinguishes a V2 transaction ID from a legacy signature.",
+    "legacyTransactionId": "The pinned encoder displays pre-V2 IDs as 128 lowercase hexadecimal characters. Its lookup parser accepts only 64-character V2 hex or Base58 signature input, so it rejects the 128-character display form."
   },
   "storage": [
     {
@@ -49,6 +50,10 @@
       "indexKeyBase58": "45CJdUpR2TkVWZ6MRAUB6fdvonsuKfvHoERubd6LrkVubXuSnowYnrNrEiwwz33AqM5PYEaeng2VcBZA29S78Cbg",
       "indexKeyBase58Characters": 88,
       "indexKeyBytes": 64,
+      "hexInputEncoding": "hex",
+      "hexDecodedKind": "transactionId",
+      "base58InputEncoding": "base58",
+      "base58DecodedKind": "transactionId",
       "lookupDisplay": "99ab23ba80879ff36abefed53c93df5c35a02a0e2c47dcc29af8e42e5f4ab5ff"
     },
     {
@@ -59,6 +64,10 @@
       "indexKeyBase58": "1GMkH3brNXiNNs1tiFZHu4yZSRrzJwxi5wB9bHFtMj3j6YbRAwtUeS3Rb4sBMYJGVLPX7YjPF1LyUh9ZSJWaEr",
       "indexKeyBase58Characters": 86,
       "indexKeyBytes": 64,
+      "hexInputEncoding": "hex",
+      "hexDecodedKind": "transactionId",
+      "base58InputEncoding": "base58",
+      "base58DecodedKind": "transactionId",
       "lookupDisplay": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
     },
     {
@@ -67,6 +76,8 @@
       "signatureBase58": "2XFZvTPjyosqjSgRVYUkTzMCKdjTY67vj54Psf9LWubPY738dA6uNmwN4uAXKC5d4ZcqZqXLtWAP7BtiZAHdiwLx",
       "signatureBase58Characters": 88,
       "signatureBytes": 64,
+      "base58InputEncoding": "base58",
+      "base58DecodedKind": "signature",
       "transactionIdHex": "4c1abd9779654ee2ed6dc67a1611b57de1f62f3f81ad15f8f713c4290ea81a5be08cda9e8a22cb75c6d7685236fb342d09fd60d151b9c35c39c3ad444fce6205",
       "transactionIdHexCharacters": 128,
       "lookupDisplay": "2XFZvTPjyosqjSgRVYUkTzMCKdjTY67vj54Psf9LWubPY738dA6uNmwN4uAXKC5d4ZcqZqXLtWAP7BtiZAHdiwLx"
@@ -84,6 +95,10 @@
     {
       "input": "111111111111111111111111111111111111111111111111111111111111111",
       "reason": "Base58 decodes to 63 bytes"
+    },
+    {
+      "input": "4c1abd9779654ee2ed6dc67a1611b57de1f62f3f81ad15f8f713c4290ea81a5be08cda9e8a22cb75c6d7685236fb342d09fd60d151b9c35c39c3ad444fce6205",
+      "reason": "128-character legacy display ID is not a supported lookup input in the pinned parser"
     }
   ]
 }
