@@ -1,0 +1,62 @@
+import json
+import math
+import sqlite3
+import tempfile
+import unittest
+from pathlib import Path
+
+from scripts import peak_byte_pressure as peak
+
+
+def result(timestamp, pressure=0, missing=0):
+    return {
+        "time": timestamp,
+        "measured": 1,
+        "missingCu": missing,
+        "observedCu": 10,
+        "scenarios": [
+            {"adoption": adoption, "byteLimited12": pressure if adoption == 100 else 0,
+             "cuLimited12": 0, "packed8": 1, "packed12": 2}
+            for adoption in peak.ADOPTIONS
+        ],
+    }
+
+
+class PeakPressureTests(unittest.TestCase):
+    def database(self, rows):
+        temp = tempfile.NamedTemporaryFile(suffix=".sqlite", delete=False)
+        temp.close()
+        path = Path(temp.name)
+        with sqlite3.connect(path) as db:
+            db.execute("CREATE TABLE slots(slot INTEGER PRIMARY KEY, time INTEGER NOT NULL, result TEXT NOT NULL)")
+            for slot, timestamp, value in rows:
+                db.execute("INSERT INTO slots VALUES (?, ?, ?)", (slot, timestamp, json.dumps(value)))
+        self.addCleanup(path.unlink)
+        return path
+
+    def test_ranks_complete_windows_and_uses_nearest_rank(self):
+        start = peak.parse_start("2026-12-26T19:53:00Z")
+        rows = []
+        for minute in range(240):
+            for block in range(300):
+                rows.append((minute * 1000 + block, start + minute * 60, result(start + minute * 60, pressure=minute)))
+        output = peak.analyze(peak.load_minutes(self.database(rows), start, 240), 15, 4000)
+        self.assertEqual(output["candidateWindows"], 226)
+        self.assertEqual(output["rankedWindows"][0]["blocks"], 4500)
+        self.assertEqual(output["rankedWindows"][0]["scenarios"]["100"]["byteLimited12"], sum(range(225, 240)) * 300)
+        self.assertEqual(output["percentile"]["threshold"], sorted(
+            row["scenarios"]["100"]["byteLimited12"] for row in output["rankedWindows"]
+        )[math.ceil(0.95 * 226) - 1])
+
+    def test_rejects_missing_minute_and_missing_compute(self):
+        start = peak.parse_start("2026-12-26T19:53:00Z")
+        rows = [(minute, start + minute * 60, result(start + minute * 60)) for minute in range(240) if minute != 10]
+        with self.assertRaisesRegex(ValueError, "missing observed minute"):
+            peak.load_minutes(self.database(rows), start, 240)
+        full = [(minute, start + minute * 60, result(start + minute * 60, missing=1)) for minute in range(240)]
+        with self.assertRaisesRegex(ValueError, "no complete window"):
+            peak.analyze(peak.load_minutes(self.database(full), start, 240), 15, 1)
+
+
+if __name__ == "__main__":
+    unittest.main()

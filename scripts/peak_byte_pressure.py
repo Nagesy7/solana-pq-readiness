@@ -1,0 +1,155 @@
+#!/usr/bin/env python3
+"""Rank complete observed minute windows by modeled 12 KiB byte pressure.
+
+This command reads only a local LaserStream aggregate SQLite journal. It does
+not contact RPC or require provider credentials. It treats ``observedCu`` as
+an execution-CU proxy and reports modeled packing fields without claiming that
+the network was congested or packed transactions in this way.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import sqlite3
+from collections import defaultdict
+from contextlib import closing
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+DEFAULT_START = "2026-12-26T19:53:00Z"
+DEFAULT_MINUTES = 240
+DEFAULT_WINDOW_MINUTES = 15
+DEFAULT_MIN_BLOCKS = 4000
+ADOPTIONS = (10, 25, 50, 100)
+
+
+def parse_start(value: str) -> int:
+    parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    if parsed.tzinfo != timezone.utc or parsed.second or parsed.microsecond:
+        raise ValueError("start must be a whole UTC minute ending in Z")
+    return int(parsed.timestamp())
+
+
+def scenario(result: dict[str, Any], adoption: int) -> dict[str, int]:
+    rows = result.get("scenarios")
+    if not isinstance(rows, list):
+        raise ValueError("result has no scenarios")
+    found = [row for row in rows if isinstance(row, dict) and row.get("adoption") == adoption]
+    if len(found) != 1:
+        raise ValueError(f"result has no unique {adoption}% scenario")
+    expected = ("byteLimited12", "cuLimited12", "packed8", "packed12")
+    if any(type(found[0].get(key)) is not int or found[0][key] < 0 for key in expected):
+        raise ValueError("invalid scenario totals")
+    return {key: found[0][key] for key in expected}
+
+
+def load_minutes(db_path: Path, start: int, minutes: int) -> dict[int, list[dict[str, Any]]]:
+    end = start + minutes * 60
+    uri = f"file:{db_path.resolve()}?mode=ro"
+    with closing(sqlite3.connect(uri, uri=True)) as db:
+        rows = db.execute(
+            "SELECT slot, time, result FROM slots WHERE time >= ? AND time < ? ORDER BY time, slot",
+            (start, end),
+        ).fetchall()
+    grouped: dict[int, list[dict[str, Any]]] = defaultdict(list)
+    slots: set[int] = set()
+    for slot, timestamp, raw in rows:
+        if type(slot) is not int or slot in slots:
+            raise ValueError("duplicate or invalid slot")
+        slots.add(slot)
+        result = json.loads(raw)
+        if not isinstance(result, dict) or result.get("time") != timestamp:
+            raise ValueError("result time does not match journal row")
+        if type(result.get("missingCu")) is not int or result["missingCu"] < 0:
+            raise ValueError("invalid missingCu")
+        if type(result.get("measured")) is not int or result["measured"] < 0:
+            raise ValueError("invalid measured count")
+        if type(result.get("observedCu")) is not int or result["observedCu"] < 0:
+            raise ValueError("invalid observed execution CU")
+        scenario(result, 100)
+        grouped[timestamp // 60].append(result)
+    required = list(range(start // 60, end // 60))
+    missing = [minute for minute in required if not grouped.get(minute)]
+    if missing:
+        raise ValueError(f"missing observed minute bins: {len(missing)}")
+    return grouped
+
+
+def compact(window: list[dict[str, Any]], start_minute: int, window_minutes: int) -> dict[str, Any]:
+    fields = ("measured", "missingCu", "observedCu")
+    totals = {field: sum(row[field] for row in window) for field in fields}
+    scenarios = {}
+    for adoption in ADOPTIONS:
+        values = [scenario(row, adoption) for row in window]
+        scenarios[str(adoption)] = {
+            "byteLimited12": sum(row["byteLimited12"] for row in values),
+            "cuLimited12": sum(row["cuLimited12"] for row in values),
+            "packedDelta": sum(row["packed12"] - row["packed8"] for row in values),
+        }
+    return {
+        "start": datetime.fromtimestamp(start_minute * 60, timezone.utc).isoformat().replace("+00:00", "Z"),
+        "end": datetime.fromtimestamp((start_minute + window_minutes) * 60, timezone.utc).isoformat().replace("+00:00", "Z"),
+        "blocks": len(window),
+        "transactions": totals["measured"],
+        "missingCu": totals["missingCu"],
+        "observedExecutionCu": totals["observedCu"],
+        "scenarios": scenarios,
+    }
+
+
+def analyze(minutes: dict[int, list[dict[str, Any]]], window_minutes: int, min_blocks: int) -> dict[str, Any]:
+    if window_minutes != DEFAULT_WINDOW_MINUTES:
+        raise ValueError("this study is predeclared for 15-minute windows")
+    bins = sorted(minutes)
+    windows = []
+    for index in range(len(bins) - window_minutes + 1):
+        span = bins[index : index + window_minutes]
+        if span != list(range(span[0], span[0] + window_minutes)):
+            continue
+        rows = [row for minute in span for row in minutes[minute]]
+        value = compact(rows, span[0], window_minutes)
+        if value["blocks"] < min_blocks or value["missingCu"]:
+            continue
+        windows.append(value)
+    if not windows:
+        raise ValueError("no complete window satisfies the predeclared criteria")
+    scores = sorted(value["scenarios"]["100"]["byteLimited12"] for value in windows)
+    threshold = scores[math.ceil(0.95 * len(scores)) - 1]
+    ranked = sorted(windows, key=lambda value: (-value["scenarios"]["100"]["byteLimited12"], value["start"]))
+    return {
+        "schemaVersion": 1,
+        "scope": "Offline aggregate analysis of sustained modeled byte pressure.",
+        "windowMinutes": window_minutes,
+        "minimumObservedBlocks": min_blocks,
+        "pressureMetric": "100% scenario modeled byteLimited12",
+        "percentile": {"method": "nearest-rank", "p": 95, "threshold": threshold},
+        "candidateWindows": len(windows),
+        "windowsAtOrAboveThreshold": [value for value in ranked if value["scenarios"]["100"]["byteLimited12"] >= threshold],
+        "rankedWindows": ranked,
+        "limitations": [
+            "Observed execution CU excludes scheduler, account-data, verification and timing costs.",
+            "Byte exclusions and packed deltas are from the fixed packing model, not observed leader packing.",
+            "The aggregate journal cannot establish network-wide congestion or realized throughput.",
+        ],
+    }
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--db", type=Path, required=True)
+    parser.add_argument("--start", default=DEFAULT_START)
+    parser.add_argument("--minutes", type=int, default=DEFAULT_MINUTES)
+    parser.add_argument("--min-blocks", type=int, default=DEFAULT_MIN_BLOCKS)
+    parser.add_argument("--output", type=Path, required=True)
+    args = parser.parse_args()
+    if args.minutes != DEFAULT_MINUTES or args.min_blocks < 1:
+        raise ValueError("this study uses the predeclared 240-minute range and positive block threshold")
+    result = analyze(load_minutes(args.db, parse_start(args.start), args.minutes), DEFAULT_WINDOW_MINUTES, args.min_blocks)
+    args.output.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+
+
+if __name__ == "__main__":
+    main()
