@@ -1,9 +1,15 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { offlineSamples } from "../src/offline.ts";
-import { analyze, buckets, targets } from "../src/week-model.ts";
-import { aggregate, study } from "../src/week-summary.ts";
+import {
+  analyze,
+  buckets,
+  targets,
+  type StudyBlock,
+} from "../src/week-model.ts";
+import { aggregate, comparePacking, study } from "../src/week-summary.ts";
 import { summarizeSlot } from "../src/slot.ts";
+import { packSlot, type PackingRow } from "../src/packing.ts";
 
 test("deterministic midpoints cover a whole day without reusing a target", () => {
   const slots = targets(8000, 8000 + buckets * 250);
@@ -102,4 +108,61 @@ test("offline comparison adapter accepts finalized blocks and rejects duplicates
   assert.equal(good.stdout, slotHeader + "\n12,1700000000,0,0,0,0,0,0\n");
   assert.equal(run(record, record).status, 1);
   assert.equal(run({ ...record, cluster: "devnet" }).status, 1);
+});
+
+test("paired packing can reverse the wire gain into fewer packed transactions", () => {
+  const rows: PackingRow[] = [
+    { signature: "large", originalBytes: 300, pqBytes: 12288, cu: 1 },
+    ...Array.from({ length: 743 }, (_, i) => ({
+      signature: `small-${i}`,
+      originalBytes: 300,
+      pqBytes: 7000,
+      cu: 1,
+    })),
+  ];
+  const block = {
+    slot: 42,
+    nonVotes: rows.length,
+    unencodable: 0,
+    missingCu: 0,
+    packing: packSlot(rows),
+  } as StudyBlock;
+
+  const outcome = comparePacking([block])[3];
+  assert.equal(outcome.more, 0);
+  assert.equal(outcome.equal, 0);
+  assert.equal(outcome.fewer, 1);
+  assert.deepEqual(outcome.constrained, [
+    {
+      slot: 42,
+      wireGain: 1,
+      packed8: 743,
+      packed12: 742,
+      byteLimited8: 0,
+      byteLimited12: 2,
+      cuLimited8: 0,
+      cuLimited12: 0,
+    },
+  ]);
+});
+
+test("paired packing rejects mismatched scenario totals", () => {
+  const rows: PackingRow[] = [
+    { signature: "tx", originalBytes: 300, pqBytes: 4000, cu: 1 },
+  ];
+  const packing = packSlot(rows);
+  const invalid = {
+    slot: 43,
+    nonVotes: rows.length,
+    unencodable: 0,
+    missingCu: 0,
+    packing: packing.map((scenario, i) =>
+      i === 0 ? { ...scenario, packed8: scenario.packed8 + 1 } : scenario,
+    ),
+  } as StudyBlock;
+
+  assert.throws(
+    () => comparePacking([invalid]),
+    /Packing totals disagree at 43/,
+  );
 });

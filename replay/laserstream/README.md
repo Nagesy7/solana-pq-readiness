@@ -21,13 +21,15 @@ The weekly sampler makes about 10,080 finalized block requests plus date lookups
 ```sh
 npm ci --ignore-scripts
 npm run week -- 2026-12-19
-python3 fixtures/check_week.py 2026-12-19
+python3 fixtures/check_week.py 2026-12-19 --capacity
 npm run export-week -- 2026-12-19
 ```
 
 The start date is inclusive. The sampler finds UTC day boundaries with `getBlockTime`, divides each day's slot range into 1,440 equal intervals and requests the midpoint slot of each interval. Repeating the command resumes missing files. An unavailable target stays in the denominator of planned slots and contributes no transactions. No neighboring block replaces it. The exporter requires at least 95% of targets each day and complete compute telemetry. It writes to `out/` by default. Pass `../../public` after the date on export to refresh the site files. Keep the date-specific cache separate when changing the model.
 
-The Python check recomputes 17 strict overflow counts from the original wires on three fixed targets per day. Each chart bar counts encodable transactions above its byte limit. All execution outcomes are included in the chart. The signer table can filter by historical success. The top tenth ranks blocks by total non-vote execution CU with ties resolved by ascending slot. Rates weight transactions equally, so busy blocks contribute more. A systematic sample can miss bursts or periodic flows. It cannot establish network-wide compatibility.
+The Python check recomputes 17 strict overflow counts from the original wires on three fixed targets per day. It also checks packing at four adoption levels. The optional `--capacity` flag requests up to 50 additional blocks with budget exclusions. Each chart bar counts encodable transactions above its byte limit. All execution outcomes are included in the chart. The signer table can filter by historical success. The top tenth ranks blocks by total non-vote execution CU with ties resolved by ascending slot. Rates weight transactions equally, so busy blocks contribute more. A systematic sample can miss bursts or periodic flows. It cannot establish network-wide compatibility.
+
+[Block packing](https://solpq.xyz/research/#weekly-packing) pairs each entry in `packing` with `packingOutcomes` by adoption percentage. We bucket the base58 first signature with FNV-1a modulo 100 for repeatable nested samples. Compare `over8192 - over12288` (additional wire fits) with `packed12 - packed8` (net gain after block budgets). The constrained list includes any block with a byte or CU exclusion under either cap, sorted by net gain. All other blocks gain exactly their extra wire fits. The CSV describes the full-adoption wire model only.
 
 ## Collect finalized blocks and publish a snapshot
 

@@ -79,7 +79,7 @@
     "programs": "Tracked top-level program groups, once per transaction, overlapping.",
     "curve": "Counts strictly over each wire limit from 8192 through 16384 bytes in 512-byte steps.",
     "highLoad": "Top tenth of sampled blocks by non-vote execution CU, ties by ascending slot.",
-    "packing": "Observed execution CU proxy. Same 100M CU and 5 MiB hypothetical budget as the LaserStream pilot.",
+    "packing": "Paired, observed-order packing per sampled block with 5 MiB, 56 bytes overhead per row and 100M execution CU. Skip rows over the wire cap, then check CU before bytes. The constrained list includes all slots with budget drops under either cap. No extra verification cost, contention or elapsed time modeled.",
     "slots": "/mainnet-week-slots.csv"
   },
   "blocks": 10076,
@@ -400,6 +400,138 @@
       "cuLimited12": 0,
       "byteLimited8": 1847,
       "byteLimited12": 2018
+    }
+  ],
+  "packingOutcomes": [
+    {
+      "adoption": 10,
+      "more": 5972,
+      "equal": 4104,
+      "fewer": 0,
+      "constrained": []
+    },
+    {
+      "adoption": 25,
+      "more": 8778,
+      "equal": 1298,
+      "fewer": 0,
+      "constrained": []
+    },
+    {
+      "adoption": 50,
+      "more": 9826,
+      "equal": 249,
+      "fewer": 1,
+      "constrained": [
+        {
+          "slot": 485956748,
+          "wireGain": 4,
+          "packed8": 2147,
+          "packed12": 2137,
+          "byteLimited8": 29,
+          "byteLimited12": 43,
+          "cuLimited8": 0,
+          "cuLimited12": 0
+        }
+      ]
+    },
+    {
+      "adoption": 100,
+      "more": 10052,
+      "equal": 17,
+      "fewer": 7,
+      "constrained": [
+        {
+          "slot": 484276456,
+          "wireGain": 18,
+          "packed8": 1030,
+          "packed12": 1013,
+          "byteLimited8": 148,
+          "byteLimited12": 183,
+          "cuLimited8": 0,
+          "cuLimited12": 0
+        },
+        {
+          "slot": 484760621,
+          "wireGain": 18,
+          "packed8": 1113,
+          "packed12": 1101,
+          "byteLimited8": 90,
+          "byteLimited12": 120,
+          "cuLimited8": 0,
+          "cuLimited12": 0
+        },
+        {
+          "slot": 484339102,
+          "wireGain": 16,
+          "packed8": 1051,
+          "packed12": 1040,
+          "byteLimited8": 0,
+          "byteLimited12": 27,
+          "cuLimited8": 0,
+          "cuLimited12": 0
+        },
+        {
+          "slot": 483204666,
+          "wireGain": 6,
+          "packed8": 1145,
+          "packed12": 1137,
+          "byteLimited8": 30,
+          "byteLimited12": 44,
+          "cuLimited8": 0,
+          "cuLimited12": 0
+        },
+        {
+          "slot": 483196636,
+          "wireGain": 8,
+          "packed8": 1230,
+          "packed12": 1224,
+          "byteLimited8": 631,
+          "byteLimited12": 645,
+          "cuLimited8": 0,
+          "cuLimited12": 0
+        },
+        {
+          "slot": 485443864,
+          "wireGain": 15,
+          "packed8": 1082,
+          "packed12": 1076,
+          "byteLimited8": 46,
+          "byteLimited12": 67,
+          "cuLimited8": 0,
+          "cuLimited12": 0
+        },
+        {
+          "slot": 485956748,
+          "wireGain": 10,
+          "packed8": 1267,
+          "packed12": 1265,
+          "byteLimited8": 902,
+          "byteLimited12": 914,
+          "cuLimited8": 0,
+          "cuLimited12": 0
+        },
+        {
+          "slot": 484874551,
+          "wireGain": 25,
+          "packed8": 1091,
+          "packed12": 1102,
+          "byteLimited8": 0,
+          "byteLimited12": 14,
+          "cuLimited8": 0,
+          "cuLimited12": 0
+        },
+        {
+          "slot": 485441371,
+          "wireGain": 17,
+          "packed8": 1058,
+          "packed12": 1071,
+          "byteLimited8": 0,
+          "byteLimited12": 4,
+          "cuLimited8": 0,
+          "cuLimited12": 0
+        }
+      ]
     }
   ],
   "highLoad": {
@@ -723,11 +855,143 @@
         "byteLimited12": 2018
       }
     ],
+    "packingOutcomes": [
+      {
+        "adoption": 10,
+        "more": 691,
+        "equal": 317,
+        "fewer": 0,
+        "constrained": []
+      },
+      {
+        "adoption": 25,
+        "more": 908,
+        "equal": 100,
+        "fewer": 0,
+        "constrained": []
+      },
+      {
+        "adoption": 50,
+        "more": 993,
+        "equal": 14,
+        "fewer": 1,
+        "constrained": [
+          {
+            "slot": 485956748,
+            "wireGain": 4,
+            "packed8": 2147,
+            "packed12": 2137,
+            "byteLimited8": 29,
+            "byteLimited12": 43,
+            "cuLimited8": 0,
+            "cuLimited12": 0
+          }
+        ]
+      },
+      {
+        "adoption": 100,
+        "more": 999,
+        "equal": 2,
+        "fewer": 7,
+        "constrained": [
+          {
+            "slot": 484276456,
+            "wireGain": 18,
+            "packed8": 1030,
+            "packed12": 1013,
+            "byteLimited8": 148,
+            "byteLimited12": 183,
+            "cuLimited8": 0,
+            "cuLimited12": 0
+          },
+          {
+            "slot": 484760621,
+            "wireGain": 18,
+            "packed8": 1113,
+            "packed12": 1101,
+            "byteLimited8": 90,
+            "byteLimited12": 120,
+            "cuLimited8": 0,
+            "cuLimited12": 0
+          },
+          {
+            "slot": 484339102,
+            "wireGain": 16,
+            "packed8": 1051,
+            "packed12": 1040,
+            "byteLimited8": 0,
+            "byteLimited12": 27,
+            "cuLimited8": 0,
+            "cuLimited12": 0
+          },
+          {
+            "slot": 483204666,
+            "wireGain": 6,
+            "packed8": 1145,
+            "packed12": 1137,
+            "byteLimited8": 30,
+            "byteLimited12": 44,
+            "cuLimited8": 0,
+            "cuLimited12": 0
+          },
+          {
+            "slot": 483196636,
+            "wireGain": 8,
+            "packed8": 1230,
+            "packed12": 1224,
+            "byteLimited8": 631,
+            "byteLimited12": 645,
+            "cuLimited8": 0,
+            "cuLimited12": 0
+          },
+          {
+            "slot": 485443864,
+            "wireGain": 15,
+            "packed8": 1082,
+            "packed12": 1076,
+            "byteLimited8": 46,
+            "byteLimited12": 67,
+            "cuLimited8": 0,
+            "cuLimited12": 0
+          },
+          {
+            "slot": 485956748,
+            "wireGain": 10,
+            "packed8": 1267,
+            "packed12": 1265,
+            "byteLimited8": 902,
+            "byteLimited12": 914,
+            "cuLimited8": 0,
+            "cuLimited12": 0
+          },
+          {
+            "slot": 484874551,
+            "wireGain": 25,
+            "packed8": 1091,
+            "packed12": 1102,
+            "byteLimited8": 0,
+            "byteLimited12": 14,
+            "cuLimited8": 0,
+            "cuLimited12": 0
+          },
+          {
+            "slot": 485441371,
+            "wireGain": 17,
+            "packed8": 1058,
+            "packed12": 1071,
+            "byteLimited8": 0,
+            "byteLimited12": 4,
+            "cuLimited8": 0,
+            "cuLimited12": 0
+          }
+        ]
+      }
+    ],
     "minCu": 24490371,
     "maxCu": 47772461
   },
   "provenance": {
-    "generatedAt": "2026-12-26T18:59:09.940Z",
+    "generatedAt": "2026-12-26T19:43:47.673Z",
     "modelVersion": 1,
     "csvSha256": "97b27bd23d5073ee4e7ce023d756597f56e9695a42086e86819bfb7e3d4f9361",
     "modelSha256": {
@@ -739,10 +1003,10 @@
       "slot.ts": "b772d86fbf056ed477757614a7b703fcc1f9be6c5eed27f1d5fb8e066206ef89",
       "week-model.ts": "cea86efeaed66bd720a0f8196b559a2b06d96c02904e9b57e528956ee7e93eda",
       "rpc.ts": "064688082059c93980680b1bb07ca6ba32d97a510c8f0ac894c8b42bc2db6c7c",
-      "week-summary.ts": "d8c4ed4f7a19b0be1db65652dd6baa139447cef94fd4eff25f06b092bc856a27",
+      "week-summary.ts": "870e9750bb7f6b0257490b6dc9f8ce20a03d52d1be536d8bc9f81a0909e56dc0",
       "slot-csv.ts": "9d187bbeb4ea2997b964fc00d9a2369d719a75dd556b0ca2f50652b7d3af4d3d"
     },
-    "validation": "fixtures/check_week.py compares three predetermined slots per day against the Python reference. This is a spot check only."
+    "validation": "fixtures/check_week.py compares three predetermined slots per day against the Python reference at 17 limits and four adoption levels. --capacity also checks up to 50 budget-constrained slots. This is a spot check only."
   },
   "attribution": "Helius JSON-RPC. Helius provided complimentary infrastructure access for this research. SolPQ independently developed the methodology, ran the benchmarks and analyzed the results.",
   "support": {

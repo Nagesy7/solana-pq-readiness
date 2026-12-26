@@ -2,6 +2,57 @@ import { emptyCounts } from "./slot.ts";
 import { buckets, targets, type StudyBlock } from "./week-model.ts";
 
 const iso = (time: number) => new Date(time * 1000).toISOString().slice(0, 10);
+// Compare paired packings of each identical block. A larger wire cap can
+// admit an early large transaction and displace several later small ones.
+export function comparePacking(rows: StudyBlock[]) {
+  return [10, 25, 50, 100].map((adoption, i) => {
+    let more = 0,
+      fewer = 0,
+      equal = 0;
+    const constrained = [];
+    for (const row of rows) {
+      const s = row.packing[i];
+      if (
+        row.packing.length !== 4 ||
+        s.adoption !== adoption ||
+        Object.values(s).some(
+          (value) => !Number.isSafeInteger(value) || value < 0,
+        )
+      )
+        throw Error("Invalid packing at " + row.slot);
+      if (s.missingCu || row.missingCu) throw Error("Missing execution costs");
+      const eligible = row.nonVotes - s.unencodable;
+      if (
+        s.over12288 > s.over8192 ||
+        s.over8192 + s.byteLimited8 + s.cuLimited8 + s.packed8 !== eligible ||
+        s.over12288 + s.byteLimited12 + s.cuLimited12 + s.packed12 !== eligible
+      )
+        throw Error("Packing totals disagree at " + row.slot);
+      const delta = s.packed12 - s.packed8;
+      if (delta > 0) more++;
+      else if (delta < 0) fewer++;
+      else equal++;
+      if (s.byteLimited8 || s.byteLimited12 || s.cuLimited8 || s.cuLimited12) {
+        constrained.push({
+          slot: row.slot,
+          wireGain: s.over8192 - s.over12288,
+          packed8: s.packed8,
+          packed12: s.packed12,
+          byteLimited8: s.byteLimited8,
+          byteLimited12: s.byteLimited12,
+          cuLimited8: s.cuLimited8,
+          cuLimited12: s.cuLimited12,
+        });
+      }
+    }
+    constrained.sort(
+      (a, b) =>
+        a.packed12 - a.packed8 - (b.packed12 - b.packed8) || a.slot - b.slot,
+    );
+    return { adoption, more, equal, fewer, constrained };
+  });
+}
+
 export function aggregate(rows: StudyBlock[]) {
   const groups: Record<string, ReturnType<typeof emptyCounts>> = {};
   const curve = Array<number>(17).fill(0);
@@ -46,6 +97,7 @@ export function aggregate(rows: StudyBlock[]) {
     groups,
     curve,
     packing,
+    packingOutcomes: comparePacking(rows),
   };
 }
 export function study(
@@ -104,7 +156,7 @@ export function study(
       highLoad:
         "Top tenth of sampled blocks by non-vote execution CU, ties by ascending slot.",
       packing:
-        "Observed execution CU proxy. Same 100M CU and 5 MiB hypothetical budget as the LaserStream pilot.",
+        "Paired, observed-order packing per sampled block with 5 MiB, 56 bytes overhead per row and 100M execution CU. Skip rows over the wire cap, then check CU before bytes. The constrained list includes all slots with budget drops under either cap. No extra verification cost, contention or elapsed time modeled.",
       slots: "/mainnet-week-slots.csv",
     },
     ...total,

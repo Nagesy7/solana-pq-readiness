@@ -136,3 +136,12 @@
 .room strong[data-short="true"] {
   color: var(--gold);
 }
+.panel > .line + p,
+.panel > .room + p {
+  margin-top: var(--space-3);
+}
+.filters > span {
+  color: var(--soft);
+  font-size: var(--text-label);
+  margin-right: var(--space-2);
+}

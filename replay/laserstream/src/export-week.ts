@@ -22,7 +22,7 @@ const provenance = {
   csvSha256: createHash("sha256").update(csv).digest("hex"),
   modelSha256: { ...model, ...hashes(["week-summary", "slot-csv"]) },
   validation:
-    "fixtures/check_week.py compares three predetermined slots per day against the Python reference. This is a spot check only.",
+    "fixtures/check_week.py compares three predetermined slots per day against the Python reference at 17 limits and four adoption levels. --capacity also checks up to 50 budget-constrained slots. This is a spot check only.",
 };
 writeFileSync(dest + "/mainnet-week-slots.csv", csv);
 writeFileSync(
