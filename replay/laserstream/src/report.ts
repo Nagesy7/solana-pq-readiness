@@ -172,7 +172,9 @@ export function createBenchmark(
       attribution:
         mode === "offline"
           ? "SolPQ saved replay examples. Grouped by source slot."
-          : "Mainnet block data streamed via Helius (LaserStream gRPC / Helius RPC). Benchmark by solpq.xyz.",
+          : mode === "laserstream"
+            ? "Powered by Helius LaserStream. Mainnet block analysis by SolPQ."
+            : "Mainnet blocks from Helius JSON-RPC. Analysis by SolPQ.",
       model: {
         basis:
           "0xNyk/solana-pq-readiness replay/blocks.py rebuild_message (same math as the Dec 25, 2026 8 KiB vs 12 KiB check)",

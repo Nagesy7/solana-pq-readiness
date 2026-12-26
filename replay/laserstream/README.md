@@ -8,13 +8,55 @@ Three modes share one decoder and byte model.
 |---|---|---|
 | `--mode offline` | No key | 20 saved transactions from 18 slots |
 | `--mode rpc-sample` | Standard Helius key | Helius mainnet JSON-RPC `getBlock` (finalized), latest N produced blocks |
-| `--mode laserstream` | once the key is on Business or Professional (mainnet LaserStream) | Helius LaserStream gRPC block subscription (`blocks` filter, `includeTransactions: true`) |
+| `--mode laserstream` | Business or Professional (mainnet LaserStream) | Helius LaserStream gRPC block subscription (`blocks` filter, `includeTransactions: true`) |
 
-Status on Dec 26, 2026: `rpc-sample` ran on 3 live mainnet blocks (slots 486033778 through 486033780). The TypeScript rows matched the Python `measure()` reference on 864 of 864 non-vote transactions, with 0 mismatches. A `laserstream` probe against `laserstream-mainnet-fra` was refused by Helius with `Unsupported plan type`. The harness is ready for 1,000-block LaserStream runs once Helius Business is active on the key.
+[Read the 1,000-block pilot report](pilot-2026-12-26.md). [Powered by Helius LaserStream](https://www.helius.dev/laserstream). Helius provided one complimentary month of Business access. SolPQ publishes the [sample and models](https://solpq.xyz/research/#helius-mainnet) and [JSON dataset](https://solpq.xyz/laserstream.json). A separate JSON-RPC check on slots 486033778 through 486033780 matched the Python byte model on 864 of 864 non-vote transactions.
+
+## Collect finalized blocks and publish a snapshot
+
+Use Node.js 22.13 or newer for the SQLite journal. Run these commands from `replay/laserstream`. Provide `HELIUS_API_KEY` through the process environment for collection and the RPC check. Review [streaming rates](https://www.helius.dev/pricing) before increasing the sample. Full blocks consume credits in proportion to data volume.
+
+```sh
+npm ci --ignore-scripts
+mkdir -p out
+# Configure out/budget.json first, as described below.
+npm run collect -- 1000 --check-budget
+npm run collect -- 1000
+npm run check-stream
+npm run snapshot -- ../../public/laserstream.json
+```
+
+The rolling collector requires a local `out/budget.json` in the ignored output directory. Replace the example project and date with the project ID and credit cycle end from [Helius Usage](https://www.helius.dev/docs/api-reference/admin/get-project-usage). Choose a buffer larger than the expected cost of a batch. Keep the API key in the process environment.
+
+```json
+{
+  "projectId": "your-project-id",
+  "cycleEnd": "YYYY-MM-DD",
+  "dailyBlocks": 1000,
+  "grpcCredits": 500000,
+  "bufferCredits": 100000,
+  "reservePlanCredits": 10000000
+}
+```
+
+Before subscribing, the collector checks project-wide gRPC usage and remaining included credits. Collection stops at 00:00 UTC on the configured cycle end date. It stops on missing telemetry, cycle changes or insufficient headroom. It reserves the whole batch against the UTC day in the local journal, including interrupted attempts. The preflight flag checks credit headroom without reserving or streaming. Keep a single journal per project. These checks cannot enforce a provider billing cap because data volume varies, reporting may lag and other clients share the account. The separate single-run benchmark commands below do not use this journal.
+
+The subscriber streams finalized blocks from Frankfurt by default. Set `LASERSTREAM_REGION` to another supported region if needed. Each run stops after the requested number of distinct blocks (default 3, maximum 100,000). Repeated runs append to `out/mainnet.sqlite`, with one row per slot. Each row contains aggregates only. The journal keeps seven days of block times after each successful run. An interrupted run retains completed slots. Sampling can miss blocks between sessions.
+
+The RPC check compares the first, middle, last and peak compute slots against finalized `getBlock` data. For short spans it counts missing produced blocks via `getBlocks`. Both sources use the same local transaction model. A matching result checks transport and reconstruction consistency.
+
+Run `npm run snapshot` offline, including while collection is running, for an atomic export to `out/laserstream.json`. Both rolling windows end at the latest observed block time and exclude the lower boundary. The export includes the latest 1,000 slot summaries. Check the observed span and gaps before comparing windows. Publishing to the static site requires reviewing the public JSON and rebuilding.
+
+### Read the results
+
+- The denominator includes encodable non-vote transactions, including failed executions. Each post-quantum signer adds 3,734 bytes. The recovered count is `over8192 - over12288`.
+- The leaderboard counts each tracked top-level program ID group once per transaction, including instructions in failed transactions. Rows can overlap. It excludes inner instructions and address-only matches.
+- The packing model assigns a deterministic share of transactions by signature hash. Every signer in a selected transaction switches to ML-DSA-44. Other transactions keep their original bytes. After the wire cap, eligible transactions with compute data enter in block order. The model skips transactions that exceed remaining compute or bytes and checks compute first.
+- The hypothetical 200 ms slot has a 100M CU and 5 MiB budget. Observed execution CU excludes new verification costs, contention and scheduler overhead. This experiment cannot predict execution time. Data-shred estimates pool the modeled bytes plus 56 bytes per transaction before caps and divide by 963 bytes per shred, rounding up per slot. Real entries, FEC padding and parity remain unmeasured.
 
 ## Setup
 
-From the repository root, with Node.js 20 or newer:
+Use Node.js 22.13 or newer for all commands. The single-run benchmarks also support Node.js 20. From the repository root run
 
 ```sh
 cd replay/laserstream
@@ -62,7 +104,7 @@ npm run bench:rpc -- --blocks 3 --rows
 
 `--rows` writes one JSON row per measured transaction. Use that file with the Python cross-check below.
 
-## Run once LaserStream is enabled
+## Run a single LaserStream benchmark
 
 ```sh
 npm run bench:laserstream -- --blocks 1000 --region fra
@@ -115,7 +157,7 @@ The RPC and LaserStream modes read mainnet data from Helius. Offline mode uses s
 
 ## Attribution
 
-Reports carry: "Mainnet block data streamed via Helius (LaserStream gRPC / Helius RPC). Benchmark by solpq.xyz."
+LaserStream reports credit Helius LaserStream. RPC reports credit Helius JSON-RPC. Offline reports identify saved examples.
 
 ## Layout
 

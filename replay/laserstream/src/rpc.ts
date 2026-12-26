@@ -70,6 +70,7 @@ interface RpcBlock {
     transaction: [string, string];
     version?: unknown;
     meta: {
+      computeUnitsConsumed?: number;
       err: unknown;
       preBalances: number[];
       postBalances: number[];
@@ -119,6 +120,7 @@ export function transactionInput(t: RpcTransaction, slot: number): TxInput {
     raw: Uint8Array.from(Buffer.from(t.transaction[0], "base64")),
     rpcVersion: t.version,
     meta: {
+      ...(t.meta.computeUnitsConsumed != null ? { computeUnitsConsumed: t.meta.computeUnitsConsumed } : {}),
       err: t.meta.err,
       preBalances: t.meta.preBalances,
       postBalances: t.meta.postBalances,
