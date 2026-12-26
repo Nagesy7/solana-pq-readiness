@@ -1,5 +1,6 @@
 import ByteStudy from "./ByteStudy";
 import WirePressure from "./WirePressure";
+import FeeStress from "./FeeStress";
 import Week from "./Week";
 import Providers, { ProviderByline } from "./Providers";
 import study from "../../public/mainnet-week.json";
@@ -66,6 +67,7 @@ export default function Page() {
       <LaserStream />
       <ByteStudy />
       <WirePressure />
+      <FeeStress />
       <ValidatorSpeed />
       <BlockCapacity />
       <Fees />
