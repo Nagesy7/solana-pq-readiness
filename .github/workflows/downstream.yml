@@ -52,9 +52,18 @@ jobs:
       - name: Compare exact fixture outcomes
         run: |
           python3 scripts/downstream.py --group "${{ matrix.group }}" \
-            --output "$RUNNER_TEMP/downstream.json" --summary "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+            --output "$RUNNER_TEMP/downstream.json" --summary "$RUNNER_TEMP/downstream.md"
+      - name: Check report before sharing
+        id: privacy
         if: always()
+        run: |
+          python3 scripts/check_public.py --export "$RUNNER_TEMP/downstream.json"
+          if test -f "$RUNNER_TEMP/downstream.md"; then
+            python3 scripts/check_public.py --export "$RUNNER_TEMP/downstream.md"
+            cat "$RUNNER_TEMP/downstream.md" >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always() && steps.privacy.outcome == 'success'
         with:
           name: downstream-${{ matrix.group }}
           path: ${{ runner.temp }}/downstream.json

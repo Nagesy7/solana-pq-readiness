@@ -21,11 +21,11 @@ OPTIONS = {"transactionEncoding": "base64", "includeAllPriorityFeeLevels": True}
 
 def ask(key, method, params):
     try:
-        body = requests.post("https://mainnet.helius-rpc.com/", params={"api-key": key}, timeout=30,
+        body = requests.post("https://mainnet.helius-rpc.com/", params={"api-key": key}, timeout=30, allow_redirects=False,
                              json={"jsonrpc": "2.0", "id": 1, "method": method, "params": params}).json()
     except (requests.RequestException, ValueError) as error:
         raise SystemExit(f"{method} failed: {type(error).__name__}") from None  # the address holds the key
-    if "result" not in body: raise SystemExit(f"{method} failed: {body.get('error', {}).get('message', 'no result')}")
+    if "result" not in body: raise SystemExit(f"{method} returned no result")
     return body["result"]
 
 
@@ -50,7 +50,10 @@ def main():
     out = {"checked_at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "method": "getPriorityFeeEstimate", "options": OPTIONS,
            "bytes": [len(w) for w in wires], "transactions": [base64.b64encode(w).decode() for w in wires],
            "equal_pairs": sum(small == large for small, large in pairs), "pairs": pairs}
-    (HERE / "fee-estimates.json").write_text(json.dumps(out, indent=1) + "\n")
+    text = json.dumps(out, indent=1) + "\n"
+    if key in text:
+        raise SystemExit("Refusing to publish credential material")
+    (HERE / "fee-estimates.json").write_text(text)
     print(f"{out['equal_pairs']} of {len(pairs)} pairs got the same estimate at {out['bytes']} bytes")
 
 

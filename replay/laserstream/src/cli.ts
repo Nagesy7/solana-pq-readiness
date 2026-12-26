@@ -166,7 +166,7 @@ async function main() {
         [jsonPath, json],
         [mdPath, md],
       ]) {
-        const fd = fs.openSync(file, "wx");
+        const fd = fs.openSync(file, "wx", 0o600);
         created.push(file);
         try {
           fs.writeFileSync(fd, text);
@@ -191,9 +191,11 @@ async function main() {
         `  ${s.padEnd(7)} >8192: ${x.over8192} (${x.pctOver8192}%)  >12288: ${x.over12288} (${x.pctOver12288}%)  expansion ${t.expansionRatio[s]}x`,
       );
     }
-    console.log(`wrote ${jsonPath}`);
-    console.log(`wrote ${mdPath}`);
-    if (rowsPath) console.log(`wrote ${rowsPath}`);
+    console.log(
+      rowsPath
+        ? "Wrote JSON, Markdown and row summaries."
+        : "Wrote JSON and Markdown summaries.",
+    );
   } catch (error) {
     rowOutput?.abort();
     throw error;

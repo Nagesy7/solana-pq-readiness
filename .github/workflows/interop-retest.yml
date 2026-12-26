@@ -64,8 +64,15 @@ jobs:
           if [ "$INPUT_UNREVIEWED" = "true" ]; then args+=(--unreviewed); fi
           if [ -n "$INPUT_VERSION" ]; then args+=("--version=$INPUT_VERSION"); fi
           python3 scripts/interop_retest.py --fail-on-regression "${args[@]}"
-      - name: Summarize advisory results
+      - name: Check report before sharing
+        id: privacy
         if: always()
+        run: |
+          if test -f "$RUNNER_TEMP/interop-retest.json"; then
+            python3 scripts/check_public.py --export "$RUNNER_TEMP/interop-retest.json"
+          fi
+      - name: Summarize advisory results
+        if: always() && steps.privacy.outcome == 'success'
         run: |
           python3 - "$RUNNER_TEMP/interop-retest.json" >> "$GITHUB_STEP_SUMMARY" <<'PY'
           import json, sys
@@ -113,7 +120,7 @@ jobs:
                   print(f'- **{label}** · `{target["package"]}@{regression["version"]}` · {regression["format"]} · `{regression["transaction"]}`')
           PY
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: always()
+        if: always() && steps.privacy.outcome == 'success'
         with:
           name: interop-retest
           path: ${{ runner.temp }}/interop-retest.json

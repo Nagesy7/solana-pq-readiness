@@ -26,7 +26,7 @@ export class RowOutput {
       directory,
       `.rows-${process.pid}-${Date.now()}-${Math.random().toString(16).slice(2)}.tmp`,
     );
-    this.fd = openSync(this.temp, "wx");
+    this.fd = openSync(this.temp, "wx", 0o600);
     try {
       writeFileSync(this.fd, "[");
     } catch (error) {

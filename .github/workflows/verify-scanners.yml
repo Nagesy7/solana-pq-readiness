@@ -22,6 +22,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Check tracked publication inputs
+        run: python3 scripts/check_public.py
       - name: Install Elan and the replay libraries
         run: |
           sudo apt-get update -qq
@@ -104,6 +106,7 @@ jobs:
           browser_pid=$!
           trap 'kill "$browser_pid" 2>/dev/null || true' EXIT
           pnpm build
+          python3 scripts/check_public.py --export out
           pnpm exec tsc --noEmit
           status=0
           wait "$browser_pid" || status=$?

@@ -72,3 +72,36 @@ Thumbs.db
 /x_launch_draft.md
 bench/.src/
 bench/target/
+
+# Operator-only files, including accidental copies outside the collector directory
+budget.json
+credentials.json
+auth.json
+keypair.json
+wallet-key.json
+*.sqlite
+*.sqlite3
+*.sqlite-*
+*.db
+*.db-*
+*.ndjson
+*.har
+*.log
+*.pem
+*.p12
+*.pfx
+*.key
+*.plist
+
+# Local identities and package manager settings
+.ssh/
+.aws/
+.gnupg/
+.idea/
+id_rsa
+id_ed25519
+.npmrc
+.netrc
+.pypirc
+cookies.txt
+*.jks

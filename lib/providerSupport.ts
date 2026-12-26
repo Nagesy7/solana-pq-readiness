@@ -26,9 +26,16 @@ export function featuredCredit(
   const phase = supportPhase(service.term, now);
   return !service.archived && (phase === "current" || phase === "open");
 }
+// Everything in the registry ships as a public download, including unused fields.
+function publicFields(value: object, allowed: string[]) {
+  if (Object.keys(value).some((key) => !allowed.includes(key)))
+    throw Error("Unexpected field in public provider registry");
+}
+
 function agreementIndex(agreements: Agreement[]) {
   const index = new Map<string, Agreement>();
   for (const term of agreements) {
+    publicFields(term, ["id", "startedOn", "endsAt", "ended"]);
     if (
       !term.id ||
       index.has(term.id) ||
@@ -119,9 +126,18 @@ export function describeSupport(name: string, kind: string) {
 }
 
 export function registerProviders(registry: { providers: Provider[] }) {
+  publicFields(registry, ["providers"]);
   const datasets = new Set<string>(),
     ids = new Set<string>();
   return registry.providers.map((provider) => {
+    publicFields(provider, [
+      "id",
+      "name",
+      "url",
+      "logo",
+      "services",
+      "agreements",
+    ]);
     if (
       !provider.id ||
       ids.has(provider.id) ||
@@ -135,6 +151,19 @@ export function registerProviders(registry: { providers: Provider[] }) {
     return {
       ...provider,
       services: provider.services.map((service) => {
+        publicFields(service, [
+          "id",
+          "name",
+          "coverage",
+          "dataset",
+          "source",
+          "href",
+          "credit",
+          "creditUrl",
+          "support",
+          "archived",
+          "agreement",
+        ]);
         if (
           !service.id ||
           services.has(service.id) ||

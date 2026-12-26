@@ -79,7 +79,13 @@ export async function authorize(
   checkOnly: boolean,
   mode: "stream" | "week" = "stream",
 ) {
-  const policy: Budget = JSON.parse(readFileSync("out/budget.json", "utf8"));
+  let policy: Budget;
+  try {
+    policy = JSON.parse(readFileSync("out/budget.json", "utf8"));
+  } catch {
+    // SyntaxError can quote the offending input, including operator settings.
+    throw Error("Missing or unreadable local budget policy");
+  }
   const key = process.env.HELIUS_API_KEY;
   if (!key || !/^[-a-zA-Z0-9]+$/.test(policy.projectId))
     throw Error("Missing key or invalid project ID");
@@ -90,13 +96,17 @@ export async function authorize(
       "/usage",
   );
   url.searchParams.set("api-key", key);
-  const response = await fetch(url, {
-    signal: AbortSignal.timeout(15000),
-    redirect: "error",
-  });
-  if (!response.ok)
-    throw Error("Unable to confirm project usage: HTTP " + response.status);
-  const usage = (await response.json()) as Usage;
+  let usage: Usage;
+  try {
+    const response = await fetch(url, {
+      signal: AbortSignal.timeout(15000),
+      redirect: "error",
+    });
+    if (!response.ok) throw Error();
+    usage = (await response.json()) as Usage;
+  } catch {
+    throw Error("Unable to confirm project usage");
+  }
   const now = new Date();
   if (mode === "week") {
     if (!policy.dailyRpcTargets)
@@ -111,10 +121,7 @@ export async function authorize(
       blocks,
       policy.dailyBlocks,
     );
-  console.log(
-    "Usage check passed for this credit cycle. Daily block ceiling:",
-    policy.dailyBlocks,
-  );
+  console.log("Usage check passed within configured policy.");
 }
 
 export const rpcBatchSize = (remaining: number) => Math.min(250, remaining);
