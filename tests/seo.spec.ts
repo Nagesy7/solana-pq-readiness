@@ -70,7 +70,8 @@ test.describe("technical SEO", () => {
       /Solana Post-Quantum Readiness/,
     );
     const avgScoreText = `${snapshot.avg_score}/100`;
-    const passedText = `${snapshot.runtime_counts.PASSED} passing V2 runtime`;
+    const { PASSED, FAILED, PARTIAL } = snapshot.runtime_counts;
+    const passedText = `${PASSED} of ${PASSED + FAILED + PARTIAL} directly tested projects passed V2`;
     await expect(page.locator('meta[name="description"]')).toHaveAttribute(
       "content",
       new RegExp(avgScoreText.replace(".", "\\.")),

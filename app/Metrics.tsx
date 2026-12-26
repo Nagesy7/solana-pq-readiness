@@ -1,3 +1,4 @@
+import { runtimeSummary } from "../lib/runtime-summary";
 import snapshot from "../data/scoreboard.json";
 import { tierOf } from "../lib/audit";
 import Icon from "./Icon";
@@ -73,8 +74,10 @@ const metrics = [
       "Star-weighted " +
       starAverage +
       "/100 across " +
-      (total - g.SOURCE) +
-      " tested readers · " +
+      runtimeSummary.scoredReaders +
+      " scored readers · " +
+      runtimeSummary.directTests +
+      " directly tested · " +
       snapshot.runtime_counts.PASSED +
       " V2 passed · " +
       snapshot.runtime_counts.FAILED +

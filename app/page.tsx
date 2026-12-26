@@ -3,6 +3,7 @@ import Summary from "./pulse/Summary";
 import PageViews from "./Analytics";
 import JsonLd from "./JsonLd";
 import { pageMetadata, origin, source, siteName } from "../lib/site";
+import { runtimeSummary } from "../lib/runtime-summary";
 import snapshot from "../data/scoreboard.json";
 import { checks, summarize } from "../lib/audit";
 import SiteHeader from "./SiteHeader";
@@ -22,7 +23,7 @@ import "./dashboard.css";
 const { repos, edgenet_version: version, audit_date: date } = snapshot;
 const passed = snapshot.runtime_counts.PASSED;
 const title = "Solana Post-Quantum Readiness Index | ML-DSA-44 & TxV2";
-const description = `Compare ${repos.length} Solana repositories for Edgenet ${version} (ML-DSA-44 & TxV2): ${snapshot.avg_score}/100 average across ${repos.length - snapshot.grade_counts.SOURCE} tested readers, ${passed} passing V2 runtime ${passed === 1 ? "test" : "tests"}, with evidence and fixes.`;
+const description = `Solana Edgenet ${version} · ${repos.length} repositories. ${snapshot.avg_score}/100 average across ${runtimeSummary.scoredReaders} scored readers. ${passed} of ${runtimeSummary.directTests} directly tested projects passed V2. Explore evidence and fixes.`;
 export const metadata = pageMetadata("/", title, description);
 const rows = repos.map((repo) => summarize(repo));
 function Intro() {

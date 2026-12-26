@@ -160,3 +160,13 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+.activations div a,
+.builds div a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: var(--text-data);
+  overflow-wrap: anywhere;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

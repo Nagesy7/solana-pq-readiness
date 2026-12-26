@@ -82,6 +82,7 @@ export const reportPages = {
     description:
       "Trace Solana infrastructure dependencies, compare validator releases and check which protocol changes have activated on mainnet.",
     sections: {
+      "pq-progress": "PQ progress",
       infrastructure: "Infrastructure",
       "validator-upgrades": "Validator upgrades",
       "protocol-map": "Protocol map",

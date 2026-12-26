@@ -36,7 +36,8 @@
       "Proposal status, implementation evidence, feature observations and deployment records are retained as separate evidence types."
     ],
     "schema_version": 1,
-    "generated_at": "2026-12-26T11:34:08Z",
+    "generated_at": "2026-12-26T18:14:22Z",
+    "protocol_snapshot_generated_at": "2026-12-26T16:18:54+00:00",
     "release_registry_generated_at": "2026-12-26T05:25:49Z",
     "source_snapshot_generated_at": "2026-12-26T10:20:25Z",
     "activations": [
@@ -44,6 +45,8 @@
         "id": "SIMD-0742",
         "title": "Increase TxV1 Size Limit to 8192 Bytes",
         "proposal_state": "closed",
+        "proposal_merged_at": "2026-11-30T23:35:43Z",
+        "proposal_url": "https://github.com/solana-foundation/solana-improvement-documents/pull/742",
         "feature_gate": {
           "state": "observed",
           "activation": "observed_on_cluster",
@@ -73,6 +76,8 @@
         "id": "SIMD-0759",
         "title": "Typed Transaction Signers",
         "proposal_state": "closed",
+        "proposal_merged_at": "2026-12-17T16:24:35Z",
+        "proposal_url": "https://github.com/solana-foundation/solana-improvement-documents/pull/759",
         "feature_gate": {
           "state": "observed",
           "activation": "observed_on_cluster",
@@ -102,6 +107,8 @@
         "id": "SIMD-0772",
         "title": "Post Quantum Consensus Safety",
         "proposal_state": "closed",
+        "proposal_merged_at": "2026-12-23T16:07:38Z",
+        "proposal_url": "https://github.com/solana-foundation/solana-improvement-documents/pull/772",
         "feature_gate": {
           "state": "unmapped",
           "activation": "not_measured",
@@ -124,6 +131,8 @@
         "id": "SIMD-0791",
         "title": "Increase TxV1 and TxV2 Size Limit to 12 KiB",
         "proposal_state": "open",
+        "proposal_merged_at": null,
+        "proposal_url": "https://github.com/solana-foundation/solana-improvement-documents/pull/791",
         "feature_gate": {
           "state": "unmapped",
           "activation": "not_measured",
