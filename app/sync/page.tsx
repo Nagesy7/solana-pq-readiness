@@ -5,6 +5,7 @@ import { syncFeed } from "../../lib/sync";
 import { dependencies } from "../../lib/graph";
 import Explorer from "./Explorer";
 import { overview, registry, releaseActivity } from "../../lib/infrastructure";
+import Progress from "./Progress";
 import RegistryGraph from "./Registry";
 import { Validators, Protocol } from "./Upgrades";
 import Payment from "./Payment";
@@ -27,6 +28,7 @@ export default function Page() {
       }}
     >
       <div className={styles.sync}>
+        <Progress />
         <RegistryGraph graph={registry} />
         <Validators indexed={registry.nodes.map((n) => n.repo)} />
         <Protocol />

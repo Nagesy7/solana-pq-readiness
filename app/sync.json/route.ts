@@ -1,3 +1,4 @@
+import { progress } from "../../lib/progress";
 import { overview, releaseActivity } from "../../lib/infrastructure";
 import { dependencies } from "../../lib/graph";
 import { syncFeed } from "../../lib/sync";
@@ -6,6 +7,7 @@ export function GET() {
   return Response.json({
     schemaVersion: 1,
     ...syncFeed,
+    progress,
     dependencies,
     infrastructure: {
       url: "/infrastructure.json",

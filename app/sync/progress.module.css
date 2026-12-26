@@ -1,0 +1,102 @@
+.title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.title span,
+.groups span {
+  color: var(--soft);
+  font: var(--text-data)/1.5 var(--mono-font);
+}
+.bar {
+  display: flex;
+  gap: 2px;
+  height: var(--space-3);
+}
+.bar i,
+.groups span::before {
+  background: var(--tone, var(--muted));
+}
+.bar [data-status="PASSED"],
+.groups [data-status="PASSED"] {
+  --tone: var(--mint);
+}
+.bar [data-status="FAILED"],
+.groups [data-status="FAILED"] {
+  --tone: var(--red);
+}
+.bar [data-status="LIBRARY"],
+.groups [data-status="LIBRARY"] {
+  --tone: var(--violet);
+}
+.bar [data-status="PARTIAL"],
+.groups [data-status="PARTIAL"] {
+  --tone: var(--gold);
+}
+.bar [data-status="UNTESTED"],
+.groups [data-status="UNTESTED"] {
+  --tone: var(--orange);
+}
+.groups,
+.steps {
+  display: grid;
+  gap: 1px;
+  background: var(--control);
+  border: 1px solid var(--control);
+}
+.groups {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+}
+.steps {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-top: none;
+}
+.groups a,
+.steps a {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  background: var(--canvas);
+  padding: var(--space-4);
+  text-decoration: none;
+}
+.groups a {
+  background: var(--panel);
+}
+.groups strong {
+  font: 500 clamp(1.6rem, 3vw, 2.4rem)/1 var(--mono-font);
+  letter-spacing: -0.04em;
+}
+.groups span::before {
+  display: inline-block;
+  content: "";
+  width: 0.5em;
+  height: 0.8em;
+  margin-right: 0.6em;
+}
+.steps span {
+  color: var(--soft);
+  font-size: var(--text-label);
+}
+.steps strong {
+  color: var(--mint);
+  font-size: var(--text-body);
+}
+.groups a:hover span,
+.steps a:hover strong {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+@media (max-width: 760px) {
+  .steps {
+    grid-template-columns: 1fr;
+  }
+  .groups {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .groups a {
+    padding: var(--space-3);
+  }
+}

@@ -25,6 +25,20 @@ class ValidatorDeploymentTests(unittest.TestCase):
             )
             self.assertIn("deployment_parser_relation", row)
 
+    def test_proposal_provenance_matches_protocol_snapshot(self):
+        from scripts.validator_deployments import build
+
+        source = json.loads((ROOT / "data/protocol-map.json").read_text())
+        proposals = {row["id"]: row["proposal"] for row in source["proposals"]}
+        record = build({"nodes": []}, "2026-12-23T00:00:00Z")
+        self.assertEqual(record["protocol_snapshot_generated_at"], source["generatedAt"])
+        self.assertTrue(record["activations"])
+        for row in record["activations"]:
+            pr = proposals[row["id"]]
+            self.assertEqual(row["proposal_url"], pr["url"])
+            self.assertEqual(row["proposal_state"], pr["state"])
+            self.assertEqual(row["proposal_merged_at"], pr.get("mergedAt"))
+
     def test_collector_validates_cached_output_offline(self):
         run = subprocess.run(
             ["python3", "scripts/validator_deployments.py", "--check"],

@@ -32,14 +32,17 @@ export default function Validators() {
         <article>
           <small>Genesis</small>
           <code>{data.genesis_hash.slice(0, 12)}…</code>
-          <span>Observed {date(data.observed_at)}</span>
+          <span>
+            Cluster record {date(data.observed_at)} · Collected{" "}
+            {date(data.generated_at)} UTC
+          </span>
           <a href="/sync/#payment-replay">Replay a recorded payment →</a>
         </article>
       </div>
       <div className={styles.builds}>
         <h3>Public build records</h3>
         {data.builds.map((build) => (
-          <article key={build.commit}>
+          <article key={[build.repo, build.client, build.commit].join("/")}>
             <div>
               <span>{build.client}</span>
               <a href={build.source}>{build.repo}</a>
@@ -48,10 +51,20 @@ export default function Validators() {
             <span>{build.nodes} nodes</span>
             <small>
               {build.snapshot_relation}. Indexed source{" "}
-              {build.indexed_commit_short ?? "not available"}.{" "}
+              {build.indexed_commit ? (
+                <a
+                  href={`https://github.com/${build.repo}/commit/${build.indexed_commit}`}
+                >
+                  {build.indexed_commit_short}
+                </a>
+              ) : (
+                "not available"
+              )}
+              .{" "}
               {build.indexed_parser
                 ? `${build.indexed_parser.package} ${build.indexed_parser.version} read ${build.indexed_parser.passed}/${build.indexed_parser.fixtures} fixtures in the indexed snapshot.`
-                : build.deployment_parser_relation}
+                : "No indexed parser result."}{" "}
+              Running parser version unconfirmed.
             </small>
           </article>
         ))}
@@ -60,27 +73,30 @@ export default function Validators() {
         <h3>Post-quantum upgrade state</h3>
         {data.activations.map((item) => (
           <article key={item.id}>
-            <a
-              href={
-                item.feature_gate.observations?.[0]?.evidenceUrl ?? "/roadmap/"
-              }
-            >
+            <a href={`/sync/?simd=${item.id.slice(5)}#protocol-map`}>
               {item.id}
             </a>
             <div>
               <strong>{item.title}</strong>
-              <span>
-                {item.proposal_state} proposal ·{" "}
-                {item.feature_gate.observations
-                  ?.map((o) => o.cluster + " " + o.value + " · " + o.observedAt)
-                  .join(", ") || "Activation unmeasured"}
-              </span>
+              <a href={item.proposal_url}>
+                Proposal PR{" "}
+                {item.proposal_merged_at ? "merged" : item.proposal_state} ↗
+              </a>
+              {item.feature_gate.observations?.length ? (
+                item.feature_gate.observations.map((o) => (
+                  <a key={o.cluster + o.observedAt} href={o.evidenceUrl}>
+                    {o.cluster} {o.value} · {o.observedAt} ↗
+                  </a>
+                ))
+              ) : (
+                <span>Activation unmeasured</span>
+              )}
             </div>
             <small>
               {item.implementations
                 .map(
                   (implementation) =>
-                    `${implementation.client}: ${implementation.status}`,
+                    `${implementation.client}: ${implementation.status === "not_found" ? "no linked PR" : implementation.status.replaceAll("_", " ")}`,
                 )
                 .join(" · ") || "No implementation evidence recorded"}
             </small>

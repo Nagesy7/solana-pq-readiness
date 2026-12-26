@@ -115,6 +115,7 @@ def build(source: dict, observed_at: str) -> dict:
         {
             "schema_version": 1,
             "generated_at": now(),
+            "protocol_snapshot_generated_at": protocol["generatedAt"],
             "release_registry_generated_at": releases["generated_at"],
             "source_snapshot_generated_at": scoreboard["generated_at"],
             "activations": [
@@ -122,6 +123,8 @@ def build(source: dict, observed_at: str) -> dict:
                     "id": proposal["id"],
                     "title": proposal["title"],
                     "proposal_state": proposal["proposal"]["state"],
+                    "proposal_merged_at": proposal["proposal"].get("mergedAt"),
+                    "proposal_url": proposal["proposal"]["url"],
                     "feature_gate": proposal.get("featureGate", {}),
                     "implementations": [
                         {
