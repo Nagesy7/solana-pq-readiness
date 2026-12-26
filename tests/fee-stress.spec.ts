@@ -48,6 +48,12 @@ test("mobile constrained fee replay exposes the fixed scope and evidence", async
       name: "Conditional fee density in constrained blocks",
     }),
   ).toHaveCount(1);
+  const table = section.getByRole("table", {
+    name: "Conditional fee density in constrained blocks",
+  });
+  const columns = await table.locator("thead th").count();
+  for (const row of await table.locator("tbody tr").all())
+    await expect(row.locator("th, td")).toHaveCount(columns);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
     320,
   );

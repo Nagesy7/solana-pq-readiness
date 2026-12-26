@@ -14,6 +14,7 @@ const full8 = data.scenarios.find(
 const full12 = data.scenarios.find(
   (row) => row.adoption === 100 && row.cap === 12288,
 )!;
+const original = data.baseline[0]!;
 const fewerOverCap =
   full8.modeled.excluded.overCap - full12.modeled.excluded.overCap;
 const moreByteDrops =
@@ -60,7 +61,9 @@ export default function FeeStress() {
       </div>
       <p className="replay-footnote">
         Selection is the union across the eight rows below. The table compares
-        each modeled row with the original-wire packing of the same 113 blocks.
+        each modeled row with the original-wire packing of the same 113 blocks,
+        which packed {fmt(original.packed)} flows and attributed{" "}
+        {sol(original.leaderLamports)} SOL to leaders.
       </p>
       <TableScroll>
         <table
@@ -89,9 +92,6 @@ export default function FeeStress() {
           </thead>
           <tbody>
             {data.scenarios.map((scenario) => {
-              const original = data.baseline.find(
-                (row) => row.cap === scenario.cap,
-              )!;
               const row = scenario.modeled;
               return (
                 <tr key={scenario.adoption + "-" + scenario.cap}>
@@ -111,10 +111,6 @@ export default function FeeStress() {
                       {value}
                     </td>
                   ))}
-                  <td className="sr-only">
-                    Original-wire baseline packed {fmt(original.packed)} with{" "}
-                    {sol(original.leaderLamports)} SOL in leader fees.
-                  </td>
                 </tr>
               );
             })}
