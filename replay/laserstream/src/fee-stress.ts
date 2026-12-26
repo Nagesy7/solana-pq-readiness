@@ -155,6 +155,7 @@ if (process.argv[2] === "--select") {
         firstSlot,
         lastSlot,
         observedBlocks: manifest.blocks,
+        slotListSha256: manifest.slotListSha256,
         selection:
           "Union of blocks constrained by entry bytes or execution CU in any modeled case. Conditional fee estimates only, excluding tips and votes. Cases follow scenario order.",
         manifestSha256: hash(manifest),
