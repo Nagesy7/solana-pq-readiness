@@ -350,10 +350,12 @@
 @media (max-width: 970px) {
   .intro {
     grid-template-columns: minmax(0, 1fr);
+    reading-flow: grid-rows;
     gap: var(--space-4);
     padding: 0;
   }
   .map {
+    grid-row: 1;
     width: 100%;
     max-width: 720px;
   }

@@ -210,7 +210,7 @@ test.describe("readiness map hero layout", () => {
     test(`${mapConfig.label} keeps the hero controls separated across viewports`, async ({
       page,
     }) => {
-      for (const width of [320, 768, 1024, 1798]) {
+      for (const width of [320, 390, 768, 970, 971, 1024, 1798]) {
         await page.setViewportSize({ width, height: 900 });
         await page.goto(mapConfig.path + "#" + mapConfig.id);
         const map = page.locator("#" + mapConfig.id);
@@ -235,6 +235,14 @@ test.describe("readiness map hero layout", () => {
         expect(
           await page.evaluate(() => document.documentElement.scrollWidth),
         ).toBeLessThanOrEqual(width);
+
+        const panel = (await map.boundingBox())!;
+        const intro = (await page.locator(".hero .audit-date").boundingBox())!;
+        if (width <= 970) {
+          expect(panel.y + panel.height).toBeLessThanOrEqual(intro.y);
+        } else {
+          expect(intro.x + intro.width).toBeLessThanOrEqual(panel.x);
+        }
 
         const boxes = await Promise.all(
           [heading, slider, legend, mode, selected].map((locator) =>
