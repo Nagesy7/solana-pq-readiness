@@ -255,22 +255,6 @@ The fetch requests 6,168 finalized blocks plus any retries. The 5,164 weekly ove
 - **Signer sensitivity.** For successful transactions, identify direct System Program CreateAccount destinations among nonpayer signers with zero starting balance and positive ending balance. Subtract one 3,734-byte slot per distinct matching signer, with every account key retained. A match with Token-2022 InitializeMint or InitializeMint2 requires the same destination. A balance change alone does not establish account creation. The model omits inner calls, temporary accounts closed in the same transaction, new program instructions and additional signing requirements. A [program-derived address](https://solana.com/docs/core/pda) changes authority and address semantics. No row proves that migration is possible or splitting is required.
 - **Fee replay.** Re-fetch fees by RPC for the 1,000 most recent slots in the pinned stream export and, separately, nine weekly blocks selected for modeled budget drops. The latter are deliberately selected stress cases. Infer the leader share from [Solana fee rules](https://solana.com/docs/core/fees) using the paid fee less 2,500 lamports per charged signature, including Ed25519, secp256k1 and secp256r1 precompiles. Exclude out-of-band tips. Hold fees, execution CU and order fixed. Original wires and all four adoption levels use the same block budgets at both caps. Attribute exclusions to the wire cap first, then CU, then space. Rates divide total retained leader lamports by packed bytes including entry overhead or by consumed execution CU. This is a fixed-demand comparison. It does not simulate client-specific scheduling, bids for freed capacity, program changes or slot time.
 
-### Two-signer byte breakdown
-
-[Wire byte breakdown](https://solpq.xyz/research/#byte-study) uses the last 1,000 slot rows of the December 26 export ending at slot 486338296. The slot range is consecutive, unlike the broader rolling sample. The study excludes votes and includes failed executions. We compare finalized RPC and LaserStream aggregates using the same rebuild code. A match checks the two inputs, and cannot establish validator acceptance.
-
-To recover the original reference after the rolling export changes, use a checkout with the full history. From this directory, the first two commands are offline. The final command consumes 1,000 RPC block requests plus retries and usage checks. It requires the same environment, budget and journal as the weekly collector.
-
-```sh
-revision=$(git log --diff-filter=A -1 --format=%H -- ../../public/byte-study.json)
-git show "${revision:?study revision missing}:public/laserstream.json" > out/byte-reference.json
-node --import tsx src/byte-study.ts out/byte-reference.json
-```
-
-The runner compares time, slot, non-vote and measured counts, both overflow counts, execution CU and missing CU, signers, multi-signer counts and loaded addresses. It stops on a mismatch. The output in `out/byte-study.json` includes the SHA-256 of the compact JSON slot array in source order. Compare it with the published file before comparing totals. Use the provider disclosure task when staging a new snapshot.
-
-Each modeled message includes the fixed header and lifetime, configuration, retained static keys, inlined addresses, instruction headers, account indexes and instruction payloads. We check the sum against the serialized message length. The modeled wire adds two 3,734-byte signer slots. Divide component totals by message totals for byte shares or by the group count for average bytes. The original wire size comes from RPC. Percentiles use nearest ranks within each group. The study does not retain transaction identifiers or estimate causal effects of lookup use.
-
 ### Fees in blocks that ran out of space
 
 [Conditional fee replay](https://solpq.xyz/research/#fee-stress) · [Per-block results](https://solpq.xyz/fee-stress.json) · [Target manifest](fixtures/fee-targets.json)
@@ -288,3 +272,19 @@ node --import tsx src/fee-stress.ts --export
 ```
 
 Compare the compact JSON SHA-256 printed by selection with `manifestSha256`. The selection also includes a digest of the increasing slot array. Each RPC replay checks count, compute and both wire overflows against the original stream. Every selected block must reproduce a resource exclusion. The per-slot `cases` array follows the top-level scenario order. Original-wire controls packed all rows at both caps so the per-slot control is stored once. Add the registry disclosure with the root disclosure task after copying the exported JSON to public.
+
+### Two-signer byte breakdown
+
+[Wire byte breakdown](https://solpq.xyz/research/#byte-study) uses the last 1,000 slot rows of the December 26 export ending at slot 486338296. The slot range is consecutive, unlike the broader rolling sample. The study excludes votes and includes failed executions. We compare finalized RPC and LaserStream aggregates using the same rebuild code. A match checks the two inputs, and cannot establish validator acceptance.
+
+To recover the original reference after the rolling export changes, use a checkout with the full history. From this directory, the first two commands are offline. The final command consumes 1,000 RPC block requests plus retries and usage checks. It requires the same environment, budget and journal as the weekly collector.
+
+```sh
+revision=$(git log --diff-filter=A -1 --format=%H -- ../../public/byte-study.json)
+git show "${revision:?study revision missing}:public/laserstream.json" > out/byte-reference.json
+node --import tsx src/byte-study.ts out/byte-reference.json
+```
+
+The runner compares time, slot, non-vote and measured counts, both overflow counts, execution CU and missing CU, signers, multi-signer counts and loaded addresses. It stops on a mismatch. The output in `out/byte-study.json` includes the SHA-256 of the compact JSON slot array in source order. Compare it with the published file before comparing totals. Use the provider disclosure task when staging a new snapshot.
+
+Each modeled message includes the fixed header and lifetime, configuration, retained static keys, inlined addresses, instruction headers, account indexes and instruction payloads. We check the sum against the serialized message length. The modeled wire adds two 3,734-byte signer slots. Divide component totals by message totals for byte shares or by the group count for average bytes. The original wire size comes from RPC. Percentiles use nearest ranks within each group. The study does not retain transaction identifiers or estimate causal effects of lookup use.
