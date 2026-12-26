@@ -191,6 +191,9 @@ export default function LaserStream() {
             </strong>
             <a href="/stream-coverage.json">Download slot ranges (JSON) ↗</a>
           </figcaption>
+          <div className={s.credit}>
+            <ProviderByline dataset="/stream-coverage.json" />
+          </div>
           <div className={s.track} aria-hidden="true">
             {coverage.sampledRanges.map(([start, end]) => {
               const width = coverage.lastSlot - coverage.firstSlot + 1;

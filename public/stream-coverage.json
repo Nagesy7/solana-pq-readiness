@@ -157,5 +157,20 @@
       486352112,
       486357457
     ]
-  ]
+  ],
+  "summarySha256": [
+    "c017167e67e3c0ee27b9262e2100e8740a080b101c97dc80ea01b47c92ee72f1",
+    "525bd01ff8cc73b6d8d938a19f19c9143359926ccb4f3f9b8033d7c8974a061d",
+    "9a094214a8bf86ef04d0906e8d253780a300f8051f4a5fff20670675d7640d48",
+    "e3d6f7a314bb1af70994fe9feda71281310cdac6cd878501cfd491fe9f03fe53"
+  ],
+  "attribution": "Helius JSON-RPC. Helius provided complimentary infrastructure access for this research. SolPQ independently developed the methodology, ran the benchmarks and analyzed the results.",
+  "support": {
+    "providerId": "helius",
+    "serviceId": "stream-coverage",
+    "category": "complimentary",
+    "label": "Infrastructure support",
+    "statement": "Helius provided complimentary infrastructure access for this research.",
+    "disclosure": "Helius provided complimentary infrastructure access for this research. SolPQ independently developed the methodology, ran the benchmarks and analyzed the results."
+  }
 }

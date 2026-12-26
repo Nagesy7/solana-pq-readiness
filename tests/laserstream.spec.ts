@@ -176,6 +176,11 @@ test("frozen RPC and stream intervals reproduce coverage and verified slots", as
     blocks: longest.length,
   });
   expect(new Set(c.matchedSlots).size).toBe(4);
+  expect(c.support).toEqual(
+    datasetCredit("/stream-coverage.json").service.metadata.support,
+  );
+  expect(c.summarySha256).toHaveLength(c.matchedSlots.length);
+  for (const hash of c.summarySha256) expect(hash).toMatch(/^[a-f0-9]{64}$/);
   for (const s of c.matchedSlots)
     expect(sample.has(s) && rpc.has(s)).toBe(true);
   await page.setViewportSize({ width: 320, height: 800 });

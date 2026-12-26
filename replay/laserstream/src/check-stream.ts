@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { DatabaseSync } from "node:sqlite";
 import { deepStrictEqual } from "node:assert";
 import { authorize } from "./budget.ts";
@@ -62,7 +63,8 @@ async function check() {
         "Matched finalized slot",
         slot,
         r.nonVotes,
-        "non-vote transactions",
+        "non-vote transactions, summary SHA-256",
+        createHash("sha256").update(JSON.stringify(r)).digest("hex"),
       );
     }
     const returned = await rpcCall<number[]>("getBlocks", [

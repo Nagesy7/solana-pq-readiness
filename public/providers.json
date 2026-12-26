@@ -29,6 +29,16 @@
           "agreement": "benchmark-access"
         },
         {
+          "id": "stream-coverage",
+          "name": "Finalized RPC coverage",
+          "coverage": "streamCoverage",
+          "href": "#stream-coverage",
+          "dataset": "/stream-coverage.json",
+          "source": "Helius JSON-RPC",
+          "support": "complimentary",
+          "agreement": "benchmark-access"
+        },
+        {
           "id": "byte-study",
           "name": "Two-signer wire replay",
           "coverage": "byteStudy",

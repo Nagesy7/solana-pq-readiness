@@ -284,3 +284,5 @@ npm run check-stream -- 486298511 486357457
 ```
 
 The first, middle (zero-based index 20,000), last and highest observed compute blocks matched the stored summaries. The comparison uses the same decoder on both inputs. It does not test validator acceptance. The slot range is fixed even when a later rolling export is shown above it.
+
+Each `summarySha256` entry corresponds to the same position in `matchedSlots`. To verify with a finalized block from RPC, compute SHA-256 of UTF-8 `JSON.stringify(summarizeSlot(block))` using this revision, without a trailing newline. The command prints each digest after the aggregate comparison passes.
