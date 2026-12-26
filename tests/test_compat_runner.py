@@ -127,34 +127,20 @@ class CompatRunnerTests(unittest.TestCase):
                 self.assertIn("cannot be combined", error)
 
     def test_combined_only_and_repo_union_order(self):
-        selected = []
+        with (
+            patch.object(
+                sys,
+                "argv",
+                [str(RUNNER), "--only", "kora", "--repo", "BitGo/BitGoJS"],
+            ),
+            patch.object(compat_run, "ThreadPoolExecutor") as executor,
+        ):
+            pool = executor.return_value.__enter__.return_value
+            pool.map.side_effect = AssertionError("stop after probe selection")
+            with self.assertRaisesRegex(AssertionError, "stop after"):
+                compat_run.main()
 
-        class StopAfterSelection:
-            def __enter__(self):
-                return self
-
-            def __exit__(self, *_):
-                return False
-
-            def map(self, _function, probes):
-                selected.extend(name for name, _command in probes)
-                raise AssertionError("stop after probe selection")
-
-        with tempfile.TemporaryDirectory(prefix="compat-selection-") as temp:
-            for name in ("results.json", "projects.json", "untested.json"):
-                (Path(temp) / name).write_bytes((ROOT / "compat" / name).read_bytes())
-            with (
-                patch.object(
-                    sys,
-                    "argv",
-                    [str(RUNNER), "--only", "kora", "--repo", "BitGo/BitGoJS"],
-                ),
-                patch.object(compat_run, "HERE", Path(temp)),
-                patch.object(compat_run, "ThreadPoolExecutor", StopAfterSelection),
-            ):
-                with self.assertRaisesRegex(AssertionError, "stop after"):
-                    compat_run.main()
-
+        selected = [name for name, _command in pool.map.call_args.args[1]]
         self.assertEqual(selected, ["callers", "kora"])
 
     def test_sizes_row_probe_does_not_fallback_to_apps(self):
