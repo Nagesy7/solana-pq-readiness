@@ -1,3 +1,4 @@
+import WirePressure from "./WirePressure";
 import Week from "./Week";
 import Providers, { ProviderByline } from "./Providers";
 import study from "../../public/mainnet-week.json";
@@ -62,6 +63,7 @@ export default function Page() {
         }}
       />
       <LaserStream />
+      <WirePressure />
       <ValidatorSpeed />
       <BlockCapacity />
       <Fees />
