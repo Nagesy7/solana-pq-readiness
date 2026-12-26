@@ -19,6 +19,7 @@ import { Badge } from "./Evidence";
 import RepositoryRow from "./RepositoryRow";
 import Icon from "./Icon";
 import { CopyResults, useRestoreResult } from "./ResultsNavigation";
+import type { PreviewVersions } from "../lib/path";
 
 const pqChecks = checks.map((check, index) => ({
   key: check.key,
@@ -69,11 +70,13 @@ export default function Dashboard({
   kind = "pq",
   intro,
   children,
+  previews,
 }: {
   rows: Summary[];
   kind?: IndexKind;
   intro: React.ReactNode;
   children: React.ReactNode;
+  previews?: PreviewVersions;
 }) {
   const isCon = kind === "constellation";
   const input = useRef<HTMLInputElement>(null);
@@ -698,6 +701,7 @@ export default function Dashboard({
                         key={row.repo}
                         row={row}
                         extra={index >= shortList}
+                        previews={previews}
                       />
                     ))}
                   </div>
@@ -722,6 +726,7 @@ export default function Dashboard({
                         key={row.repo}
                         row={row}
                         extra={firstTrack2Index + offset >= shortList}
+                        previews={previews}
                       />
                     ))}
                   </div>
@@ -733,6 +738,7 @@ export default function Dashboard({
                       key={row.repo}
                       row={row}
                       extra={index >= shortList}
+                      previews={previews}
                     />
                   ))}
                 </div>

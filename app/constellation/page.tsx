@@ -1,6 +1,7 @@
 import snapshot from "../../data/constellation.json";
 import { constellationChecks, summarize } from "../../lib/audit";
 import { pageMetadata, source } from "../../lib/site";
+import { previews } from "../../lib/previews";
 import PageViews from "../Analytics";
 import Dashboard from "../Dashboard";
 import SiteHeader from "../SiteHeader";
@@ -96,7 +97,12 @@ export default function Constellation() {
   return (
     <>
       <SiteHeader page="constellation" />
-      <Dashboard kind="constellation" rows={rows} intro={<Intro />}>
+      <Dashboard
+        kind="constellation"
+        rows={rows}
+        intro={<Intro />}
+        previews={previews}
+      >
         <section id="scoring" className="con-scoring">
           <h2>How Constellation scoring works</h2>
           <p>

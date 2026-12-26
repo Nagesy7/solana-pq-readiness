@@ -159,6 +159,19 @@ test.describe("readiness dashboard", () => {
     );
   });
 
+  test("keeps compact preview guidance when evidence is loaded on demand", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await page.locator("#search-input").fill("Solana Web3.js");
+    const row = page.locator("#rows button.row").first();
+    await expect(row).toContainText("Solana Web3.js");
+    await row.click();
+    await expect(page.locator("#rows .details")).toContainText(
+      "The preview 4.0.0-experimental-20261223183733 reads all of them",
+    );
+  });
+
   test("exports the currently filtered repositories as CSV", async ({
     page,
   }) => {

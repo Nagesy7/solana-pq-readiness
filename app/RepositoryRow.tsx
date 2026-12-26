@@ -17,6 +17,7 @@ import { Badge, Evidence } from "./Evidence";
 import { markResult } from "./ResultsNavigation";
 import { reportPath } from "../lib/site";
 import { logos } from "../lib/logos";
+import type { PreviewVersions } from "../lib/path";
 
 // Only retain verified responses for the lifetime of this dashboard snapshot.
 const evidence = new WeakMap<Summary, Repository>();
@@ -111,7 +112,15 @@ function matchesRow(data: Repository, row: Summary) {
   );
 }
 
-function Details({ row, onRetry }: { row: Summary; onRetry: () => void }) {
+function Details({
+  row,
+  onRetry,
+  previews,
+}: {
+  row: Summary;
+  onRetry: () => void;
+  previews?: PreviewVersions;
+}) {
   const kind = row.kind ?? "pq";
   const [repo, setRepo] = useState(() => evidence.get(row));
   const [attempt, setAttempt] = useState(0);
@@ -163,14 +172,16 @@ function Details({ row, onRetry }: { row: Summary; onRetry: () => void }) {
         )}
       </div>
     );
-  return <Evidence repo={repo} kind={kind} />;
+  return <Evidence repo={repo} kind={kind} previews={previews} />;
 }
 export default memo(function RepositoryRow({
   row,
   extra,
+  previews,
 }: {
   row: Summary;
   extra?: boolean;
+  previews?: PreviewVersions;
 }) {
   const kind = row.kind ?? "pq";
   const maxScore = row.max_score ?? 100;
@@ -293,6 +304,7 @@ export default memo(function RepositoryRow({
         <Details
           row={row}
           onRetry={() => trigger.current?.focus({ preventScroll: true })}
+          previews={previews}
         />
       )}
     </div>

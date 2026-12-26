@@ -1,6 +1,7 @@
 import { ResultsBackLink } from "../../../ResultsNavigation";
 import CopyEvidence from "./CopyEvidence";
 import { pathToMax } from "../../../../lib/path";
+import { previews } from "../../../../lib/previews";
 import { dependencies } from "../../../../lib/graph";
 import { blockerHref } from "../../../../lib/blockerLinks";
 import SiteFooter from "../../../SiteFooter";
@@ -71,7 +72,7 @@ export default async function Report(props: Props) {
   const verdict = repo.source_only
     ? "Source checks only"
     : runtimeLabels[runtimeState(repo)];
-  const next = pathToMax(repo).steps[0];
+  const next = pathToMax(repo, previews).steps[0];
   const tested = repo.runtime_evidence ?? repo.library_test;
   const evidence = [
     `SolPQ · ${repo.repo} · ${repo.score}/${maximum} · ${track}`,
@@ -259,7 +260,7 @@ export default async function Report(props: Props) {
           <a href="/#scoring">See how the 100-point score is formed</a>
         </div>
         <div id="pq-evidence">
-          <Evidence repo={repo} nextStepsId="next-steps" />
+          <Evidence repo={repo} nextStepsId="next-steps" previews={previews} />
         </div>
         {client && (
           <section id="constellation">
