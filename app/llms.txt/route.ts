@@ -32,7 +32,7 @@ For /research/#lookup-budget compare groups["lookup:2"] and groups["static:2"] i
 
 Use /research/#byte-study and /byte-study.json for the separate two-signer byte breakdown from consecutive LaserStream slots checked against Helius RPC. Divide component totals by the same cohort count for means. Do not add marginal percentiles, infer causality or pool these rows with the weekly sample.
 
-Use /research/#wire-pressure and /wire-pressure.json for the pinned 12 KiB overflow study and per-byte and per-CU fee estimates. Signer removal is a size-only counterfactual. Keep historical execution results, modeled overflow and estimated leader fees separate. Do not extrapolate the nine stress cases to mainnet.
+Use /research/#wire-pressure and /wire-pressure.json for the pinned 12 KiB overflow study and per-byte and per-CU fee estimates. signatureSlotLowerBound uses ceil((pqBytes - 12288) / 3734) with message bytes fixed. It is not evidence that a signer is removable, and rows that would require every signer slot are separated. Keep historical execution results, modeled overflow and estimated leader fees separate. Do not extrapolate the nine stress cases to mainnet.
 
 Use /research/#program-overflow for direct program calls. Compare windows independently. Optional programReplay in /mainnet-week.json groups transaction signatures, not proposal approvals. observedMinutes in /laserstream.json counts nonempty 60-second bins ending at windowEnd and cannot establish completeness.
 

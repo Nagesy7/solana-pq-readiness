@@ -85,6 +85,8 @@ function processSample() {
         "Dec 19–25 2026 UTC. All weekly modeled overflows above 12288 bytes, including original execution failures. Token-2022 counts direct calls only. Patterns are ordered Token-2022 instruction first bytes, ignoring other programs. Top ten sequences by count.",
       candidate:
         "Successful direct System CreateAccount to a nonpayer signer, zero pre-balance and positive post-balance. Deduplicate destinations. Subtract 3734 bytes per such signer with message held fixed. No CPI, authority, address, rent or compute feasibility inferred. createdMintWithinLimit requires a matching direct Token-2022 InitializeMint or InitializeMint2 tag.",
+      signatureSlotLowerBound:
+        "For each over-12-KiB transaction, ceil((pqBytes - 12288) / 3734) gives the minimum ML-DSA-44 signature slots whose bytes would have to be removed with the message held fixed. Rows requiring every signer slot are reported separately because they cannot retain one signer under this arithmetic. This does not establish that a signer is removable or that a resulting transaction is valid.",
       fees: "Observed non-vote fees minus 2500 lamports per charged signature including precompiles. No tips. Original fees and consumed execution CU held constant. 5 MiB including 56 bytes per entry, 100M CU per block. Skip over-cap, then CU, then byte failures in observed order. FNV-1a first signature modulo 100 selects adoption. Ratio of sums, not mean transaction rates.",
       samples:
         "Stream uses the last 1000 slots listed in the pinned LaserStream JSON, re-fetched by RPC. Constrained uses only the nine weekly slots with a modeled budget exclusion at any adoption. These are selected stress cases.",

@@ -24,7 +24,24 @@ test("fee and size samples reconcile without double counting", async ({
     expect(population.families.reduce((n, r) => n + r.count, 0)).toBe(
       token.count,
     );
+    expect(
+      population.signatureSlotLowerBound.bySlots.reduce(
+        (n, r) => n + r.count,
+        population.signatureSlotLowerBound.impossibleRetainingOne,
+      ),
+    ).toBe(population.count);
+    expect(population.signatureSlotLowerBound.bySlots[0]).toEqual({
+      slots: 1,
+      count: population.oneSlotWouldFit,
+    });
   }
+  for (const family of token.families)
+    expect(
+      family.signatureSlotLowerBound.bySlots.reduce(
+        (n, r) => n + r.count,
+        family.signatureSlotLowerBound.impossibleRetainingOne,
+      ),
+    ).toBe(family.count);
   for (const sample of [snapshot.stream, snapshot.constrained]) {
     expect(sample.scenarios).toHaveLength(8);
     for (const r of sample.scenarios) {
@@ -48,6 +65,10 @@ test("mobile users can switch overflow and fee populations independently", async
   await expect(pane.locator("[aria-live]").first()).toContainText(
     "12,207 of 17,204",
   );
+  await expect(
+    pane.getByRole("heading", { name: "Byte-only signature-slot lower bound" }),
+  ).toBeVisible();
+  await expect(pane).toContainText("This is a byte lower bound");
   await pane.locator("summary").first().click();
   await expect(
     pane
