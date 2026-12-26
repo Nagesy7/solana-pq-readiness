@@ -5,6 +5,8 @@ export interface Budget {
   projectId: string;
   cycleEnd: string;
   dailyBlocks: number;
+  dailyRpcTargets?: number;
+  totalCredits: number;
   grpcCredits: number;
   bufferCredits: number;
   reservePlanCredits: number;
@@ -13,6 +15,7 @@ export interface Usage {
   creditCycle: { end: string };
   credits: { laserstreamGrpc: number };
   creditsRemaining: number;
+  creditsUsed: number;
 }
 export function checkBudget(
   policy: Budget,
@@ -31,16 +34,20 @@ export function checkBudget(
   if (
     ![
       policy.dailyBlocks,
+      policy.totalCredits,
       policy.grpcCredits,
       policy.bufferCredits,
       policy.reservePlanCredits,
       blocks,
     ].every((n) => Number.isSafeInteger(n) && n > 0) ||
-    ![used, usage.creditsRemaining].every((n) => Number.isFinite(n) && n >= 0)
+    ![used, usage.creditsUsed, usage.creditsRemaining].every(
+      (n) => Number.isFinite(n) && n >= 0,
+    )
   )
     throw Error("Invalid budget or usage");
   if (blocks > policy.dailyBlocks) throw Error("Daily block budget exceeded");
   if (
+    usage.creditsUsed + policy.bufferCredits >= policy.totalCredits ||
     used + policy.bufferCredits >= policy.grpcCredits ||
     usage.creditsRemaining <= policy.reservePlanCredits + policy.bufferCredits
   )
@@ -70,6 +77,7 @@ export async function authorize(
   db: DatabaseSync,
   blocks: number,
   checkOnly: boolean,
+  mode: "stream" | "week" = "stream",
 ) {
   const policy: Budget = JSON.parse(readFileSync("out/budget.json", "utf8"));
   const key = process.env.HELIUS_API_KEY;
@@ -90,11 +98,23 @@ export async function authorize(
     throw Error("Unable to confirm project usage: HTTP " + response.status);
   const usage = (await response.json()) as Usage;
   const now = new Date();
+  if (mode === "week") {
+    if (!policy.dailyRpcTargets)
+      throw Error("Weekly sampler requires dailyRpcTargets");
+    policy.dailyBlocks = policy.dailyRpcTargets;
+  }
   checkBudget(policy, usage, blocks, now);
   if (!checkOnly)
-    reserve(db, now.toISOString().slice(0, 10), blocks, policy.dailyBlocks);
+    reserve(
+      db,
+      (mode === "week" ? "rpc:" : "") + now.toISOString().slice(0, 10),
+      blocks,
+      policy.dailyBlocks,
+    );
   console.log(
     "Usage check passed for this credit cycle. Daily block ceiling:",
     policy.dailyBlocks,
   );
 }
+
+export const rpcBatchSize = (remaining: number) => Math.min(250, remaining);

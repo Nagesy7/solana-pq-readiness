@@ -10,7 +10,24 @@ Three modes share one decoder and byte model.
 | `--mode rpc-sample` | Standard Helius key | Helius mainnet JSON-RPC `getBlock` (finalized), latest N produced blocks |
 | `--mode laserstream` | Business or Professional (mainnet LaserStream) | Helius LaserStream gRPC block subscription (`blocks` filter, `includeTransactions: true`) |
 
-[Read the 1,000-block pilot report](pilot-2026-12-26.md). [Powered by Helius LaserStream](https://www.helius.dev/laserstream). Helius provided one complimentary month of Business access. SolPQ publishes the [sample and models](https://solpq.xyz/research/#helius-mainnet) and [JSON dataset](https://solpq.xyz/laserstream.json). A separate JSON-RPC check on slots 486033778 through 486033780 matched the Python byte model on 864 of 864 non-vote transactions.
+[Read the 1,000-block pilot report](pilot-2026-12-26.md). [Powered by Helius LaserStream](https://www.helius.dev/laserstream). Data access provided by Helius. SolPQ publishes the [sample and models](https://solpq.xyz/research/#helius-mainnet) and [JSON dataset](https://solpq.xyz/laserstream.json). A separate JSON-RPC check on slots 486033778 through 486033780 matched the Python byte model on 864 of 864 non-vote transactions.
+
+## Sample seven complete UTC days with Helius JSON-RPC
+
+[Interactive limits and signer counts](https://solpq.xyz/research/#mainnet-week) · [Study JSON](https://solpq.xyz/mainnet-week.json) · [Per-slot CSV](https://solpq.xyz/mainnet-week-slots.csv)
+
+The weekly sampler makes about 10,080 finalized block requests plus date lookups and retries. It uses Helius RPC credits and a separate cache from the streaming journal. Configure the shared budget file below. The sampler checks project usage before date lookups and reserves uncached targets in batches of up to 250 against dailyRpcTargets. Interrupted batches retain their reservation. Resume when the next batch fits the remaining daily allocation. This limit counts targets only. Date lookups and retries consume additional credits. Use --check-budget for a preflight. Run from `replay/laserstream` with `HELIUS_API_KEY` in the environment. The Python check uses `requests` and `numpy`.
+
+```sh
+npm ci --ignore-scripts
+npm run week -- 2026-12-19
+python3 fixtures/check_week.py 2026-12-19
+npm run export-week -- 2026-12-19
+```
+
+The start date is inclusive. The sampler finds UTC day boundaries with `getBlockTime`, divides each day's slot range into 1,440 equal intervals and requests the midpoint slot of each interval. Repeating the command resumes missing files. An unavailable target stays in the denominator of planned slots and contributes no transactions. No neighboring block replaces it. The exporter requires at least 95% of targets each day and complete compute telemetry. It writes to `out/` by default. Pass `../../public` after the date on export to refresh the site files. Keep the date-specific cache separate when changing the model.
+
+The Python check recomputes 17 strict overflow counts from the original wires on three fixed targets per day. Each chart bar counts encodable transactions above its byte limit. All execution outcomes are included in the chart. The signer table can filter by historical success. The top tenth ranks blocks by total non-vote execution CU with ties resolved by ascending slot. Rates weight transactions equally, so busy blocks contribute more. A systematic sample can miss bursts or periodic flows. It cannot establish network-wide compatibility.
 
 ## Collect finalized blocks and publish a snapshot
 
@@ -33,13 +50,15 @@ The rolling collector requires a local `out/budget.json` in the ignored output d
   "projectId": "your-project-id",
   "cycleEnd": "YYYY-MM-DD",
   "dailyBlocks": 1000,
+  "dailyRpcTargets": 11000,
+  "totalCredits": 5000000,
   "grpcCredits": 500000,
   "bufferCredits": 100000,
   "reservePlanCredits": 10000000
 }
 ```
 
-Before subscribing, the collector checks project-wide gRPC usage and remaining included credits. Collection stops at 00:00 UTC on the configured cycle end date. It stops on missing telemetry, cycle changes or insufficient headroom. It reserves the whole batch against the UTC day in the local journal, including interrupted attempts. The preflight flag checks credit headroom without reserving or streaming. Keep a single journal per project. These checks cannot enforce a provider billing cap because data volume varies, reporting may lag and other clients share the account. The separate single-run benchmark commands below do not use this journal.
+Both collectors check total project usage, gRPC usage and remaining included credits before each batch. Collection stops at 00:00 UTC on the configured cycle end date. It stops on missing telemetry, cycle changes or insufficient headroom. It reserves the whole batch against the UTC day in the local journal, including interrupted attempts. The preflight flag checks credit headroom without reserving or streaming. Keep a single journal per project. These checks cannot enforce a provider billing cap because data volume varies, reporting may lag and other clients share the account. The separate single-run benchmark commands below do not use this journal.
 
 The subscriber streams finalized blocks from Frankfurt by default. Set `LASERSTREAM_REGION` to another supported region if needed. Each run stops after the requested number of distinct blocks (default 3, maximum 100,000). Repeated runs append to `out/mainnet.sqlite`, with one row per slot. Each row contains aggregates only. The journal keeps seven days of block times after each successful run. An interrupted run retains completed slots. Sampling can miss blocks between sessions.
 
@@ -176,3 +195,17 @@ test/model.test.ts     unit tests
 fixtures/              saved replay examples with loadedAddresses, fixture fetcher, Python cross-check
 out/                   benchmark outputs (gitignored)
 ```
+
+## Compare a second provider
+
+Use the [weekly slot CSV](https://solpq.xyz/mainnet-week-slots.csv) to select identical slots. Obtain finalized mainnet `getBlock` results from the provider using base64 encoding, full transaction details, maxSupportedTransactionVersion 1 and rewards disabled. Only use the credentials intended for that provider. Store one JSON object per line locally, with fields `cluster` ("mainnet-beta"), `commitment` ("finalized"), `slot` (number) and `result` (the complete getBlock result). Omit unavailable slots. Use the same SolPQ revision as the reference model.
+
+```sh
+npm run --silent compare-input < out/blocks.ndjson > out/other.tmp && mv out/other.tmp out/other.csv
+```
+
+This offline adapter reads standard RPC records from stdin. It cannot authenticate the labels. Open [Compare another provider’s slots](https://solpq.xyz/research/#data-providers) and select the CSV to compare matched aggregates locally. Missing slots are counted separately. Differences warrant checking the input, normalization and model version before drawing conclusions about the provider.
+
+### Register another source on the research page
+
+Place an approved logo under `public/providers/` and a sanitized version 1 snapshot in `public/`. Add a provider to `public/providers.json` with its unique ID, name, website, logo and services. Each service needs a dataset path, exact source string, link and coverage format (`mainnetWeek` or `laserStreamDay`). Use the weekly schema for a systematic RPC sample and the window schema for streamed blocks. Include the provider's requested credit and URL if applicable. The static build checks the source, network, schema version and commitment, then reads counts and dates from each dataset. Keep credentials, account arrangements and usage logs outside this public registry.

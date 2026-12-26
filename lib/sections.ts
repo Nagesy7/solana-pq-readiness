@@ -52,6 +52,8 @@ export const reportPages = {
       "Dated test receipts, attack timing, risks beyond wallet signatures, storage costs, block capacity, fees, migration time and benchmarks for Solana.",
     sections: {
       "benchmark-index": "Benchmark data",
+      "data-providers": "Data access",
+      "mainnet-week": "Weekly sample",
       "helius-mainnet": "Helius LaserStream",
       "validator-speed": "Validator speed",
       "block-capacity": "Block capacity",

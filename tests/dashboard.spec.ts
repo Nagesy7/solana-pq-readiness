@@ -5,6 +5,7 @@ import invalid from "../compat/invalid.json";
 import providers from "../compat/providers/providers.json";
 import wires from "../compat/wires.json";
 import study from "../replay/blocks.json";
+import week from "../public/mainnet-week.json";
 import matrix from "../compat/matrix.json";
 import { transactions } from "../replay/results.json";
 import {
@@ -381,10 +382,10 @@ test.describe("readiness dashboard", () => {
 
   test("leads with the measured results", async ({ page }) => {
     await page.goto("/");
-    const { ml_dsa_44 } = study.groups["All non-vote transactions"].schemes;
+    const { over8192, measured } = week.groups.all;
     await expect(
       page.getByRole("heading", {
-        name: `${ml_dsa_44.wallets.over["8192"].pct.toFixed(1)}% of sampled mainnet transactions`,
+        name: `${((100 * over8192) / measured).toFixed(2)}% of sampled mainnet transactions`,
       }),
     ).toBeVisible();
     await page.getByRole("link", { name: /SDK tests/ }).click();

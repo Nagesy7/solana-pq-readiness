@@ -2,6 +2,7 @@ import snapshot from "../../public/laserstream.json";
 import { source } from "../../lib/site";
 import Kpi from "../reports/Kpi";
 import TableScroll from "../TableScroll";
+import { ProviderByline } from "./Providers";
 import s from "./LaserStream.module.css";
 
 const fmt = (n: number) => n.toLocaleString("en-US");
@@ -42,7 +43,7 @@ function SlotChart() {
           {fmt(top.total)})
         </span>
         <span>
-          {fmt(slots.length)} sampled slots · up to {step} per bar
+          Latest {fmt(slots.length)} sampled slots · up to {step} per bar
         </span>
       </div>
       <svg
@@ -111,10 +112,11 @@ export default function LaserStream() {
         </a>
       </div>
       <div className={s.credit}>
-        <a href="https://www.helius.dev/laserstream">
-          Powered by Helius LaserStream
-        </a>
-        <span>Helius provided one complimentary month of Business access.</span>
+        <ProviderByline
+          providerId="helius"
+          serviceId="laserstream"
+          includeServiceCredit
+        />
       </div>
       <h3>
         24-hour window ·{" "}

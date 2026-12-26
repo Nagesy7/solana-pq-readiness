@@ -56,7 +56,7 @@ export async function rpcCall<T>(
       return j.result as T;
     } catch (e) {
       const err = e as Error & { code?: number };
-      if (err.code !== undefined) throw err;
+      if (err.code !== undefined && err.name !== "TimeoutError") throw err;
       lastErr = redact(err.message);
       await new Promise((r) => setTimeout(r, 500 * 2 ** attempt));
     }
@@ -120,7 +120,9 @@ export function transactionInput(t: RpcTransaction, slot: number): TxInput {
     raw: Uint8Array.from(Buffer.from(t.transaction[0], "base64")),
     rpcVersion: t.version,
     meta: {
-      ...(t.meta.computeUnitsConsumed != null ? { computeUnitsConsumed: t.meta.computeUnitsConsumed } : {}),
+      ...(t.meta.computeUnitsConsumed != null
+        ? { computeUnitsConsumed: t.meta.computeUnitsConsumed }
+        : {}),
       err: t.meta.err,
       preBalances: t.meta.preBalances,
       postBalances: t.meta.postBalances,
