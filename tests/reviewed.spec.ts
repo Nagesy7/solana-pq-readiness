@@ -125,7 +125,12 @@ test("the offline replay guide uses the reviewed source and exposes a copyable J
 });
 
 test("a smaller batch changes coverage even when individual results match", () => {
-  const group = reviewedRetests.slice(0, 2);
+  const group = ["1.0.0", "2.0.0"].map((version) => ({
+    ...reviewedRetests[0],
+    version,
+    runId: "2",
+    testedAt: "2025-01-02T00:00:00Z",
+  }));
   const older = group.map((r) => ({
     ...r,
     runId: "1",
@@ -133,6 +138,8 @@ test("a smaller batch changes coverage even when individual results match", () =
   }));
   expect(unchangedRun(group, older)).toBe(true);
   expect(unchangedRun(group.slice(0, 1), older)).toBe(false);
+  expect(unchangedRun(group.slice(0, 1), [...group, ...older])).toBe(true);
+  expect(unchangedRun(group.slice(0, 1), [...group, older[0]])).toBe(false);
 });
 test("archived SDK aliases find the dated batch", async ({ page }) => {
   const r = reviewedRetests[0];

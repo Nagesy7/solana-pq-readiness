@@ -150,10 +150,14 @@ for (const entry of projectUpdates) {
   });
 }
 let unchangedSdkRetests = 0;
-for (const group of Map.groupBy(
-  reviewedRetests,
-  (r) => r.sdk + "/" + r.runId,
-).values()) {
+const batches = new Map<string, typeof reviewedRetests>();
+for (const row of reviewedRetests) {
+  const key = row.sdk + "/" + row.runId;
+  const batch = batches.get(key);
+  if (batch) batch.push(row);
+  else batches.set(key, [row]);
+}
+for (const group of batches.values()) {
   const first = group[0]!;
   const versions = group.map((r) => ({
     alias:
@@ -189,7 +193,8 @@ for (const group of Map.groupBy(
       title: first.sdk + " · SDK retest",
       detail:
         versions.length +
-        " releases retested · " +
+        (versions.length === 1 ? " release" : " releases") +
+        " last tested in this run · " +
         v2Pass +
         "/" +
         versions.length +

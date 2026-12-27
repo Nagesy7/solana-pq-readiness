@@ -31,6 +31,12 @@ type Observation = Pick<
 >;
 export function unchangedRun(group: Observation[], history: Observation[]) {
   const first = group[0];
+  // Newer partial replays can supersede only some versions of an older run.
+  // Compare the original coverage even when fewer rows remain on the timeline.
+  const recorded = history.filter(
+    (row) => row.sdk === first.sdk && row.runId === first.runId,
+  );
+  const batch = recorded.length ? recorded : group;
   const older = history.filter(
     (old) =>
       old.sdk === first.sdk &&
@@ -44,6 +50,6 @@ export function unchangedRun(group: Observation[], history: Observation[]) {
       .sort()
       .join("\n");
   return (
-    previous.length === group.length && signature(previous) === signature(group)
+    previous.length === batch.length && signature(previous) === signature(batch)
   );
 }
