@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { nonceFixtures } from "../../node_modules/.cache/nonce-reader/replay/nonce-buffer.js";
 import {
   walletNonceFixture,
+  mixedNonceFixtures,
   walletNonceCoSigningFixture,
 } from "../../node_modules/.cache/nonce-reader/replay/nonce-wallet.js";
 import { parseArgs } from "node:util";
@@ -63,7 +64,20 @@ async function checkWallet(walletFixture) {
   };
 }
 const pair = await walletNonceCoSigningFixture();
+const mixed = [];
+for (const fixture of await mixedNonceFixtures()) {
+  const { payer, authority, first, firstSignaturePreserved } = fixture;
+  mixed.push({
+    payer,
+    authority,
+    first,
+    ...(await checkWallet(fixture)),
+    firstSignaturePreserved,
+    partialVerified: false,
+  });
+}
 const report = {
+  mixed,
   schemaVersion: 1,
   repo,
   commit,

@@ -168,6 +168,9 @@ test("wallet and RPC checks distinguish offline and live evidence", async ({
   await expect(rows.nth(1)).toContainText(
     data.nonceReader.wallet.bytes.toLocaleString("en-US"),
   );
+  await expect(rows.nth(1)).toContainText("4/4 checks");
+  await expect(rows.nth(1)).toContainText("4,062 B");
+  await expect(rows.nth(1)).toContainText("7,731 B");
   await expect(rows.nth(2)).toContainText("0 → 3");
   await expect(rows.nth(3)).toContainText("4/8");
   expect(await section.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(

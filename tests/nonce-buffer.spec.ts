@@ -101,3 +101,34 @@ test("Kit lifetime results match each published nonce buffer", async ({
     })),
   );
 });
+
+test("mixed nonce signing covers both payer schemes and signing orders", async () => {
+  const { mixedNonceFixtures } = await import("../replay/nonce-wallet");
+  const fixtures = await mixedNonceFixtures();
+  expect(fixtures.map((r) => [r.payer, r.authority, r.first])).toEqual([
+    ["ml-dsa-44", "ed25519", "payer"],
+    ["ml-dsa-44", "ed25519", "authority"],
+    ["ed25519", "ml-dsa-44", "payer"],
+    ["ed25519", "ml-dsa-44", "authority"],
+  ]);
+  expect(reader.mixed).toHaveLength(4);
+  for (const [i, r] of fixtures.entries()) {
+    expect(r.wire.length).toBe(4062);
+    expect(reader.mixed[i]).toEqual({
+      payer: r.payer,
+      authority: r.authority,
+      first: r.first,
+      bytes: r.wire.length,
+      lookupIdMatches: true,
+      lifetime: "nonce",
+      wireRoundTrip: true,
+      hexadecimal64: true,
+      signaturesVerified: true,
+      firstSignaturePreserved: true,
+      partialVerified: false,
+    });
+  }
+  expect(fixtures[0].walletTxidHex).toBe(fixtures[1].walletTxidHex);
+  expect(fixtures[2].walletTxidHex).toBe(fixtures[3].walletTxidHex);
+  expect(fixtures[0].walletTxidHex).not.toBe(fixtures[2].walletTxidHex);
+});

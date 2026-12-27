@@ -31,6 +31,15 @@ export default function InteropChecks() {
     });
   });
   const wallet = nonce.wallet;
+  const mixed = nonce.mixed.filter(
+    (r) =>
+      r.signaturesVerified &&
+      r.firstSignaturePreserved &&
+      !r.partialVerified &&
+      r.lifetime === "nonce" &&
+      r.lookupIdMatches &&
+      r.wireRoundTrip,
+  );
   const rows = [
     {
       title: "LI.FI reader",
@@ -48,14 +57,31 @@ export default function InteropChecks() {
       title: "Reference wallet",
       scope: "Offline signing",
       metric: wallet.bytes.toLocaleString("en-US") + " B",
-      label: "Signed nonce transaction",
+      label: "One ML-DSA-44 signer",
       detail:
         wallet.signaturesVerified &&
         wallet.wireRoundTrip &&
         wallet.lookupIdMatches &&
-        wallet.lifetime === "nonce"
-          ? "SolPQ verified the signature. Kit recovered the nonce and matched the bytes and transaction ID. No external wallet or validator participated."
-          : "Check the saved wallet results before relying on this path.",
+        wallet.lifetime === "nonce" &&
+        mixed.length === 4 &&
+        nonce.mixed.length === 4 ? (
+          <>
+            Kit recognized a nonce and matched the bytes and ID. Mixed Ed25519
+            and ML-DSA-44 signing passed {mixed.length}/{nonce.mixed.length}{" "}
+            checks.{" "}
+            {mixed.every((r) => r.bytes === mixed[0].bytes) && (
+              <>
+                Both payer choices and signing orders produced{" "}
+                {mixed[0].bytes.toLocaleString("en-US")} B, versus{" "}
+                {nonce.coSigning.bytes.toLocaleString("en-US")} B for two
+                ML-DSA-44 signers.{" "}
+              </>
+            )}
+            No external wallet or validator participated.
+          </>
+        ) : (
+          "Wallet checks failed or are incomplete. Review the saved results."
+        ),
       href: "/nonce-reader.json",
       link: "Nonce results ↗",
     },

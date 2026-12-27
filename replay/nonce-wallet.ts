@@ -5,6 +5,7 @@
 import { deepStrictEqual, strict as assert } from "node:assert";
 import {
   ReferencePqWallet,
+  type PqWalletAccount,
   SolanaSignTypedTransaction,
   StandardConnect,
   SYSTEM_PROGRAM_ID_BYTES,
@@ -19,6 +20,10 @@ import {
 } from "../lib/sdk/txv2";
 import {
   ML_DSA_44_SIGNATURE_BYTES,
+  SIGNATURE_SCHEME_ED25519,
+  ED25519_SIGNATURE_BYTES,
+  ED25519_TYPED_SLOT_BYTES,
+  ML_DSA_44_TYPED_SLOT_BYTES,
   SIGNATURE_SCHEME_ML_DSA_44,
 } from "../lib/sdk/constants";
 import { buildV2Transaction } from "../lib/sdk/v2";
@@ -82,10 +87,14 @@ function nonceTransfer(payer: string, authority: string) {
   });
 }
 
-function placeholder(account: {
-  readonly bump: number;
-  readonly publicKey: Uint8Array;
-}): TypedSignatureEntry {
+function placeholder(account: PqWalletAccount): TypedSignatureEntry {
+  if (account.schemeId === SIGNATURE_SCHEME_ED25519)
+    return {
+      scheme: account.schemeId,
+      bump: 0,
+      publicKey: new Uint8Array(0),
+      signature: new Uint8Array(ED25519_SIGNATURE_BYTES),
+    };
   return {
     scheme: SIGNATURE_SCHEME_ML_DSA_44,
     bump: account.bump,
@@ -139,84 +148,135 @@ export async function walletNonceFixture(): Promise<WalletNonceFixture> {
  * durable-nonce TxV2 wire in sequence. It never contacts an RPC or validator.
  */
 export async function walletNonceCoSigningFixture(): Promise<WalletNonceCoSigningFixture> {
-  const payerWallet = ReferencePqWallet.create({
-    includeEd25519: false,
-    mlDsa44Seed: new Uint8Array(32).fill(12),
-  });
-  const authorityWallet = ReferencePqWallet.create({
-    includeEd25519: false,
-    mlDsa44Seed: new Uint8Array(32).fill(13),
-  });
-  const [{ accounts: payerAccounts }, { accounts: authorityAccounts }] =
-    await Promise.all([
-      payerWallet.features[StandardConnect].connect(),
-      authorityWallet.features[StandardConnect].connect(),
-    ]);
-  const payer = payerAccounts[0]!;
-  const authority = authorityAccounts[0]!;
-  assert.equal(payerAccounts.length, 1, "payer account count");
-  assert.equal(authorityAccounts.length, 1, "authority account count");
+  return {
+    transaction: "wallet durable nonce / two ML-DSA-44 cosigners",
+    ...(await signPair("ml-dsa-44", "ml-dsa-44", "payer")),
+  };
+}
 
-  const built = nonceTransfer(payer.address, authority.address);
+type Scheme = PqWalletAccount["signatureType"];
+type Role = "payer" | "authority";
+
+async function signer(scheme: Scheme, seed: number) {
+  const wallet = ReferencePqWallet.create({
+    includeEd25519: scheme === "ed25519",
+    mlDsa44Seed: new Uint8Array(32).fill(seed),
+    ed25519Seed: new Uint8Array(32).fill(seed + 16),
+  });
+  const { accounts } = await wallet.features[StandardConnect].connect();
+  const account = accounts.find((a) => a.signatureType === scheme);
+  assert(account, "requested reference account");
+  return {
+    account,
+    sign: (transaction: Uint8Array) =>
+      wallet.features[SolanaSignTypedTransaction].signTypedTransaction({
+        transaction,
+        account,
+        chain: "solana:edgenet",
+      }),
+  };
+}
+
+async function signPair(
+  payerScheme: Scheme,
+  authorityScheme: Scheme,
+  first: Role,
+) {
+  const payer = await signer(payerScheme, 12);
+  const authority = await signer(authorityScheme, 13);
+  const built = nonceTransfer(payer.account.address, authority.account.address);
   assertSyntheticNonceLayout(built.message);
-  assert.equal(built.message.header.numRequiredSignatures, 2, "cosigner count");
+  assert.equal(built.message.header.numRequiredSignatures, 2);
+  assert.equal(
+    built.message.instructions[0]!.accountKeyIndexes[2],
+    1,
+    "distinct nonce authority",
+  );
+  const accounts = [payer.account, authority.account];
+  const placeholders = accounts.map(placeholder);
   const partial = serializeTransactionV2({
     message: built.message,
-    signatures: [placeholder(payer), placeholder(authority)],
+    signatures: placeholders,
   });
-  const [payerSigned] = await payerWallet.features[
-    SolanaSignTypedTransaction
-  ].signTypedTransaction({
-    transaction: partial,
-    account: payer,
-    chain: "solana:edgenet",
-  });
-  assert(payerSigned, "payer signed transaction");
-  const afterPayer = deserializeTransactionV2(payerSigned.signedTransaction);
-  const partialCheck = verifyTransactionV2Signatures(afterPayer);
+  const firstIndex = first === "payer" ? 0 : 1;
+  const [start, end] =
+    first === "payer" ? [payer, authority] : [authority, payer];
+  const [signed] = await start.sign(partial);
+  assert(signed);
+  const intermediate = deserializeTransactionV2(signed.signedTransaction);
+  const check = verifyTransactionV2Signatures(intermediate);
+  assert.equal(check.valid, false);
   deepStrictEqual(
-    partialCheck.results.map((r) => r.valid),
-    [true, false],
-  );
-  assert.equal(
-    partialCheck.valid,
-    false,
-    "placeholder must not verify before cosigning",
+    check.results.map((r) => r.valid),
+    [firstIndex === 0, firstIndex === 1],
   );
   deepStrictEqual(
-    serializeMessageV2(afterPayer.message),
+    intermediate.signatures[1 - firstIndex],
+    placeholders[1 - firstIndex],
+  );
+  deepStrictEqual(
+    serializeMessageV2(intermediate.message),
     built.serializedMessage,
   );
-  assert.equal(bytesToHex(payerSigned.txid), built.txidHex);
-  deepStrictEqual(afterPayer.signatures[1], placeholder(authority));
-  const firstSignature = new Uint8Array(afterPayer.signatures[0]!.signature);
-  const [complete] = await authorityWallet.features[
-    SolanaSignTypedTransaction
-  ].signTypedTransaction({
-    transaction: payerSigned.signedTransaction,
-    account: authority,
-    chain: "solana:edgenet",
-  });
-  assert(complete, "authority signed transaction");
-  assert.equal(
-    bytesToHex(complete.txid),
-    built.txidHex,
-    "cosigned transaction ID",
-  );
+  assert.equal(bytesToHex(signed.txid), built.txidHex);
+  const [complete] = await end.sign(signed.signedTransaction);
+  assert(complete);
+  assert.equal(bytesToHex(complete.txid), built.txidHex);
   const decoded = deserializeTransactionV2(complete.signedTransaction);
+  deepStrictEqual(
+    decoded.signatures[firstIndex],
+    intermediate.signatures[firstIndex],
+  );
+  deepStrictEqual(
+    decoded.signatures.map((s) => s.scheme),
+    accounts.map((a) => a.schemeId),
+  );
   deepStrictEqual(serializeMessageV2(decoded.message), built.serializedMessage);
-  deepStrictEqual(decoded.signatures[0]!.signature, firstSignature);
   deepStrictEqual(serializeTransactionV2(decoded), complete.signedTransaction);
   assert(
     verifyTransactionV2Signatures(decoded).valid,
     "cosigned typed signatures",
   );
+  const expected = accounts.reduce(
+    (bytes, a) =>
+      bytes +
+      (a.schemeId === SIGNATURE_SCHEME_ED25519
+        ? ED25519_TYPED_SLOT_BYTES
+        : ML_DSA_44_TYPED_SLOT_BYTES),
+    built.serializedMessage.length,
+  );
+  assert.equal(complete.signedTransaction.length, expected);
   return {
-    transaction: "wallet durable nonce / two ML-DSA-44 cosigners",
     wire: complete.signedTransaction,
-    bytes: complete.signedTransaction.length,
+    bytes: expected,
     walletTxidHex: built.txidHex,
-    signaturesVerified: true,
-    firstSignaturePreserved: true,
+    signaturesVerified: true as const,
+    firstSignaturePreserved: true as const,
   };
+}
+
+export async function mixedNonceFixtures() {
+  const rows = [];
+  for (const payer of ["ml-dsa-44", "ed25519"] as const) {
+    const authority = payer === "ed25519" ? "ml-dsa-44" : "ed25519";
+    let expectedId: string | undefined;
+    for (const first of ["payer", "authority"] as const) {
+      const fixture = await signPair(payer, authority, first);
+      if (expectedId !== undefined)
+        assert.equal(
+          fixture.walletTxidHex,
+          expectedId,
+          "signing order changed the ID",
+        );
+      expectedId = fixture.walletTxidHex;
+      rows.push({
+        transaction: "mixed nonce / " + payer + " payer / " + first + " first",
+        payer,
+        authority,
+        first,
+        ...fixture,
+      });
+    }
+  }
+  return rows;
 }
