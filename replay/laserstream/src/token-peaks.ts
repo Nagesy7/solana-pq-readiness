@@ -213,7 +213,7 @@ export async function readWithBackoff(
   }
 }
 
-async function publicBlock(slot: number): Promise<Block> {
+export async function publicBlock(slot: number): Promise<Block> {
   const response = await readWithBackoff(() =>
     fetch("https://api.mainnet-beta.solana.com", {
       redirect: "error",

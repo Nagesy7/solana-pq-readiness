@@ -361,3 +361,13 @@ From the repository root, run `python3 scripts/token_slot_distribution.py replay
 From `replay/laserstream`, run `node --import tsx src/token-peaks.ts --fetch` to read ten finalized blocks from the public Solana mainnet RPC. For offline use, replace `--fetch` with a directory of saved getBlock results named `<slot>.json` without RPC envelopes. Compare stdout with `../../data/token-peaks.json`.
 
 Helius LaserStream supplied the fixed slot ranking. The replay checks each blockhash, direct Token-2022 count and modeled overflow count against the pinned sample. It counts only the first direct Token-2022 instruction tag per matching transaction. Reported successes and failures describe original execution. These deliberately selected blocks do not estimate network-wide prevalence.
+
+### Signer counts in the Token-2022 volume study
+
+The [fixed volume study](https://github.com/0xNyk/solana-pq-readiness/blob/80cfcfa3e18ad4da0d0e60f93bdbb96396f8d9d6/data/token-holdout.json) used Helius LaserStream to rank 15,000 blocks by direct Token-2022 transaction count. It paired the ten busiest blocks with ten other blocks using direct volume, non-vote count, observed compute and slot proximity. Neither selection step used modeled overflow.
+
+From `replay/laserstream`, run `node --import tsx src/token-volume.ts --fetch` to replay the twenty finalized blocks via the public Solana RPC. For offline replay, replace `--fetch` with a directory of saved `getBlock` results named `<slot>.json` without RPC envelopes. Compare stdout with [the pinned pairs and signer counts](token-volume.json). The published run used the wire model at `d4daba8`. A rerun uses your checked-out model.
+
+Each measured non-vote transaction with a direct Token-2022 instruction counts once, even if it calls the program several times. Other programs can share attribution. The model assigns every signer a 3,734-byte ML-DSA-44 slot. `successfulOver12288` counts transactions that succeeded originally and exceed 12 KiB in the model. Execution outcomes predate the simulation. These selected blocks cannot establish program responsibility, signer roles or mainnet prevalence.
+
+Of 1,139 direct transactions in the ten busiest blocks, 196 exceeded the modeled limit. Seven signers appeared in 190 of those 196. The ten comparison blocks had 10 modeled overflows among 919 direct transactions and no seven-signer transactions. All 206 modeled overflows originally executed successfully.
