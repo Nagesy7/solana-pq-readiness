@@ -10,7 +10,9 @@ import signal
 import subprocess
 import tempfile
 import time
+from dataclasses import dataclass
 from datetime import UTC, datetime
+from functools import partial
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -115,8 +117,17 @@ def discover(repo):
     return {"repo": repo, "time": now(), "refs": refs, "default": default}
 
 
-def fetch(directory, repo, heads, seconds):
-    subprocess.run(["git", "init", "--bare", "-q", directory], env=ENV, check=True)
+@dataclass
+class Recovery:
+    remaining: int = 2 * 2**30
+    batches: int = 40
+
+
+def fetch(directory, repo, heads, seconds, *, objects=False):
+    if seconds <= 0 or shutil.disk_usage(directory).free < 5 * 2**30:
+        raise TimeoutError("fetch budget")
+    if not objects:
+        subprocess.run(["git", "init", "--bare", "-q", directory], env=ENV, check=True)
     cmd = [
         "git",
         "-c",
@@ -127,8 +138,11 @@ def fetch(directory, repo, heads, seconds):
         "--quiet",
         "--no-tags",
         "--no-auto-maintenance",
-        "--depth=1",
-        "--filter=blob:limit=2m",
+        *(
+            ["--no-write-fetch-head"]
+            if objects
+            else ["--depth=1", "--filter=blob:limit=2m"]
+        ),
         url(repo),
         "--stdin",
     ]
@@ -158,8 +172,10 @@ def fetch(directory, repo, heads, seconds):
                 )
 
 
-def inspect(directory, heads, end):
-    trees, blobs = {}, {}
+def inspect(directory, heads, end, blobs=None, deferred=None):
+    trees = {}
+    if blobs is None:
+        blobs = {}
     with subprocess.Popen(
         ["git", "cat-file", "--batch"],
         cwd=directory,
@@ -224,6 +240,8 @@ def inspect(directory, heads, end):
                         continue
                     if key not in blobs:
                         content = read(key, b"blob")
+                        if content is None and deferred is not None:
+                            deferred.add(key)
                         if (
                             content is None
                             or b"\x00" in content
@@ -276,10 +294,53 @@ def inspect(directory, heads, end):
             proc.stdin.close()
 
 
-def scan(repo, heads, end):
+def recover(directory, repo, deferred, end, budget):
+    # Request only missing source/manifest objects. Explicit wants are optional on Git servers.
+    if (
+        not deferred
+        or not budget.batches
+        or not budget.remaining
+        or time.monotonic() + 15 >= end
+    ):
+        return set()
+    budget.batches -= 1
+    batch = sorted(deferred)[:64]
+    fetch(directory, repo, batch, min(90, end - time.monotonic() - 10), objects=True)
+    metadata = subprocess.check_output(
+        ["git", "cat-file", "--batch-check"],
+        cwd=directory,
+        env=ENV,
+        input="".join(oid + "\n" for oid in batch).encode(),
+        timeout=10,
+    )
+    accepted = set()
+    remaining = min(512 * 2**20, budget.remaining)
+    for line in metadata.splitlines():
+        fields = line.split()
+        if len(fields) != 3 or fields[1] != b"blob":
+            continue
+        oid, size = fields[0].decode(), int(fields[2])
+        if oid in deferred and size <= min(64 * 2**20, remaining):
+            remaining -= size
+            budget.remaining -= size
+            accepted.add(oid)
+    return accepted
+
+
+def scan(repo, heads, end, budget=None):
     with tempfile.TemporaryDirectory() as directory:
         fetch(directory, repo, heads, min(240, end - time.monotonic()))
-        yield from inspect(directory, heads, end)
+        blobs, deferred, incomplete = {}, set(), set()
+        for sha, record in inspect(directory, heads, end, blobs, deferred):
+            if record["missing"]:
+                incomplete.add(sha)
+            yield sha, record
+        accepted = recover(directory, repo, deferred, end, budget or Recovery())
+        if accepted:
+            for oid in accepted:
+                del blobs[oid]
+            # Rebuild tree summaries for every affected tip. Keep the other parsed blobs.
+            yield from inspect(directory, incomplete, end, blobs)
 
 
 def reason(error):
@@ -293,7 +354,9 @@ def reason(error):
     return type(error).__name__
 
 
-def refresh(rows, previous, end, inventory=discover, reader=scan, checkpoint=None):
+def refresh(rows, previous, end, inventory=discover, reader=None, checkpoint=None):
+    if reader is None:
+        reader = partial(scan, budget=Recovery())
     old = previous.get("heads", {}) if previous.get("version") == VERSION else {}
     report = {"version": VERSION, "started": now(), "repos": {}, "heads": {}}
     repos, heads = report["repos"], report["heads"]

@@ -214,3 +214,67 @@ class BranchEvidence(unittest.TestCase):
         with patch.object(b, "scan") as reader:
             b.refresh(self.rows, report, self.end, reader=reader)
             reader.assert_not_called()
+
+    def test_selective_recovery_rechecks_shared_large_blobs_and_preserves_partial(self):
+        big = b" " * (2**21 + 1) + b"\nclass TransactionV2 {}"
+        (self.root / "large.ts").write_bytes(big)
+        (self.root / "alias.ts").write_bytes(big)
+        first = self.commit()
+        self.git("branch", "prior", first)
+        (self.root / "large.ts").rename(self.root / "different.ts")
+        (self.root / "binary.ts").write_bytes(big + b"\x00")
+        (self.root / "pointer.ts").write_text(
+            "version https://git-lfs.github.com/spec/v1\n"
+        )
+        second = self.commit()
+        with patch.object(b, "fetch", wraps=b.fetch) as calls:
+            report = b.refresh(self.rows, {}, self.end)
+        self.assertEqual(calls.call_count, 2)
+        self.assertEqual(len(calls.call_args.args[2]), 2)
+        self.assertEqual(report["heads"][first]["missing"], [])
+        self.assertEqual(report["heads"][first]["source"], 3)
+        self.assertEqual(
+            report["heads"][second]["missing"], ["binary.ts", "pointer.ts"]
+        )
+        self.assertEqual(report["heads"][second]["hits"]["source.v2"], ("alias.ts", 2))
+
+        def reject(*args, **kwargs):
+            if kwargs.get("objects"):
+                raise subprocess.CalledProcessError(1, "git", stderr=b"denied")
+            return original(*args, **kwargs)
+
+        original = b.fetch
+        with patch.object(b, "fetch", side_effect=reject):
+            failed = b.refresh(self.rows, {}, self.end)
+        self.assertEqual(failed["heads"][first]["missing"], ["alias.ts", "large.ts"])
+        self.assertIn("partial", b.summary(failed))
+        self.assertEqual(failed["repos"]["org/project"]["error"], "CalledProcessError")
+
+    def test_recovery_respects_size_disk_and_time_limits(self):
+        oid = "a" * 40
+        with (
+            patch.object(b, "fetch") as fetch,
+            patch.object(
+                b.subprocess,
+                "check_output",
+                return_value=f"{oid} blob {65 * 2**20}\n".encode(),
+            ),
+        ):
+            for end, budget in [
+                (0, b.Recovery()),
+                (self.end, b.Recovery(remaining=0)),
+                (self.end, b.Recovery(batches=0)),
+            ]:
+                self.assertEqual(
+                    b.recover(self.root, "org/project", {oid}, end, budget), set()
+                )
+            fetch.assert_not_called()
+            self.assertEqual(
+                b.recover(self.root, "org/project", {oid}, self.end, b.Recovery()),
+                set(),
+            )
+            fetch.assert_called_once()
+        with patch.object(
+            b.shutil, "disk_usage", return_value=unittest.mock.Mock(free=0)
+        ), self.assertRaises(TimeoutError):
+            b.fetch(self.root, "org/project", {oid}, 60, objects=True)
