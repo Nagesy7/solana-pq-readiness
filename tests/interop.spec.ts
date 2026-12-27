@@ -214,3 +214,38 @@ test("keeps dated experimental source separate from tested releases", async ({
     );
   }
 });
+
+test("finds branch evidence by name, distinguishes unavailable packages and works on mobile", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto("/interop/");
+  await expect(
+    page.locator('a[href="#experimental-branches"]').first(),
+  ).toBeAttached();
+  const dialog = page.getByRole("dialog", { name: "Search SolPQ" });
+  for (const query of [
+    "experimental branches",
+    "experimental/pq",
+    "web3.js ML-DSA-44",
+    "feat/pq-mpp-session",
+    "feat/pq-ml-dsa-vouchers",
+  ]) {
+    await page.getByRole("button", { name: "Search SolPQ" }).click();
+    await dialog.getByRole("combobox").fill(query);
+    await expect(dialog.getByRole("option").first()).toBeVisible();
+    await dialog.getByRole("combobox").press("Enter");
+    await expect(dialog).not.toBeVisible();
+  }
+  await expect(page).toHaveURL(/#branch-solana-foundation_payment-channels$/);
+  const card = page.locator("#branch-solana-foundation_payment-channels");
+  await expect(card).toContainText("No GitHub release found");
+  await card.locator("summary").click();
+  await expect(card.locator("details")).toContainText(
+    "@payment-channels/client",
+  );
+  await expect(card.locator("details li")).toHaveCount(3);
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(360);
+});

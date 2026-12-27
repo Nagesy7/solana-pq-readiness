@@ -1,3 +1,4 @@
+import experimental from "../../data/experimental-branches.json";
 import { registry } from "../../lib/infrastructure";
 import gates from "../../data/gates.json";
 import validators from "../../data/validator-releases.json";
@@ -11,6 +12,11 @@ export const dynamic = "force-static";
 export function GET() {
   return Response.json({
     schemaVersion: 1,
+    branches: experimental.map(({ repo, name, branch }) => [
+      repo,
+      name,
+      branch,
+    ]),
     nodes: registry.nodes.map(({ repo, pq, layer }) => [repo, pq, layer]),
     validators: validators.repositories.map(({ repo, client_ids }) => [
       repo,

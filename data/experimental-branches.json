@@ -44,5 +44,53 @@
         "line": 1
       }
     ]
+  },
+  {
+    "repo": "solana-foundation/payment-channels",
+    "name": "Payment Channels",
+    "observedAt": "2026-12-27",
+    "branch": "feat/pq-ml-dsa-vouchers",
+    "sha": "15dc74de07366dc23a5f32aa47079a3626f9cb77",
+    "defaultSha": "ab36e9b4d07b7ccdc49f93986fa774fe9e4c5eba",
+    "releaseCompared": null,
+    "status": "experimental-source",
+    "summary": "The optional pq feature adds ML-DSA-44 signer key accounts and typed vouchers. The program manifest enables a separate dependency for that feature.",
+    "packageChecks": [
+      {
+        "registry": "npm",
+        "name": "@payment-channels/client",
+        "url": "https://registry.npmjs.org/@payment-channels%2fclient",
+        "httpStatus": 404
+      },
+      {
+        "registry": "crates.io",
+        "name": "payment_channels",
+        "url": "https://index.crates.io/pa/ym/payment_channels",
+        "httpStatus": 404
+      },
+      {
+        "registry": "crates.io",
+        "name": "payment_channels_client",
+        "url": "https://index.crates.io/pa/ym/payment_channels_client",
+        "httpStatus": 404
+      }
+    ],
+    "evidence": [
+      {
+        "label": "Signer allocation",
+        "path": "program/payment_channels/src/instructions/allocate_signer_key.rs",
+        "line": 1
+      },
+      {
+        "label": "Typed vouchers",
+        "path": "program/payment_channels/src/instructions/helpers/typed_voucher.rs",
+        "line": 1
+      },
+      {
+        "label": "Feature manifest",
+        "path": "program/payment_channels/Cargo.toml",
+        "line": 21
+      }
+    ]
   }
 ]

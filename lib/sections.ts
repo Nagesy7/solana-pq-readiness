@@ -111,6 +111,7 @@ export const reportPages = {
       "upgrade-paths": "Upgrade paths",
       "interop-checks": "Wallet and RPC",
       "squads-reader": "Squads reader",
+      "experimental-branches": "Experimental branches",
       "release-matrix": "Release matrix",
       "reviewed-retests": "Reviewed retests",
       "retest-queue": "Retest queue",

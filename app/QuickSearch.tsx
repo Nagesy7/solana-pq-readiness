@@ -14,6 +14,7 @@ type Result = {
 
 type SearchIndex = {
   schemaVersion: 1;
+  branches?: Array<[repo: string, name: string, branch: string]>;
   nodes: Array<[repo: string, pq: number | null, layer: string]>;
   validators: Array<[repo: string, names: string[]]>;
   gates: Array<[id: string, title: string | null, status: string | null]>;
@@ -187,6 +188,12 @@ export default function QuickSearch() {
           href: "/repositories/" + repo.toLowerCase() + "/",
         }));
       setRemote([
+        ...(data.branches ?? []).map(([repo, name, branch]) => ({
+          title: name + " · " + branch,
+          detail: "Experimental ML-DSA-44 source · " + repo,
+          kind: "Section" as const,
+          href: "/interop/#branch-" + repo.replace("/", "_"),
+        })),
         ...validatorResults,
         ...protocolResults,
         ...projectResults,
