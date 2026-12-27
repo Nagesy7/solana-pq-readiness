@@ -127,3 +127,11 @@ test("the saved comparison separates adapter metadata from V2 codec results", ()
     assert.equal(row.lookupKey.hexadecimal64, true);
   }
 });
+
+test("a well-formed Kit lookup ID must equal the wallet transaction ID", async () => {
+  const kit = codecKit({ version: "legacy", staticAccounts: ["program"] });
+  await assert.rejects(
+    replay([{ ...wires[0], walletTxidHex: "b".repeat(64) }], kit),
+    /Kit lookup ID matches wallet transaction ID/,
+  );
+});
