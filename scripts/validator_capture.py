@@ -7,8 +7,10 @@ import argparse
 import copy
 import json
 import math
+import os
 import re
 import sys
+import tempfile
 from datetime import datetime
 from pathlib import Path
 from typing import Any
@@ -355,17 +357,78 @@ def fixture_pair() -> tuple[dict[str, Any], dict[str, Any]]:
 def load(path: Path) -> dict[str, Any]:
     try:
         return json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError) as error:
+    except (OSError, ValueError) as error:
         raise ValueError("unable to read capture") from error
 
 
+def create(argv: list[str]) -> int:
+    parser = argparse.ArgumentParser(
+        description="Build one private manifest from a collector report."
+    )
+    parser.add_argument("--metadata", type=Path, required=True)
+    parser.add_argument("--report", type=Path, required=True)
+    parser.add_argument("--workload", choices=sorted(WORKLOADS), required=True)
+    parser.add_argument("--slot-start", type=int, required=True)
+    parser.add_argument(
+        "--slot-end", type=int, required=True, help="Exclusive upper bound"
+    )
+    parser.add_argument(
+        "--attest",
+        action="store_true",
+        required=True,
+        help="Confirm the hardware, configuration and capture details are accurate",
+    )
+    parser.add_argument(
+        "--output", type=Path, required=True, help="New local file, never overwritten"
+    )
+    args = parser.parse_args(argv)
+    profile = object_keys(
+        load(args.metadata),
+        {"schemaVersion", "client", "os", "storageTopology", "sampling"},
+        "metadata",
+        optional={"adapter"},
+    )
+    report = object_keys(load(args.report), REPORT_KEYS, "report")
+    capture = validate_capture(
+        {
+            **profile,
+            "kind": KIND,
+            "operatorAttestation": args.attest,
+            "workload": args.workload,
+            "slotStart": args.slot_start,
+            "slotEnd": args.slot_end,
+            "evidence": "synthetic" if report["source"] == "fixture" else "measured",
+            "report": report,
+        }
+    )
+    # Link only a complete private file. A concurrent creator wins without data loss.
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="w", encoding="utf-8", dir=args.output.parent
+        ) as temp:
+            json.dump(capture, temp, allow_nan=False, sort_keys=True, indent=2)
+            temp.write("\n")
+            temp.flush()
+            os.link(temp.name, args.output)
+    except FileExistsError:
+        fail("output already exists, choose a new file")
+    except OSError:
+        fail("unable to create private output")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
+    argv = sys.argv[1:] if argv is None else argv
+    parser = argparse.ArgumentParser(
+        description=__doc__, epilog="Run with create --help to prepare one capture."
+    )
     parser.add_argument("baseline", type=Path, nargs="?")
     parser.add_argument("comparison", type=Path, nargs="?")
     parser.add_argument("--fixture", action="store_true")
-    args = parser.parse_args(argv)
     try:
+        if argv[:1] == ["create"]:
+            return create(argv[1:])
+        args = parser.parse_args(argv)
         if args.fixture:
             if args.baseline or args.comparison:
                 fail("--fixture does not accept capture paths")
