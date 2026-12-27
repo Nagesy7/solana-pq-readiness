@@ -7,6 +7,7 @@
   color: var(--accent);
   text-decoration: none;
 }
+.section p a,
 .page a:hover,
 .strip a:hover {
   text-decoration: underline;

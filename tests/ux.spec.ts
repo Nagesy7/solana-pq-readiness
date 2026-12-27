@@ -562,3 +562,34 @@ test("dashboard accepts input only after URL filters are restored", async ({
   await input.fill("no-repo-with-this-name-999");
   await expect(page.locator("#repo-count")).toHaveText("0");
 });
+
+test("evidence links remain identifiable and independently tappable", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/pulse/");
+  await expect(
+    page.locator('#pulse-sources p a[href="/pulse-history.json"]'),
+  ).toHaveCSS("text-decoration-line", "underline");
+  for (const [route, selector] of [
+    [
+      "/interop/",
+      '#reviewed-retests a[href*="#reviewed-"], #reviewed-retests a[href="#allbridge-comparison"]',
+    ],
+    [
+      "/ecosystem/",
+      'table[aria-label="Registered validator clients"] td a[href^="/repositories/"]',
+    ],
+  ]) {
+    await page.goto(route);
+    const links = page.locator(selector);
+    await expect(links.first()).toBeVisible();
+    for (const width of [390, 1440]) {
+      await page.setViewportSize({ width, height: 844 });
+      const heights = await links.evaluateAll((nodes) =>
+        nodes.map((node) => node.getBoundingClientRect().height),
+      );
+      expect(Math.min(...heights)).toBeGreaterThanOrEqual(44);
+    }
+  }
+});

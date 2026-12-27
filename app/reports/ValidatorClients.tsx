@@ -105,7 +105,7 @@ export default function ValidatorClients() {
                           <a
                             key={r.repo}
                             href={reportPath(r.repo)}
-                            style={{ display: "block" }}
+                            className="validator-report-link"
                           >
                             {r.score}/{r.max_score} {r.repo}
                           </a>
