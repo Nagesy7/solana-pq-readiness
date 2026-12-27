@@ -69,6 +69,43 @@
     }
   ],
   "over12288": 1763,
+  "mixed": {
+    "scope": "Keep message bytes and all signers fixed. Each remaining Ed25519 slot costs 65 bytes. Balance scenarios apply to non-payers only and overlap.",
+    "newlyFundedFit": 1,
+    "zeroPreBalanceFit": 162,
+    "capacity": [
+      {
+        "signers": 3,
+        "maxPQ": 2,
+        "count": 1
+      },
+      {
+        "signers": 4,
+        "maxPQ": 3,
+        "count": 162
+      },
+      {
+        "signers": 5,
+        "maxPQ": 3,
+        "count": 1
+      },
+      {
+        "signers": 8,
+        "maxPQ": 2,
+        "count": 1
+      },
+      {
+        "signers": 11,
+        "maxPQ": 2,
+        "count": 2
+      },
+      {
+        "signers": 12,
+        "maxPQ": 2,
+        "count": 1596
+      }
+    ]
+  },
   "signerCounts": [
     {
       "signers": 3,

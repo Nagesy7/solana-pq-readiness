@@ -12,6 +12,8 @@ import { CAP_12K, ML_DSA_44_SLOT, measureTx, PROGRAMS } from "./model.ts";
 import { transactionInput, type RpcTransaction } from "./rpc.ts";
 import { decodeWireTransaction, eq } from "./wire.ts";
 
+import { modeledSize, pqSigners } from "./scenarios.ts";
+
 const PEAK_SLOTS = [
   {
     slot: 486386881,
@@ -81,6 +83,9 @@ type Observation = {
   slot: number;
   count: number;
   signers: number;
+  messageBytes: number;
+  oneOff: number;
+  unfunded: number;
   tag: number;
   succeeded: boolean;
 };
@@ -105,6 +110,9 @@ export function summarizePeak(
   const signerCounts = new Map<number, number>();
   const tagCounts = new Map<number, number>();
   let successful = 0;
+  let newlyFundedFit = 0;
+  let zeroPreBalanceFit = 0;
+  const capacity = new Map<string, number>();
   const successfulBySigner = new Map<number, number>();
   for (const row of rows) {
     assert(
@@ -121,6 +129,24 @@ export function summarizePeak(
       Number.isInteger(row.tag) && row.tag >= -1 && row.tag <= 255,
       "invalid Token-2022 tag",
     );
+    const { messageBytes, signers, oneOff, unfunded, count } = row;
+    assert(
+      [messageBytes, oneOff, unfunded].every(
+        (n) => Number.isSafeInteger(n) && n >= 0,
+      ) && oneOff + unfunded < signers,
+      "invalid signer inputs",
+    );
+    const fits = (pq: number) =>
+      modeledSize(messageBytes, pq, signers) <= CAP_12K;
+    assert(!fits(signers) && fits(0), "expected a modeled PQ overflow");
+    let maxPQ = signers - 1;
+    while (!fits(maxPQ)) maxPQ--;
+    const key = JSON.stringify([signers, maxPQ]);
+    capacity.set(key, (capacity.get(key) ?? 0) + count);
+    if (fits(pqSigners("wallets", signers, oneOff, unfunded)))
+      newlyFundedFit += count;
+    if (fits(pqSigners("funded", signers, oneOff, unfunded)))
+      zeroPreBalanceFit += count;
     signerCounts.set(
       row.signers,
       (signerCounts.get(row.signers) ?? 0) + row.count,
@@ -147,6 +173,18 @@ export function summarizePeak(
       "Each observation has a direct Token-2022 instruction and modeled wire size over 12,288 bytes. Program attribution overlaps and cannot assign causal responsibility.",
     slots: pins,
     over12288: count,
+    mixed: {
+      scope:
+        "Keep message bytes and all signers fixed. Each remaining Ed25519 slot costs 65 bytes. Balance scenarios apply to non-payers only and overlap.",
+      newlyFundedFit,
+      zeroPreBalanceFit,
+      capacity: [...capacity]
+        .map(([key, count]) => {
+          const [signers, maxPQ] = JSON.parse(key) as [number, number];
+          return { signers, maxPQ, count };
+        })
+        .sort((a, b) => a.signers - b.signers || a.maxPQ - b.maxPQ),
+    },
     signerCounts: [...signerCounts]
       .sort(([a], [b]) => a - b)
       .map(([signers, count]) => ({
@@ -185,6 +223,9 @@ function observe(slot: number, block: Block) {
       slot,
       count: 1,
       signers: measured.signers,
+      messageBytes: measured.messageBytes!,
+      oneOff: measured.oneOffSigners,
+      unfunded: measured.unfundedSigners,
       tag: first,
       succeeded: measured.succeeded,
     });

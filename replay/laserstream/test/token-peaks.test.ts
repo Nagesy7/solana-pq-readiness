@@ -5,8 +5,26 @@ import { readWithBackoff, summarizePeak } from "../src/token-peaks.ts";
 test("peak report preserves aggregate counts without transaction identifiers", () => {
   const report = summarizePeak(
     [
-      { slot: 1, count: 2, signers: 12, tag: 12, succeeded: true },
-      { slot: 2, count: 1, signers: 4, tag: 9, succeeded: false },
+      {
+        messageBytes: 300,
+        oneOff: 0,
+        unfunded: 0,
+        slot: 1,
+        count: 2,
+        signers: 12,
+        tag: 12,
+        succeeded: true,
+      },
+      {
+        messageBytes: 300,
+        oneOff: 0,
+        unfunded: 0,
+        slot: 2,
+        count: 1,
+        signers: 4,
+        tag: 9,
+        succeeded: false,
+      },
     ],
     [
       { slot: 1, blockhash: "a" },
@@ -25,7 +43,18 @@ test("peak report preserves aggregate counts without transaction identifiers", (
   assert.deepEqual(report.outcomes, { successful: 2, failed: 1 });
   assert.throws(() =>
     summarizePeak(
-      [{ slot: 1, count: 0, signers: 1, tag: 0, succeeded: true }],
+      [
+        {
+          messageBytes: 300,
+          oneOff: 0,
+          unfunded: 0,
+          slot: 1,
+          count: 0,
+          signers: 1,
+          tag: 0,
+          succeeded: true,
+        },
+      ],
       [],
     ),
   );
@@ -63,4 +92,30 @@ test("public replay respects rate limits and bounds transient retries", async ()
     /429/,
   );
   assert.deepEqual(delays, [3000, 6000, 12000]);
+});
+
+test("mixed signer capacity keeps Ed25519 bytes at the exact cap and one byte over", () => {
+  const row = {
+    slot: 1,
+    count: 2,
+    signers: 4,
+    tag: 12,
+    succeeded: true,
+    messageBytes: 12288 - 3 * 3734 - 65,
+    oneOff: 1,
+    unfunded: 0,
+  };
+  const { mixed } = summarizePeak(
+    [
+      row,
+      { ...row, count: 1, messageBytes: row.messageBytes + 1, unfunded: 1 },
+    ],
+    [],
+  );
+  assert.equal(mixed.newlyFundedFit, 2);
+  assert.equal(mixed.zeroPreBalanceFit, 3);
+  assert.deepEqual(mixed.capacity, [
+    { signers: 4, maxPQ: 2, count: 1 },
+    { signers: 4, maxPQ: 3, count: 2 },
+  ]);
 });
