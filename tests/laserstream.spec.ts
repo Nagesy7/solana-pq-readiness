@@ -89,8 +89,26 @@ test("program rankings switch samples and reconcile direct signer evidence", asy
   const area = page.locator("#program-overflow");
   const rows = area.locator("tbody tr");
   await expect(rows).toHaveCount(snapshot.windows.day.programs.length);
-  await area.getByRole("button", { name: "Stream · 7 days" }).click();
-  await expect(rows).toHaveCount(snapshot.windows.week.programs.length);
+  const { day, week } = snapshot.windows;
+  const longer = area.getByRole("button", { name: /Stream · 7 days/ });
+  if (
+    day.firstSlot === week.firstSlot &&
+    day.lastSlot === week.lastSlot &&
+    day.blocks === week.blocks
+  ) {
+    await expect(longer).toHaveCount(0);
+    await expect(
+      page.getByText(/The same sample currently appears/),
+    ).toBeVisible();
+  } else {
+    await longer.click();
+    await expect(rows).toHaveCount(week.programs.length);
+  }
+  if (day.observedMinutes < 1440)
+    await expect(
+      area.getByRole("button", { name: "Stream · 24 hours · partial" }),
+    ).toBeVisible();
+
   await area.getByRole("button", { name: "Weekly RPC" }).click();
   const programs = Object.entries(study.groups).filter(([k]) =>
     k.startsWith("program:"),
