@@ -149,6 +149,12 @@ export default function Upgrades({ report }: { report: typeof upgrades }) {
               Gains and losses compare seven saved SDK fixtures. Application
               compatibility remains unverified.
             </small>
+            {plan.separateReader && (
+              <p>
+                {plan.separateReader.next}{" "}
+                <a href={plan.separateReader.href}>Inspect the Kit reader ↓</a>
+              </p>
+            )}
             <a href={plan.href}>Open the project retest plan →</a>
           </div>
         </div>

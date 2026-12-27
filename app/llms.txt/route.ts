@@ -46,6 +46,8 @@ Use /laserstream.json and /research/#helius-mainnet for finalized mainnet sample
 
 Read progress in /sync.json for transaction projects, direct V2 results, lockfile coverage and Edgenet source matches. Each cohort links to its filtered index. An SDK pass does not establish application support. Compare observedAt with collectedAt before citing deployment evidence.
 
+For Squads, match squadsReader.repo and commit in /interop.json. The smart-account-core Kit reader has a separate RPC ceiling from the indexed web3.js path. Check withinRequestedVersion before using direct decoder results. rpcEvidence covers a different set of finalized Edgenet transactions. Follow separateReader.href in /upgrades.json for reproduction steps.
+
 ## Compare SDK upgrade paths
 
 Use /upgrades.json and /interop/#upgrade-paths. Check observedAt, then select the family and match the project commit. Compare reviewed fixture changes for each exact candidate. A missing channel result is untested. Follow the project href to verify the actual transaction reader in isolation. Never install a preview automatically or infer application support from an SDK replay.

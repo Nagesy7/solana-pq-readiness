@@ -1,3 +1,4 @@
+import { readerCheck } from "./readerEvidence";
 import registry from "../data/sdk-channels.json";
 import targets from "../data/interop-retest-targets.json";
 import probe from "../data/allbridge-comparison.json";
@@ -153,6 +154,7 @@ function family(sdk: string, tags: Record<string, string>) {
       versions: project.versions,
       current,
       application: "untested",
+      separateReader: readerCheck(project),
       action,
       candidate: action === "simulate-reader" ? candidate?.version : null,
       comparisons,

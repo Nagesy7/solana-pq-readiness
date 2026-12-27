@@ -1,3 +1,4 @@
+import SquadsReader from "./SquadsReader";
 import Upgrades from "./Upgrades";
 import { upgrades } from "../../lib/upgrades";
 import Reviewed from "./Reviewed";
@@ -95,6 +96,7 @@ export default function Page() {
         </div>
       </section>
       <Upgrades report={upgrades} />
+      <SquadsReader />
       <section className={s.block} id="release-matrix">
         <div className={s.head}>
           <h2>Pinned release benchmarks</h2>
