@@ -74,6 +74,22 @@ The RPC check compares the first, middle, last and peak compute slots against fi
 
 Run `npm run snapshot` offline, including while collection is running, for an atomic export to `out/laserstream.json`. Both rolling windows end at the latest observed block time and exclude the lower boundary. The export includes the latest 1,000 slot summaries. Check the observed span and gaps before comparing windows. Publishing to the static site requires reviewing the public JSON and rebuilding.
 
+### Check rolling coverage before publishing
+
+From the repository root, inspect the latest journal or reproduce the published window with Python 3.11 or newer.
+
+```sh
+python3 scripts/stream_coverage.py replay/laserstream/out/mainnet.sqlite
+python3 scripts/stream_coverage.py replay/laserstream/out/mainnet.sqlite \
+  --snapshot public/laserstream.json --require day
+```
+
+The check reads slot numbers and block times in a single read-only transaction. Without a snapshot it anchors both windows to the latest block time in the journal. With a snapshot it also pins each window's first and last slot because blocks collected later can share the last second. It compares block counts, slot and time bounds, and observed minutes. It cannot verify transaction contents or reconstruct rows that have expired from the journal.
+
+Each 60-second bin ends relative to `windowEnd`, with the lower boundary excluded. `latestRunMinutes` counts consecutive nonempty bins back from that endpoint. `longestGapMinutes` covers internal gaps only. Empty bins before the first or after the last observation count separately. Moving the endpoint can shift the bins.
+
+Use `--require day` or `--require week` to return exit code 1 if any bin in that window is empty. A valid report otherwise returns 0. Input errors and mismatched snapshot fields return 2. Check `windowEnd` for staleness and use the RPC check for block coverage. Even 1,440 nonempty bins do not prove that every produced block was received.
+
 ### Read the results
 
 - The denominator includes encodable non-vote transactions, including failed executions. Each post-quantum signer adds 3,734 bytes. The recovered count is `over8192 - over12288`.
