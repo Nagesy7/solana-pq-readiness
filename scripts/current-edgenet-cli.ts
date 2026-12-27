@@ -1,6 +1,13 @@
+import { createRequire } from "node:module";
+import { resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { strict as assert } from "node:assert";
-import { checkCurrentEdgenet, RpcError, type Rpc } from "./current-edgenet";
+import {
+  checkCurrentEdgenet,
+  RpcError,
+  type Rpc,
+  type KitLookup,
+} from "./current-edgenet";
 
 const endpoint = "https://edgenet.solana.com";
 const methods = new Set([
@@ -46,13 +53,44 @@ const read: Rpc = async (method, params) => {
   return value.result;
 };
 
+function kitLookup(): KitLookup {
+  const local = createRequire(resolve("compat/js/package.json"));
+  const kit = local("kit-experimental");
+  const { name, version } = local(
+    resolve(local.resolve("kit-experimental"), "../../package.json"),
+  );
+  assert.equal(name, "@solana/kit");
+  assert.equal(version, "8.7.0-experimental-20261222145545");
+  const rpc = kit.createSolanaRpc(endpoint);
+  return {
+    version,
+    decodeId(wire) {
+      const tx = kit.getTransactionCodec().decode(wire);
+      assert.equal(
+        kit.getBase64EncodedWireTransaction(tx),
+        Buffer.from(wire).toString("base64"),
+        "Kit wire round trip",
+      );
+      return kit.getSignatureFromTransaction(tx);
+    },
+    read(id, history) {
+      const request = history
+        ? rpc.getSignatureStatuses([id], { searchTransactionHistory: true })
+        : rpc.getSignatureStatuses([id]);
+      return request.send({ abortSignal: AbortSignal.timeout(15000) });
+    },
+  };
+}
+
 const { values } = parseArgs({
   options: {
+    "compare-kit-status": { type: "boolean" },
     "compare-versions": { type: "boolean" },
     "compare-status-history": { type: "boolean" },
   },
 });
 checkCurrentEdgenet(read, {
+  kit: values["compare-kit-status"] ? kitLookup() : undefined,
   compareVersions: values["compare-versions"],
   compareStatusHistory: values["compare-status-history"],
 })

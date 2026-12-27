@@ -468,6 +468,8 @@ Run `pnpm -s edgenet:current --compare-status-history` to compare two read-only 
 
 On December 27, 2026, the default lookup returned three nulls for Edgenet slot 1513253. With `searchTransactionHistory: true`, all three returned finalized at the original slot without an execution error. A missing recent status alone cannot establish transaction failure. This [saved comparison](data/edgenet-status-history.json) measures historical retrieval on one endpoint. It says nothing about fresh confirmation latency. See `statusHistoryEvidence` in [the interop feed](https://solpq.xyz/interop.json).
 
+To compare individual Kit requests with both batches, install `npm ci --ignore-scripts --prefix compat/js` and run `pnpm -s edgenet:current --compare-kit-status`. Experimental Kit reproduced the three wire encodings and transaction IDs. Its six individual requests found zero recent statuses and three finalized historical statuses. The saved `kitIndividual` rows include the RPC context slot for each read. A bridge can use this lookup pattern, but the probe never sends a transaction or runs a bridge.
+
 ### TxV2 RPC and indexer format matrix
 
 [`/txid-interop.json`](https://solpq.xyz/txid-interop.json) records an offline parser and storage matrix for the TxV2 RPC prototype at Agave commit `6f54b247` and its SDK transaction-ID implementation at `68650ae7`. It is not a deployed RPC contract, a validator result or a Solana standard.

@@ -252,3 +252,67 @@ test("inconsistent status replies are never recorded as missing", async () => {
     ).rejects.toThrow(/status/);
   }
 });
+
+test("individual Kit lookups preserve separate evidence and verify IDs before polling", async () => {
+  const calls: [string, boolean][] = [];
+  const batch: Rpc = async (method, params) =>
+    method === "getSignatureStatuses"
+      ? { context: { slot: CURRENT_SLOT }, value: [null, null, null] }
+      : replay()(method, params);
+  const kit = {
+    version: "fixture",
+    decodeId: (wire: Uint8Array) =>
+      fixtures.find((f) => f.base64 === Buffer.from(wire).toString("base64"))!
+        .txid,
+    read: async (id: string, history: boolean) => {
+      calls.push([id, history]);
+      return {
+        context: { slot: BigInt(CURRENT_SLOT + 1) },
+        value: [
+          history
+            ? {
+                slot: BigInt(CURRENT_SLOT),
+                err: null,
+                confirmationStatus: "finalized",
+              }
+            : null,
+        ],
+      };
+    },
+  };
+  await expect(
+    checkCurrentEdgenet(batch, { kit: { ...kit, decodeId: () => "wrong" } }),
+  ).rejects.toThrow("Kit lookup ID mismatch");
+  expect(calls).toHaveLength(0);
+  const report = await checkCurrentEdgenet(batch, { kit });
+  expect(calls).toEqual(
+    fixtures.flatMap((f) => [
+      [f.txid, false],
+      [f.txid, true],
+    ]),
+  );
+  expect(report.statusHistory?.historical.map((r) => r.status)).toEqual([
+    "missing",
+    "missing",
+    "missing",
+  ]);
+  expect(report.kitIndividual?.results).toEqual(
+    fixtures.map((_, index) => ({
+      index,
+      default: { contextSlot: CURRENT_SLOT + 1, status: "missing" },
+      historical: { contextSlot: CURRENT_SLOT + 1, status: "finalized" },
+    })),
+  );
+  expect(JSON.stringify(report)).not.toContain(fixtures[0].txid);
+  await expect(
+    checkCurrentEdgenet(batch, {
+      kit: {
+        ...kit,
+        read: async () => ({
+          context: { slot: BigInt(CURRENT_SLOT) },
+          value: [],
+        }),
+      },
+    }),
+  ).rejects.toThrow("status count");
+});
