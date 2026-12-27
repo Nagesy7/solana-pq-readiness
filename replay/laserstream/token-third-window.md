@@ -39,3 +39,32 @@ python3 ../../scripts/token_third_window.py \
 
 Helius provided complimentary infrastructure access for this research. SolPQ
 independently selected the analysis, ran the checks and interpreted the result.
+
+## Could one busy block explain the difference?
+
+The [three-sample comparison](fixtures/token-concentration.json) removes each
+of the 100 sampled blocks in turn from both the direct transaction count and
+the modeled overflow count. Each range shows the smallest and largest rate
+among the 100 remaining sets of 99 blocks.
+
+| Sample | Over 12 KiB / direct | Rate | Omit one block | Overflows in busiest five blocks | Blocks with four-signer Burn overflows |
+|---|---:|---:|---:|---:|---:|
+| Earlier | 36 / 1,866 | 1.93% | 1.68–1.98% | 16 | 0 |
+| Later | 391 / 1,897 | 20.61% | 18.91–21.06% | 149 | 21 |
+| Third | 153 / 1,994 | 7.67% | 5.43–7.90% | 102 | 10 |
+
+Blocks are ranked by the count of modeled direct Token-2022 overflows within
+each sample. In the third sample, one block contributed 48 of 153 overflows.
+The ordering of the three rates survives every single-block omission.
+These ranges measure sensitivity to one block only. They are not confidence
+intervals. The same-provider samples use fixed positions, and the third was
+chosen after examining the [earlier comparison](token-cohorts.md).
+Burn refers to tag 8 on the first direct Token-2022 instruction.
+
+Run from the repository root with the original derived samples. Both manifests
+and all 300 block artifacts are checked before the aggregate report is written.
+
+```sh
+python3 -m scripts.token_concentration --paired-dir /path/to/paired \
+  --third-dir /path/to/third --output /tmp/token-concentration.json
+```

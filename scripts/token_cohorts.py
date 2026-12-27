@@ -69,7 +69,7 @@ def checked_row(row):
     return row
 
 
-def load(input_dir, pins=None):
+def load(input_dir, pins=None, *, include_slot=False):
     slots = json.loads((input_dir / "slots.json").read_text())
     if not isinstance(slots, list) or len(slots) != 200 or len(set(slots)) != 200:
         raise ValueError("expected 200 unique fixed slots")
@@ -93,7 +93,9 @@ def load(input_dir, pins=None):
         rows = payload.get("rows")
         if not isinstance(rows, list):
             raise ValueError("rows missing")
-        grouped[memberships[0]].extend(checked_row(row) for row in rows)
+        for row in rows:
+            checked_row(row)
+            grouped[memberships[0]].append(dict(row, slot=slot) if include_slot else row)
     for name in grouped:
         window_slots = [slot for slot in slots if WINDOWS[name][0] <= slot <= WINDOWS[name][1]]
         if len(window_slots) != 100 or window_slots != sorted(window_slots):
@@ -195,15 +197,20 @@ def study(input_dir, pins=None):
     }
 
 
+def frozen_manifest():
+    path = Path(__file__).resolve().parents[1] / "replay/laserstream/fixtures/token-slots.json"
+    manifest = path.read_bytes().strip()
+    if hashlib.sha256(manifest).hexdigest() != "06b0fdbbc876d2fb26fe9d9e2dc9cd5af9f0f86fccbdab7a3bd0477476a64a02":
+        raise ValueError("changed frozen manifest")
+    return manifest
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--input-dir", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
-    path = Path(__file__).resolve().parents[1] / "replay/laserstream/fixtures/token-slots.json"
-    manifest = path.read_bytes().strip()
-    if hashlib.sha256(manifest).hexdigest() != "06b0fdbbc876d2fb26fe9d9e2dc9cd5af9f0f86fccbdab7a3bd0477476a64a02":
-        raise ValueError("changed frozen manifest")
+    manifest = frozen_manifest()
     result = study(args.input_dir, dict(json.loads(manifest)))
     result["sample"]["manifestSha256"] = hashlib.sha256(manifest).hexdigest()
     with args.output.open("x") as target:
