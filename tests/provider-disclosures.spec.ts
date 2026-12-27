@@ -281,7 +281,7 @@ test("homepage names research supporters below the hero and links to disclosures
     return;
   }
   await expect(
-    page.locator('.hero + aside[aria-label="Research support"]'),
+    page.locator('#decision:has(.hero) ~ aside[aria-label="Research support"]'),
   ).toBeVisible();
   await expect(strip.locator("img")).toHaveCount(active.length);
   for (const provider of active) {

@@ -10,7 +10,7 @@ import { previews } from "../lib/previews";
 import { checks, summarize } from "../lib/audit";
 import SiteHeader from "./SiteHeader";
 import SiteFooter from "./SiteFooter";
-import Overview from "./Overview";
+import Overview, { RepositorySetup } from "./Overview";
 import ResearchSupport from "./ResearchSupport";
 
 import ConstellationDataset from "./constellation/Dataset";
@@ -22,7 +22,7 @@ import MovedSections from "./MovedSections";
 import Metrics from "./Metrics";
 import RatumFeed from "./RatumFeed";
 import SprintInvite from "./SprintInvite";
-import DecisionDashboard from "./DecisionDashboard";
+import DecisionDashboard, { ReaderEvidence } from "./DecisionDashboard";
 import "./dashboard.css";
 const { repos, edgenet_version: version, audit_date: date } = snapshot;
 const passed = snapshot.runtime_counts.PASSED;
@@ -55,8 +55,13 @@ function Intro() {
         }}
       />
       <ConstellationDataset />
-      <DecisionDashboard />
-      <Overview rows={rows} version={version} date={date} />
+      <div id="decision">
+        <Overview rows={rows} version={version} date={date}>
+          <ReaderEvidence />
+        </Overview>
+        <DecisionDashboard />
+      </div>
+      <RepositorySetup rows={rows} version={version} />
       <ResearchSupport />
       <Summary />
       <Metrics />

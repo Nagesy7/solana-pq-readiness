@@ -4,11 +4,11 @@ import {
   decisionTopics,
   rate,
   readiness,
+  readerSummary,
   readinessCopy,
   resultLabels,
   type ResultKind,
 } from "../lib/readiness";
-import { vardek } from "../lib/site";
 import styles from "./DecisionDashboard.module.css";
 
 function Status({ kind }: { kind: ResultKind }) {
@@ -19,76 +19,74 @@ function Status({ kind }: { kind: ResultKind }) {
   );
 }
 
+export function ReaderEvidence() {
+  const model = readiness;
+  return (
+    <div className={styles.evidence}>
+      <a
+        className={styles.result}
+        href="/?track=runtime&runtime=PASSED#repositories"
+      >
+        {readerSummary(model.readers.success)}
+      </a>
+      <a className="report-summary" href="#software">
+        <span className="summary-title">
+          <strong>All {model.readers.eligible} eligible readers</strong>
+          <span aria-hidden="true">↓</span>
+        </span>
+        {(
+          [
+            ["Direct pass", model.readers.passed],
+            ["Direct failure", model.readers.failed],
+            ["Dependency only", model.readers.indirect],
+            ["Untested", model.readers.untested],
+            ["Stale", model.readers.stale],
+          ] as const
+        ).map(([label, count]) => (
+          <span
+            className="summary-row"
+            key={label}
+            hidden={count === 0 && model.readers.eligible > 0}
+          >
+            {label}
+            <span className="summary-bar" aria-hidden="true">
+              <i
+                style={{
+                  width:
+                    (model.readers.eligible
+                      ? (100 * count) / model.readers.eligible
+                      : 0) + "%",
+                }}
+              />
+            </span>
+            <b>{count}</b>
+            <span className="summary-share">
+              {model.readers.eligible
+                ? (count / model.readers.eligible).toLocaleString("en-US", {
+                    style: "percent",
+                    maximumFractionDigits: 1,
+                  })
+                : "No data"}
+            </span>
+          </span>
+        ))}
+      </a>
+      <div className={styles.utilities}>
+        <CopyReadiness text={readinessCopy(model)} />
+        <a href="/readiness.json">Readiness JSON</a>
+      </div>
+    </div>
+  );
+}
+
 export default function DecisionDashboard() {
   const model = readiness;
   const topics = decisionTopics(model);
-  const copy = readinessCopy(model);
   const passing = model.readers.rows.filter(
     (row) => row.kind === "direct_pass",
   );
   return (
-    <div className={styles.board} id="decision">
-      <p className={styles.kicker}>
-        <a href={vardek}>Vardek</a>
-        <span>Edgenet {model.edgenetVersion}</span>
-        <span>Snapshot {model.auditDate}</span>
-        <a href="/readiness.json">readiness.json</a>
-      </p>
-      <div className={styles.intro}>
-        <div>
-          <h1>Choose a tested release</h1>
-          <p className={styles.lead}>
-            {model.lead}. Check the exact build before choosing a dependency.
-          </p>
-          <div className={styles.actions}>
-            <a href="#software">See software results</a>
-            <a href="#repositories">Open the repository index</a>
-            <CopyReadiness text={copy} />
-          </div>
-        </div>
-        <a className="report-summary" href="#software">
-          <span className="summary-title">
-            <strong>Reader evidence</strong>
-            <span>{model.readers.eligible} eligible ↓</span>
-          </span>
-          {(
-            [
-              ["Direct pass", model.readers.passed],
-              ["Direct failure", model.readers.failed],
-              ["Dependency only", model.readers.indirect],
-              ["Untested", model.readers.untested],
-              ["Stale", model.readers.stale],
-            ] as const
-          ).map(([label, count]) => (
-            <span
-              className="summary-row"
-              key={label}
-              hidden={count === 0 && model.readers.eligible > 0}
-            >
-              {label}
-              <span className="summary-bar" aria-hidden="true">
-                <i
-                  style={{
-                    width:
-                      (model.readers.eligible
-                        ? (100 * count) / model.readers.eligible
-                        : 0) + "%",
-                  }}
-                />
-              </span>
-              <b>{count}</b>
-              <span className="summary-share">
-                {model.readers.eligible
-                  ? (count / model.readers.eligible).toLocaleString("en-US", {
-                      style: "percent",
-                      maximumFractionDigits: 1,
-                    })
-                  : "No data"}
-              </span>
-            </span>
-          ))}
-        </a>
-      </div>
+    <div className={styles.board}>
       <ul className={styles.metrics}>
         <li>
           <a href="#network">
@@ -197,7 +195,7 @@ export default function DecisionDashboard() {
             </table>
           </TableScroll>
         </details>
-        <TableScroll>
+        <TableScroll earlyFocus>
           <table className={styles.table}>
             <caption>
               Cluster gates checked {model.network.gatesChecked}
@@ -296,15 +294,18 @@ export default function DecisionDashboard() {
       >
         <h2 id="software-heading">Which builds passed?</h2>
         <p>
-          {topics.software.detail}{" "}
+          Kit and web3.js V2 tests passed on {model.software.stable.display}{" "}
+          stable builds and {model.software.preview.display} preview builds.{" "}
           <a href="/interop/#release-matrix">Compare releases</a>
         </p>
         <p>
           Tests count for {model.provenance.freshness.maxAgeDays} days as of{" "}
           {model.provenance.freshness.asOf?.slice(0, 10) ?? "an unknown date"}.
-          Direct coverage {model.readers.coverage.display}. Verified share{" "}
-          {model.readers.verified.display}. Success among tested rows{" "}
-          {model.readers.success.display}.
+          Direct tests cover {model.readers.coverage.display} eligible readers.
+          Of all eligible readers, {model.readers.verified.display} passed V2.{" "}
+          {model.sizes.kib12.readers.numerator === 1
+            ? "One reads 12 KiB."
+            : model.sizes.kib12.readers.numerator + " read 12 KiB."}
         </p>
         <details>
           <summary>Reader coverage by evidence and size</summary>
@@ -372,8 +373,7 @@ export default function DecisionDashboard() {
           <TableScroll>
             <table className={styles.table}>
               <caption>
-                Passing readers keep the scanned revision and the tested
-                artifact apart.
+                Passing readers by scanned revision and tested build.
               </caption>
               <thead>
                 <tr>
@@ -529,7 +529,7 @@ export default function DecisionDashboard() {
       >
         <h2 id="adoption-heading">What do we know about adoption?</h2>
         <p>{topics.adoption.detail}</p>
-        <TableScroll>
+        <TableScroll earlyFocus>
           <table className={styles.table}>
             <caption>Measured observations with dates and clusters.</caption>
             <thead>
