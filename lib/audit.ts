@@ -310,6 +310,8 @@ export type Repository = {
     decoder?: string;
     entry?: string;
     source_built?: boolean;
+    tested_repo?: string;
+    tested_sha?: string;
     tested_at: string;
   };
   no_reader?: { commit: string };

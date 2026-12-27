@@ -1,3 +1,4 @@
+import { readerSource, withReaderSource } from "../../../../lib/readerSource";
 import experimentalBranches from "../../../../data/experimental-branches.json";
 import { ResultsBackLink } from "../../../ResultsNavigation";
 import CopyEvidence from "./CopyEvidence";
@@ -75,6 +76,7 @@ export default async function Report(props: Props) {
     : runtimeLabels[runtimeState(repo)];
   const next = pathToMax(repo, previews).steps[0];
   const tested = repo.runtime_evidence ?? repo.library_test;
+  const reader = readerSource(repo);
   const evidence = [
     `SolPQ · ${repo.repo} · ${repo.score}/${maximum} · ${track}`,
     `Scanned ${snapshot.audit_date} · ${repo.head_sha}`,
@@ -82,6 +84,18 @@ export default async function Report(props: Props) {
     ...(tested
       ? [
           `${repo.runtime_evidence ? "Runtime test" : "Library only"} · ${tested.package}@${tested.version} · ${tested.passed}/${tested.fixtures} V2 fixtures passed on ${tested.tested_at.slice(0, 10)}`,
+        ]
+      : []),
+    ...(reader
+      ? [
+          "Pinned source build · no stable release verified",
+          (reader.tested_repo === repo.repo
+            ? "Tested reader"
+            : "Reader pinned by Cargo.lock") +
+            " · https://github.com/" +
+            reader.tested_repo +
+            "/tree/" +
+            reader.tested_sha,
         ]
       : []),
     next ? "Next check · " + next.title : "Keep the checks running in CI.",
@@ -266,7 +280,11 @@ export default async function Report(props: Props) {
           <a href="/#scoring">See how the 100-point score is formed</a>
         </div>
         <div id="pq-evidence">
-          <Evidence repo={repo} nextStepsId="next-steps" previews={previews} />
+          <Evidence
+            repo={withReaderSource(repo)}
+            nextStepsId="next-steps"
+            previews={previews}
+          />
         </div>
         {client && (
           <section id="constellation">

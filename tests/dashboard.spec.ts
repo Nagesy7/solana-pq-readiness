@@ -1,3 +1,4 @@
+import { readerPins } from "./readerPins";
 import { expect, test } from "@playwright/test";
 import snapshot from "../data/scoreboard.json";
 import sdkResults from "../compat/results.json";
@@ -569,10 +570,7 @@ test.describe("readiness dashboard", () => {
         });
         return;
       }
-      await route.fulfill({
-        contentType: "application/json",
-        body: JSON.stringify(repo),
-      });
+      await route.continue();
     });
     await row.click();
     await expect(page.getByRole("button", { name: /retry/i })).toBeVisible();
@@ -603,7 +601,7 @@ test.describe("readiness dashboard", () => {
     let requests = 0;
     await page.route(`**/evidence/${repo!.head_sha}.json`, async (route) => {
       requests += 1;
-      const body = structuredClone(repo!);
+      const body = await (await route.fetch()).json();
       if (requests === 1) {
         // Mutate an outcome byte length without changing scalar counts.
         body.runtime_evidence!.outcomes[0].bytes += 1;
@@ -701,13 +699,26 @@ test("exports one consistent snapshot and all pinned evidence", async ({
   const response = await request.get("/data.json");
   const { open_prs, closed_prs, open_prs_updated_at, ...published } = snapshot;
   const feed = await response.json();
+  const expected = published.repos.map((row) => {
+    const pin = readerPins.find(([repo]) => repo === row.repo);
+    return pin
+      ? {
+          ...row,
+          runtime_evidence: {
+            ...row.runtime_evidence,
+            tested_repo: pin[1],
+            tested_sha: pin[2],
+          },
+        }
+      : row;
+  });
   expect({
     ...feed,
     repos: feed.repos.map(({ support, ...repo }: { support: object }) => repo),
-  }).toEqual(published);
+  }).toEqual({ ...published, repos: expected });
   for (let i = 0; i < snapshot.repos.length; i += 24) {
     await Promise.all(
-      snapshot.repos.slice(i, i + 24).map(async (repo) => {
+      expected.slice(i, i + 24).map(async (repo) => {
         const evidence = await request.get(
           "/evidence/" + repo.head_sha + ".json",
         );
@@ -1041,4 +1052,30 @@ test("explains the 50/20/10/20 PQ scoring rubric and links to #scoring across su
     .click();
   await expect(page).toHaveURL(/\/#scoring$/);
   await expect(page.locator("#scoring")).toBeInViewport();
+});
+
+test("dashboard rejects a different tested dependency at the same scanned head", async ({
+  page,
+}) => {
+  const fork = snapshot.repos.find((row) => row.repo === "apfitzge/agave")!;
+  await page.route(
+    "**/evidence/" + fork.head_sha + ".json",
+    async (route) => {
+      const response = await route.fetch();
+      const json = await response.json();
+      json.runtime_evidence.tested_sha = "0".repeat(40);
+      await route.fulfill({ response, json });
+    },
+    { times: 1 },
+  );
+  await page.goto("/");
+  await page.locator("#search-input").fill(fork.repo);
+  const row = page.locator("#rows .row").first();
+  await row.click();
+  await expect(page.locator("#rows .details")).toContainText("Reopen");
+  await row.click();
+  await row.click();
+  await expect(page.locator("#rows .runtime-summary")).toContainText(
+    "Reader pinned by Cargo.lock",
+  );
 });

@@ -91,8 +91,9 @@ export default function WireBoundaries() {
           synthetic fixtures
         </a>{" "}
         use a dummy blockhash and never reach a validator. Passing 12 KiB adds
-        10 points when a stable build also passes the 8 KiB V2 runtime tests and
-        no 8 KiB cap applies. Experimental preview builds remain unscored.
+        10 points when a stable build or pinned project reader also passes the 8
+        KiB V2 runtime tests and no 8 KiB cap applies. Experimental preview
+        builds remain unscored.
       </p>
     </div>
   );

@@ -1,3 +1,4 @@
+import { withReaderSource } from "../../../lib/readerSource";
 import snapshot from "../../../data/scoreboard.json";
 export const dynamic = "force-static";
 const byFile = new Map<string, (typeof snapshot.repos)[number]>();
@@ -14,5 +15,7 @@ export async function GET(
 ) {
   const { sha } = await context.params;
   const repo = byFile.get(sha);
-  return repo ? Response.json(repo) : new Response(null, { status: 404 });
+  return repo
+    ? Response.json(withReaderSource(repo))
+    : new Response(null, { status: 404 });
 }
