@@ -29,7 +29,7 @@ class ReviewedGateTests(unittest.TestCase):
     def reviewed_file(self, rows):
         return Mock(read_text=Mock(return_value=json.dumps(rows)))
 
-    def test_unreviewed_versions_excludes_a_complete_review_and_sorts_exact_locks(self):
+    def test_unreviewed_versions_excludes_a_complete_review(self):
         with (
             patch.object(interop_retest, "REVIEWED", self.reviewed_file(self.reviewed)),
             patch.object(
@@ -38,7 +38,9 @@ class ReviewedGateTests(unittest.TestCase):
                 return_value=["1.99.0", "1.98.4", "1.70.3", "1.98.4"],
             ),
         ):
-            self.assertEqual(interop_retest.unreviewed_versions(self.target), ["1.70.3", "1.99.0"])
+            self.assertCountEqual(
+                interop_retest.unreviewed_versions(self.target), ["1.70.3", "1.99.0"]
+            )
 
     def test_unreviewed_versions_does_not_match_other_sdk_or_version(self):
         rows = self.reviewed + [
@@ -123,7 +125,11 @@ class ReviewedGateTests(unittest.TestCase):
             patch.object(interop_retest, "REVIEWED", self.reviewed_file(reviews)),
             patch.object(interop_retest, "locked_versions", return_value=["1.98.4", "1.98.2"]),
             patch.object(interop_retest, "release", return_value={}),
-            patch.object(interop_retest, "npm_latest", return_value="9.9.9"),
+            patch.object(
+                interop_retest,
+                "npm_channels",
+                return_value=[{"channel": "stable", "tag": "latest", "version": "9.9.9"}],
+            ),
             patch.object(
                 interop_retest,
                 "run_probe",

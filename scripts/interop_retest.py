@@ -16,6 +16,12 @@ TARGETS = ROOT / "data" / "interop-retest-targets.json"
 VERSION = re.compile(
     r"[0-9]+[.][0-9]+[.][0-9]+(?:-[a-zA-Z0-9-]+(?:[.][a-zA-Z0-9-]+)*)?"
 )
+# Only these registry aliases are part of the retest policy. Registry tags are
+# untrusted metadata, so arbitrary publisher-defined tags never select code.
+CHANNEL_TAGS = {
+    "pq": ("pq", "post-quantum", "quantum"),
+    "experimental": ("experimental", "next", "canary", "beta", "alpha"),
+}
 RESOLVED = ROOT / "data" / "resolved-dependencies.json"
 REVIEWED = ROOT / "data" / "reviewed-retests.json"
 RESULTS = ROOT / "compat" / "results.json"
@@ -66,11 +72,17 @@ def release(target, fetch=urlopen):
 
 
 def npm_latest(target, runner=subprocess.run):
-    """Fetch registry metadata without executing package code."""
+    """Return the registry's current stable alias without executing package code."""
+    channels = npm_channels(target, runner)
+    return next(row["version"] for row in channels if row["channel"] == "stable")
+
+
+def npm_channels(target, runner=subprocess.run):
+    """Resolve reviewed release aliases to exact versions without running package code."""
     with tempfile.TemporaryDirectory(prefix="solpq-npm-") as work:
         clean_env = minimal_env(Path(work))
         done = runner(
-            ["npm", "view", target["package"], "version", "--json"],
+            ["npm", "view", target["package"], "dist-tags", "--json"],
             cwd=work,
             text=True,
             capture_output=True,
@@ -83,10 +95,41 @@ def npm_latest(target, runner=subprocess.run):
                 target["package"], done.stderr[-200:].strip()
             )
         )
-    version = json.loads(done.stdout)
-    if not isinstance(version, str) or not VERSION.fullmatch(version):
-        raise ValueError("npm returned no version for {}".format(target["package"]))
-    return version
+    tags = json.loads(done.stdout)
+    stable = tags.get("latest") if isinstance(tags, dict) else None
+    if not isinstance(stable, str) or not VERSION.fullmatch(stable) or "-" in stable:
+        raise ValueError("npm returned no stable version for {}".format(target["package"]))
+    channels = [{"channel": "stable", "tag": "latest", "version": stable}]
+    for channel, names in CHANNEL_TAGS.items():
+        for tag in names:
+            version = tags.get(tag)
+            if isinstance(version, str) and VERSION.fullmatch(version):
+                row = {"channel": channel, "tag": tag, "version": version}
+                if row not in channels:
+                    channels.append(row)
+    return channels
+
+
+def channel_versions(target, channels):
+    """Return release roles grouped by exact version in retest priority order."""
+    stable = next(row["version"] for row in channels if row["channel"] == "stable")
+    pq = [row for row in channels if row["channel"] == "pq"]
+    experimental = [row for row in channels if row["channel"] == "experimental"]
+    ordered = [
+        {"channel": "stable", "tag": "latest", "version": stable},
+        *pq,
+        {"channel": "experimental", "tag": "pinned-preview", "version": target["preview"]},
+        {"channel": "baseline", "tag": "pinned-baseline", "version": target["baseline"]},
+        *experimental,
+    ]
+    result = {}
+    for row in ordered:
+        if not VERSION.fullmatch(row["version"]):
+            raise ValueError("release channel did not resolve an exact version")
+        result.setdefault(row["version"], []).append(
+            {"channel": row["channel"], "tag": row["tag"]}
+        )
+    return result
 
 
 def minimal_env(work):
@@ -308,7 +351,18 @@ def reviewed_index():
 
 def unreviewed_versions(target):
     reviewed = reviewed_index()
-    return sorted({v for v in locked_versions(target) if (target["package"], v) not in reviewed})
+    versions = {
+        v
+        for v in locked_versions(target)
+        if (target["package"], v) not in reviewed
+    }
+    # A version only becomes a downstream lead through a current exact lock.
+    # Retest the most widely used, unambiguous locks before archival versions.
+    def priority(version):
+        leads = exact_retest_leads(target, version)
+        return (-len(leads), -sum(lead["status"] == "single" for lead in leads), version)
+
+    return sorted(versions, key=priority)
 
 
 def validate_run(target, version, run):
@@ -395,16 +449,27 @@ def result(target, versions, fetch=urlopen, runner=subprocess.run, release_info=
     )
     if not latest_version:
         raise ValueError("release metadata does not contain a package version")
-    requested = list(
-        dict.fromkeys(
-            versions + [latest_version, target["baseline"], target["preview"]]
-        )
+    channels = latest.get("channels", [])
+    by_version = (
+        channel_versions(target, channels)
+        if channels
+        else {
+            latest_version: [{"channel": "stable", "tag": "latest"}],
+            target["preview"]: [{"channel": "experimental", "tag": "pinned-preview"}],
+            target["baseline"]: [{"channel": "baseline", "tag": "pinned-baseline"}],
+        }
     )
+    # P0 release channels are first. Explicit lockfile selection remains
+    # available for adoption evidence and cannot displace the current channels.
+    requested = list(dict.fromkeys([*by_version, *versions]))
     reviews = reviewed_index()
     formats = fixture_contract()
     runs = [run_probe(target, version, runner) for version in requested]
     for run in runs:
         run["exact_retest_leads"] = exact_retest_leads(target, run["version"])
+        run["channels"] = by_version.get(
+            run["version"], [{"channel": "locked", "tag": "exact"}]
+        )
     baseline = next(run for run in runs if run["version"] == target["baseline"])
     incomplete = [run["version"] for run in runs if not run.get("complete", False)]
     regressions = []
@@ -415,9 +480,15 @@ def result(target, versions, fetch=urlopen, runner=subprocess.run, release_info=
         prior = reviewed_passes(target, version) | reviews.get(
             (target["package"], version), set()
         )
-        if version == target["preview"]:
+        labels = {row["channel"] for row in by_version.get(version, [])}
+        # A canary, next, alpha or beta tag alone makes no PQ support claim.
+        # Always protect the exact build's previously reviewed passes.
+        preview_tag = any(row["tag"] == "experimental" for row in by_version.get(version, []))
+        if version == target["preview"] or (
+            "stable" not in labels and ("pq" in labels or preview_tag)
+        ):
             expected = expected_passes(target) | prior
-            comparison = "preview"
+            comparison = "pq" if "pq" in labels else "experimental"
         else:
             expected = (
                 expected_passes(target, "baseline")
@@ -426,7 +497,13 @@ def result(target, versions, fetch=urlopen, runner=subprocess.run, release_info=
             )
             comparison = (
                 "stable"
-                if version in (latest_version, target["baseline"])
+                if "stable" in labels or "baseline" in labels
+                else "pq"
+                if "pq" in labels
+                else "experimental"
+                if "experimental" in labels
+                else "locked"
+                if version in versions
                 else "requested"
             )
         for transaction in sorted(expected - passed_fixtures(run)):
@@ -503,7 +580,12 @@ def main():
         except (OSError, ValueError, KeyError):
             latest = {"warning": "GitHub release metadata unavailable"}
         try:
-            latest["npm_version"] = npm_latest(target)
+            latest["channels"] = npm_channels(target)
+            latest["npm_version"] = next(
+                row["version"]
+                for row in latest["channels"]
+                if row["channel"] == "stable"
+            )
         except (OSError, ValueError, subprocess.TimeoutExpired) as error:
             report["runs"].append(
                 {
