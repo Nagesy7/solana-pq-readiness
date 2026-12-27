@@ -140,6 +140,19 @@ test("a smaller batch changes coverage even when individual results match", () =
   expect(unchangedRun(group.slice(0, 1), older)).toBe(false);
   expect(unchangedRun(group.slice(0, 1), [...group, ...older])).toBe(true);
   expect(unchangedRun(group.slice(0, 1), [...group, older[0]])).toBe(false);
+  const corrected = {
+    ...group[0],
+    testedAt: "2025-01-03T00:00:00Z",
+    outcomes: group[0].outcomes.map((row, i) =>
+      i === 0
+        ? { ...row, result: row.result === "passed" ? "failed" : "passed" }
+        : row,
+    ),
+  };
+  expect(unchangedRun([corrected], [...group, ...older])).toBe(false);
+  expect(unchangedRun([corrected], [corrected, ...group, ...older])).toBe(
+    false,
+  );
 });
 test("archived SDK aliases find the dated batch", async ({ page }) => {
   const r = reviewedRetests[0];

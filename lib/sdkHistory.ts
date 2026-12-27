@@ -36,7 +36,12 @@ export function unchangedRun(group: Observation[], history: Observation[]) {
   const recorded = history.filter(
     (row) => row.sdk === first.sdk && row.runId === first.runId,
   );
-  const batch = recorded.length ? recorded : group;
+  // History is newest first. Current rows take priority over older attempts.
+  const byVersion = new Map<string, Observation>();
+  for (const row of [...group, ...recorded]) {
+    if (!byVersion.has(row.version)) byVersion.set(row.version, row);
+  }
+  const batch = [...byVersion.values()];
   const older = history.filter(
     (old) =>
       old.sdk === first.sdk &&
