@@ -371,3 +371,20 @@ From `replay/laserstream`, run `node --import tsx src/token-volume.ts --fetch` t
 Each measured non-vote transaction with a direct Token-2022 instruction counts once, even if it calls the program several times. Other programs can share attribution. The model assigns every signer a 3,734-byte ML-DSA-44 slot. `successfulOver12288` counts transactions that succeeded originally and exceed 12 KiB in the model. Execution outcomes predate the simulation. These selected blocks cannot establish program responsibility, signer roles or mainnet prevalence.
 
 Of 1,139 direct transactions in the ten busiest blocks, 196 exceeded the modeled limit. Seven signers appeared in 190 of those 196. The ten comparison blocks had 10 modeled overflows among 919 direct transactions and no seven-signer transactions. All 206 modeled overflows originally executed successfully.
+
+### Did seven-signer transactions recur?
+
+We replayed the same twenty blocks and twenty more from the next 3,000 slots (486455000 through 486457999). The later Helius LaserStream window contained 44,316 measured transactions with a direct Token-2022 instruction. Of those, 3,084 exceeded the modeled 12 KiB limit. Only the twenty selected blocks in each window received the signer and instruction analysis.
+
+| Window and group | Direct transactions | Over 12 KiB | Seven signers over 12 KiB | Four signers over 12 KiB |
+| --- | ---: | ---: | ---: | ---: |
+| Earlier busiest | 1,139 | 196 | 190 | 0 |
+| Earlier comparison | 919 | 10 | 0 | 8 |
+| Later busiest | 1,079 | 236 | 0 | 232 |
+| Later comparison | 616 | 129 | 0 | 123 |
+
+Two earlier blocks accounted for all 190 seven-signer transactions. Nine later blocks accounted for 355 four-signer overflows. All 355 originally succeeded. Their first direct Token-2022 instruction started with byte 8 in 343 cases and byte 15 in 12. The tag alone cannot establish what the other instructions did or which signer roles were necessary.
+
+The follow-up used [the same selection function](https://github.com/0xNyk/solana-pq-readiness/blob/80cfcfa3e18ad4da0d0e60f93bdbb96396f8d9d6/scripts/token_holdout.py) on a separate contiguous slot range. To reproduce selection, read the journal's ordered JSON results for those slots and pass them to `select_pairs(rows, 10)`. Only direct measured transaction count, non-vote count, observed compute and slot enter selection. The two windows differ in length, and the later pairs differ by as many as 95 direct transactions. These are descriptive comparisons of selected blocks.
+
+Run `node --import tsx src/token-recurrence.ts --fetch` from `replay/laserstream`, or replace `--fetch` with a directory of all forty saved block results. Compare stdout with [the pinned recurrence report](token-recurrence.json). The replay verifies both ordered pair digests before requests and checks every finalized blockhash and direct transaction and overflow count. The first direct tag is -1 when instruction data is empty.

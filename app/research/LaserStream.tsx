@@ -5,6 +5,7 @@ import study from "../../public/mainnet-week.json";
 import coverage from "../../public/stream-coverage.json";
 import snapshot from "../../public/laserstream.json";
 import { source } from "../../lib/site";
+import TokenRecurrence from "./TokenRecurrence";
 import Kpi from "../reports/Kpi";
 import TableScroll from "../TableScroll";
 import { ProviderByline } from "./Providers";
@@ -469,6 +470,7 @@ export default function LaserStream() {
         </div>
       </section>
       <div className={`replay-section bench-section ${s.root}`}>
+        <TokenRecurrence />
         <ProgramRanking
           samples={[
             ...(sameWindow ? [day] : [day, week]).map((w, i) => ({

@@ -6,9 +6,9 @@ import { setTimeout as sleep } from "node:timers/promises";
 import { pathToFileURL } from "node:url";
 import { CAP_12K, measureTx, type TxRow } from "./model.ts";
 import { transactionInput } from "./rpc.ts";
-import { publicBlock } from "./token-peaks.ts";
+import { firstTokenTag, publicBlock } from "./token-peaks.ts";
 
-type Pin = {
+export type Pin = {
   slot: number;
   blockhash: string;
   measured: number;
@@ -53,20 +53,24 @@ export function summarize(rows: Observation[], maxSigners: number) {
   };
 }
 
-export async function replay(
+export type Tagged = Observation & { slot: number; tag: number };
+
+export async function collectWindow(
   pairs: Record<Group, Pin>[],
   load: typeof publicBlock,
+  first: number,
+  last: number,
 ) {
   assert.equal(pairs.length, 10);
   const seen = new Set<number>();
-  const groups: Record<Group, Observation[]> = { top: [], peer: [] };
+  const groups: Record<Group, Tagged[]> = { top: [], peer: [] };
   for (const pair of pairs) {
     for (const group of ["top", "peer"] as const) {
       const pin = pair[group];
       assert(
         Number.isSafeInteger(pin.slot) &&
-          pin.slot >= 486440000 &&
-          pin.slot <= 486454999 &&
+          pin.slot >= first &&
+          pin.slot <= last &&
           !seen.has(pin.slot),
         "invalid volume slot",
       );
@@ -83,9 +87,17 @@ export async function replay(
       seen.add(pin.slot);
       const block = await load(pin.slot);
       assert.equal(block.blockhash, pin.blockhash, "finalized block mismatch");
-      const rows = block.transactions.flatMap((raw, i) =>
-        observe(measureTx(i, transactionInput(raw, pin.slot), "instructions")),
-      );
+      const rows = block.transactions.flatMap((raw, i) => {
+        const tx = transactionInput(raw, pin.slot);
+        return observe(measureTx(i, tx, "instructions")).map((row) => {
+          const tag = firstTokenTag(tx);
+          assert(
+            tag !== undefined,
+            "direct transaction missing Token-2022 instruction",
+          );
+          return { ...row, slot: pin.slot, tag };
+        });
+      });
       assert.equal(rows.length, pin.measured, "direct measurement mismatch");
       assert.equal(
         rows.filter((r) => r.over).length,
@@ -95,6 +107,14 @@ export async function replay(
       groups[group].push(...rows);
     }
   }
+  return groups;
+}
+
+export async function replay(
+  pairs: Record<Group, Pin>[],
+  load: typeof publicBlock,
+) {
+  const groups = await collectWindow(pairs, load, 486440000, 486454999);
   const max = Math.max(
     ...groups.top.map((r) => r.signers),
     ...groups.peer.map((r) => r.signers),
