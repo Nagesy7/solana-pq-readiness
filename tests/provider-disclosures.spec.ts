@@ -1,6 +1,7 @@
 import { test, expect } from "@playwright/test";
 import {
   featuredCredit,
+  researchSupporters,
   registerProviders,
   describeSupport,
   supportPhase,
@@ -228,4 +229,79 @@ test("registry rejects extra private fields before publishing", () => {
       /Unexpected field/,
     );
   }
+});
+
+test("homepage groups active contributions and retires logos with the last eligible study", () => {
+  const base = registry.providers[0];
+  const service = base.services[0];
+  const start = "2026-01-01";
+  const end = "2026-02-01T00:00:00Z";
+  const example = (id: string, support: string, archived = false) => ({
+    ...base,
+    id,
+    name: id,
+    logo: "/providers/" + id + ".svg",
+    agreements: [{ id: "trial", startedOn: start, endsAt: end }],
+    services: [1, 2].map((n) => ({
+      ...service,
+      id: id + n,
+      dataset: "/" + id + n + ".json",
+      agreement: "trial",
+      archived,
+      support,
+    })),
+  });
+  const fixtures = registerProviders({
+    providers: [
+      example("one", "complimentary"),
+      example("two", "sponsored"),
+      example("archive", "complimentary", true),
+      example("purchase", "self-funded"),
+    ],
+  });
+  expect(researchSupporters(fixtures, null)).toEqual([]);
+  expect(researchSupporters(fixtures, Date.parse(start) - 1)).toEqual([]);
+  const active = researchSupporters(fixtures, Date.parse(start));
+  expect(active.map((p) => p.id)).toEqual(["one", "two"]);
+  expect(active[0].labels).toEqual(["Complimentary infrastructure access"]);
+  expect(active[1].labels).toEqual(["Research sponsored by two"]);
+  expect(researchSupporters(fixtures, Date.parse(end))).toEqual([]);
+});
+
+test("homepage names research supporters below the hero and links to disclosures", async ({
+  page,
+}) => {
+  const now = Date.now();
+  await page.clock.setFixedTime(new Date(now));
+  await page.goto("/");
+  const strip = page.getByRole("complementary", { name: "Research support" });
+  const active = researchSupporters(providers, now);
+  if (!active.length) {
+    await expect(strip).toHaveCount(0);
+    return;
+  }
+  await expect(
+    page.locator('.hero + aside[aria-label="Research support"]'),
+  ).toBeVisible();
+  await expect(strip.locator("img")).toHaveCount(active.length);
+  for (const provider of active) {
+    const link = strip.getByRole("link", { name: provider.name, exact: true });
+    await expect(link).toHaveAttribute("href", provider.url);
+    const logo = link.locator("img");
+    await expect(logo).toHaveAttribute("src", provider.logo);
+    await expect
+      .poll(() => logo.evaluate((img: HTMLImageElement) => img.naturalWidth))
+      .toBeGreaterThan(0);
+    for (const text of provider.labels)
+      await expect(link.locator("..")).toContainText(text);
+  }
+  for (const width of [320, 390, 641, 832, 1440]) {
+    await page.setViewportSize({ width, height: 800 });
+    expect(await strip.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(
+      true,
+    );
+  }
+  await strip.getByRole("link", { name: "Support details" }).click();
+  await expect(page).toHaveURL(/\/research\/#data-providers$/);
+  await expect(page.locator("#data-providers")).toBeInViewport();
 });

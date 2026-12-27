@@ -10,6 +10,7 @@ import { checks, summarize } from "../lib/audit";
 import SiteHeader from "./SiteHeader";
 import SiteFooter from "./SiteFooter";
 import Overview from "./Overview";
+import ResearchSupport from "./ResearchSupport";
 
 import ConstellationDataset from "./constellation/Dataset";
 import Dashboard from "./Dashboard";
@@ -53,6 +54,7 @@ function Intro() {
       />
       <ConstellationDataset />
       <Overview rows={rows} version={version} date={date} />
+      <ResearchSupport />
       <Summary />
       <Metrics />
       <Findings />
