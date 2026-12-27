@@ -105,6 +105,9 @@ def rules(index, facts):
 
 def propositions(index, row):
     con = index == "constellation"
+    # Averages and public counts exclude rows by marker presence, even for False.
+    if "no_client" in row and (not con or row["no_client"] is not True):
+        raise ValueError("Client marker must be absent or true on Constellation only")
     signals = {
         "PASS": ".full",
         "PARTIAL": ".partialMatch",

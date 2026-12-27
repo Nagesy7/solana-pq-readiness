@@ -92,6 +92,20 @@ const tx = new TransactionMessage().setTransactionMessageFeePayerSigner(owner);
             "index": index,
         }
 
+    def test_average_exclusions_require_canonical_client_markers(self):
+        silent = self._constellation_row("fn noop() {}")
+        self.assertIs(silent["no_client"], True)
+        verifier.propositions("constellation", silent)
+        for index, reader in (
+            ("scoreboard", self._scoreboard_row()),
+            ("constellation", self._constellation_row()),
+        ):
+            verifier.propositions(index, reader)
+            for marker in (False, True, None, 0):
+                with self.subTest(index=index, marker=marker):
+                    with self.assertRaisesRegex(ValueError, "Client marker"):
+                        verifier.propositions(index, {**reader, "no_client": marker})
+
     def test_verifies_real_scoreboard_scanner_output(self):
         snapshot = self._snapshot(self._scoreboard_row(), "scoreboard")
         verifier.verify_snapshot("scoreboard", snapshot)
