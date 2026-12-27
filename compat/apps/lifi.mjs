@@ -158,7 +158,7 @@ function variant(id, base, name, expected, wires) {
   }));
 }
 
-async function sourceFiles(sourceDir) {
+export async function sourceFiles(sourceDir) {
   await Promise.all(
     Object.entries(paths).map(async ([name, path]) => {
       const source = await readPinnedSource({
@@ -168,6 +168,16 @@ async function sourceFiles(sourceDir) {
       });
       verifySource(name, source.toString());
     }),
+  );
+}
+
+export function experimentalReader(wires) {
+  return variant(
+    "experimental",
+    "../js/package.json",
+    "kit-experimental",
+    "8.7.0-experimental-20261222145545",
+    wires,
   );
 }
 
@@ -185,16 +195,7 @@ async function main() {
   const variants = [
     await variant("locked", "./package.json", "@solana/kit", "8.6.0", wires),
   ];
-  if (values.compare)
-    variants.push(
-      await variant(
-        "experimental",
-        "../js/package.json",
-        "kit-experimental",
-        "8.7.0-experimental-20261222145545",
-        wires,
-      ),
-    );
+  if (values.compare) variants.push(await experimentalReader(wires));
   const report = {
     schemaVersion: 1,
     repo,

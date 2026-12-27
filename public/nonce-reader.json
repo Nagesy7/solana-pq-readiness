@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "repo": "lifinance/sdk",
+  "commit": "5c3823be2ad349f27dc52d501e05dab63f835a2f",
+  "sdk": "@solana/kit",
+  "version": "8.7.0-experimental-20261222145545",
+  "scope": "Selected Kit calls from the pinned LI.FI reader on three synthetic TxV2 messages. No wallet, validator, nonce account or RPC was used.",
+  "shapes": [
+    {
+      "authority": "none",
+      "bytes": 3890,
+      "lifetime": "blockhash",
+      "wireRoundTrip": true,
+      "hexadecimal64": true
+    },
+    {
+      "authority": "fee-payer",
+      "bytes": 3965,
+      "lifetime": "nonce",
+      "wireRoundTrip": true,
+      "hexadecimal64": true
+    },
+    {
+      "authority": "separate",
+      "bytes": 7731,
+      "lifetime": "nonce",
+      "wireRoundTrip": true,
+      "hexadecimal64": true
+    }
+  ]
+}

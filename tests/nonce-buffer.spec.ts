@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import reader from "../public/nonce-reader.json";
 import report from "../public/nonce-buffer.json";
 import {
   assertSyntheticNonceLayout,
@@ -82,4 +83,21 @@ test("regenerates the public nonce fixture and rejects malformed layouts", async
   expect(() =>
     assertSyntheticNonceLayout(message([advance(false), transfer])),
   ).toThrow(/writable/);
+});
+
+test("Kit lifetime results match each published nonce buffer", async ({
+  request,
+}) => {
+  expect(await (await request.get("/nonce-reader.json")).json()).toEqual(
+    reader,
+  );
+  expect(reader.shapes).toEqual(
+    report.shapes.map(({ authority, wireBytes }) => ({
+      authority,
+      bytes: wireBytes,
+      lifetime: authority === "none" ? "blockhash" : "nonce",
+      wireRoundTrip: true,
+      hexadecimal64: true,
+    })),
+  );
 });

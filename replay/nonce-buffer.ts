@@ -98,7 +98,7 @@ async function shape(
   name: string,
   useNonce: boolean,
   separateAuthority: boolean,
-): Promise<Shape> {
+): Promise<Shape & { wire: Uint8Array }> {
   const payer = MlDsa44Signer.generate();
   const authority = separateAuthority ? MlDsa44Signer.generate() : payer;
   const instructions = useNonce
@@ -155,6 +155,7 @@ async function shape(
   if (!verified) throw Error("Synthetic ML-DSA-44 signature did not verify");
   return {
     name,
+    wire: signed.wireBytes,
     authority: useNonce
       ? separateAuthority
         ? "separate"
@@ -172,12 +173,16 @@ async function shape(
   };
 }
 
-export async function nonceBufferReport() {
-  const shapes = await Promise.all([
+export function nonceFixtures() {
+  return Promise.all([
     shape("recent-hash / one ML-DSA-44 signer", false, false),
     shape("durable-nonce / fee payer is authority", true, false),
     shape("durable-nonce / separate ML-DSA-44 authority", true, true),
   ]);
+}
+
+export async function nonceBufferReport() {
+  const shapes = (await nonceFixtures()).map(({ wire, ...shape }) => shape);
   return {
     schemaVersion: 1,
     source: "SolPQ offline TxV2 reference implementation",
