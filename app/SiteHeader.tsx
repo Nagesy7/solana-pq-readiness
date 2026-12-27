@@ -100,10 +100,12 @@ export default function SiteHeader({
         <a
           className={styles.brand}
           href="/"
-          aria-label={"solpq.xyz, " + siteName}
+          aria-label={"solpq.xyz, " + siteName + " by Vardek"}
         >
           <Mark size={30} />
-          <span>solpq.xyz</span>
+          <span>
+            solpq.xyz<small>by Vardek</small>
+          </span>
         </a>
         <span className={styles.context}>{label}</span>
         <nav className={styles.indexes} aria-label="Readiness indexes">

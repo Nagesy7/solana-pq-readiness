@@ -1,24 +1,27 @@
 footer.footer {
   display: block;
-  width: var(--page-width);
-  margin: var(--space-12) auto 0;
-  border-top: 1px solid var(--control);
+  width: 100%;
+  margin: var(--space-20) auto 0;
+  border-top: 1px solid var(--line);
   padding: 0 0 max(var(--space-6), env(safe-area-inset-bottom));
-  font: 400 var(--text-label)/1.45 var(--ui-font);
+  font: 400 var(--text-label)/1.5 var(--ui-font);
   color: var(--muted);
   container: footer / inline-size;
 }
+.footer > * {
+  width: var(--page-width);
+  margin-inline: auto;
+}
 .directory {
   display: grid;
-  grid-template-columns: 1.75fr repeat(4, minmax(0, 1fr));
-  padding-block: var(--space-8);
+  grid-template-columns: 2.45fr repeat(5, minmax(0, 1fr));
+  padding-block: clamp(var(--space-12), 7vw, var(--space-24));
   gap: var(--space-6);
 }
 .footer a {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
-  width: fit-content;
   max-width: 100%;
   min-height: var(--target);
   color: var(--soft);
@@ -30,120 +33,155 @@ footer.footer {
   text-decoration: underline;
   text-underline-offset: 5px;
 }
-.footer a svg {
+.footer svg {
   flex: none;
-}
-.footer .brand {
-  font-size: var(--text-title);
-  color: var(--ink);
-  letter-spacing: -0.05em;
-  font-weight: 600;
 }
 .identity p {
-  max-width: 28ch;
-  margin: var(--space-3) 0;
+  margin: 0;
+}
+.identity p:not([class]) {
+  max-width: 32ch;
+  font-size: var(--text-body);
   color: var(--muted);
-  font: inherit;
+}
+.eyebrow,
+.directory strong,
+.footer .snapshot {
+  color: var(--muted);
+  font: 400 var(--text-caption)/1.5 var(--mono-font);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.identity .statement {
+  margin-block: var(--space-6);
+  font-size: clamp(2.125rem, 3.45vw, 3.125rem);
+  line-height: 1.04;
+  letter-spacing: -0.065em;
+  color: var(--ink);
 }
 .footer .start {
+  margin-top: var(--space-5);
   color: var(--ink);
-  padding-inline: var(--space-3);
-  border: 1px solid var(--control);
-  border-radius: var(--action-radius);
-  font-weight: 550;
+  gap: var(--space-5);
+  font-size: var(--text-body);
+  border-bottom: 1px solid var(--lattice);
 }
-.footer .start:hover,
-.footer .top:hover {
-  background: var(--raised);
-  border-color: var(--lattice);
+.footer .start:is(:hover, :focus-visible) {
+  border-color: currentColor;
   text-decoration: none;
-}
-.directory a[aria-current]::after {
-  content: "";
-  width: 6px;
-  height: 6px;
-  flex: none;
-  border-radius: 50%;
-  background: var(--mint);
 }
 .directory nav {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   min-width: 0;
+  gap: var(--space-1);
 }
 .directory strong {
-  display: flex;
-  align-items: center;
-  min-height: var(--target);
-  color: var(--muted);
-  font: 500 var(--text-caption)/1.4 var(--mono-font);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  overflow-wrap: anywhere;
+  margin-bottom: var(--space-3);
 }
-.base,
-.base nav {
+.footer .lockup {
+  display: block;
+  border-block: 1px solid var(--line);
+  padding-block: clamp(var(--space-6), 3vw, var(--space-12));
+}
+.lockup img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.footer .snapshot {
   display: flex;
-  align-items: center;
-  gap: 0 var(--space-6);
   flex-wrap: wrap;
+  gap: 0 var(--space-2);
+  margin-top: var(--space-2);
+  padding-block: var(--space-3);
+  border-top: 1px solid var(--line);
+}
+.snapshot span + span::before {
+  content: "· ";
 }
 .base {
+  display: flex;
   justify-content: space-between;
-  padding-top: var(--space-4);
-  border-top: 1px solid var(--line);
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 var(--space-4);
   font-size: var(--text-data);
 }
-.footer .top {
-  color: var(--ink);
+.base small {
+  font: inherit;
 }
-@container footer (width < 59rem) {
+.base a {
+  color: inherit;
+}
+@container footer (width < 76rem) {
   .directory {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: var(--space-4);
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: var(--space-10) var(--space-4);
   }
   .identity {
     grid-column: 1/-1;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-5);
-  }
-  .identity p {
-    max-width: 40ch;
   }
 }
-@container footer (width < 38rem) {
+@container footer (50rem <= width < 76rem) {
+  .identity {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: center;
+    gap: var(--space-4);
+  }
+  .eyebrow {
+    grid-column: 1 / -1;
+  }
+  .identity .statement,
+  .footer .start {
+    margin: 0;
+  }
+  .footer .start {
+    justify-self: end;
+  }
+}
+@container footer (width < 50rem) {
+  .directory {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@container footer (width < 32rem) {
   .directory {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    padding-block: var(--space-5);
+    gap: var(--space-7) var(--space-3);
   }
-  .identity {
-    display: block;
-    border-bottom: 1px solid var(--line);
-    padding-bottom: var(--space-3);
-  }
-  .identity p {
-    margin: var(--space-2) 0;
-  }
-  .base nav {
+  .directory nav:last-child {
+    grid-column: 1 / -1;
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    width: 100%;
-    gap: 0 var(--space-4);
+    grid-template-columns: inherit;
+    column-gap: var(--space-3);
   }
-  .footer .top {
+  .directory nav:last-child strong {
+    grid-column: 1 / -1;
+  }
+  .directory strong {
+    margin-bottom: var(--space-1);
+  }
+  .footer .snapshot {
+    display: grid;
+    grid-template-columns: 1fr auto;
+  }
+  .snapshot span + span::before {
+    content: none;
+  }
+  .snapshot svg {
+    grid-area: 1 / 2 / 3;
+  }
+  .base .top {
     justify-content: center;
     width: 100%;
-    margin-top: var(--space-3);
-    border: 1px solid var(--control);
-    border-radius: var(--action-radius);
+    border-top: 1px solid var(--line);
   }
 }
-@container footer (width < 17rem) {
-  .directory,
-  .base nav {
+@container footer (width < 19rem) {
+  .directory {
     grid-template-columns: minmax(0, 1fr);
   }
 }

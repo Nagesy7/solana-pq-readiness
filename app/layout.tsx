@@ -22,6 +22,7 @@ const geistMono = localFont({
 export const viewport = { themeColor: "#000000" };
 
 export const metadata: Metadata = {
+  publisher: "Vardek",
   metadataBase: new URL(origin),
   referrer: "no-referrer",
   robots:
