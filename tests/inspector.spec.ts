@@ -301,6 +301,27 @@ test("block capacity follows the chosen data limit", async ({ page }) => {
   await expect(row.getByRole("cell").last()).toContainText(
     cell("agave-proposed"),
   );
+
+  const computeLimit = section.getByRole("combobox", { name: "Compute limit" });
+  await expect(computeLimit).toBeVisible();
+  await computeLimit.selectOption({ label: "80M compute units" });
+  await expect(section.locator("output")).toContainText("80M");
+  await expect(section.locator("output")).toContainText("ML-DSA-44");
+  await expect(section.locator("output")).toContainText(
+    Math.round(kept["agave-proposed"][3]) + "%",
+  );
+  await plot.hover({ position: { x: 8, y: 120 } });
+  await expect(computeLimit).toHaveValue("3");
+  await computeLimit.hover();
+  await expect(tip).toBeHidden();
+  await computeLimit.focus();
+  await page.keyboard.press("ArrowDown");
+  await expect(section.locator("output strong")).toHaveText("90M");
+  await page.setViewportSize({ width: 320, height: 900 });
+  await expect(computeLimit).toBeVisible();
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(320);
 });
 
 test("prices size the way the Python fee model does", async ({ page }) => {
