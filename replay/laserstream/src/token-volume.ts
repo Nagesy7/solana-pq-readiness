@@ -60,6 +60,11 @@ export async function collectWindow(
   load: typeof publicBlock,
   first: number,
   last: number,
+  onOverflow?: (
+    group: Group,
+    input: ReturnType<typeof transactionInput>,
+    measured: TxRow,
+  ) => void,
 ) {
   assert.equal(pairs.length, 10);
   const seen = new Set<number>();
@@ -89,7 +94,9 @@ export async function collectWindow(
       assert.equal(block.blockhash, pin.blockhash, "finalized block mismatch");
       const rows = block.transactions.flatMap((raw, i) => {
         const tx = transactionInput(raw, pin.slot);
-        return observe(measureTx(i, tx, "instructions")).map((row) => {
+        const measured = measureTx(i, tx, "instructions");
+        return observe(measured).map((row) => {
+          if (row.over && measured) onOverflow?.(group, tx, measured);
           const tag = firstTokenTag(tx);
           assert(
             tag !== undefined,

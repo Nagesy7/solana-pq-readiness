@@ -372,3 +372,18 @@ Two earlier blocks accounted for all 190 seven-signer transactions. Nine later b
 The follow-up used [the same selection function](https://github.com/0xNyk/solana-pq-readiness/blob/80cfcfa3e18ad4da0d0e60f93bdbb96396f8d9d6/scripts/token_holdout.py) on a separate contiguous slot range. To reproduce selection, read the journal's ordered JSON results for those slots and pass them to `select_pairs(rows, 10)`. Only direct measured transaction count, non-vote count, observed compute and slot enter selection. The two windows differ in length, and the later pairs differ by as many as 95 direct transactions. These are descriptive comparisons of selected blocks.
 
 Run `node --import tsx src/token-recurrence.ts --fetch` from `replay/laserstream`, or replace `--fetch` with a directory of all forty saved block results. Compare stdout with [the pinned recurrence report](token-recurrence.json). The replay verifies both ordered pair digests before requests and checks every finalized blockhash and direct transaction and overflow count. The first direct tag is -1 when instruction data is empty.
+
+### How many PQ signatures fit when every signer stays?
+
+The [signer placement replay](token-placement.json) examines the 571 direct Token-2022 transactions above the modeled 12 KiB limit in the forty selected blocks. With the rebuilt message unchanged, each ML-DSA-44 signer takes 3,734 bytes and each remaining Ed25519 signer takes 65 bytes. The table counts transactions by the maximum number of PQ signers that fit.
+
+| Wire limit | One PQ signer | Two PQ signers | Three PQ signers |
+| --- | ---: | ---: | ---: |
+| 8 KiB | 549 | 22 | 0 |
+| 12 KiB | 0 | 15 | 556 |
+
+We checked the third account in direct [Token-2022 Burn, CloseAccount and BurnChecked instructions](https://github.com/solana-program/token-2022/blob/main/interface/src/instruction.rs). The check requires the expected instruction data length and at least three accounts. That position counts only if it points to a required transaction signer. Each signer counts at most once per transaction, even if several instructions reference it. The fee payer counts separately.
+
+Of 571 transactions, 567 had at least one of these layouts. In 539, every non-payer signer appeared in a checked authority position. The other transactions may use different layouts or roles. This structural check cannot tell whether an instruction ran, whether authority checks passed, or whether any signer could safely be replaced. The byte model does not establish validator acceptance.
+
+From `replay/laserstream`, run `node --import tsx src/token-placement.ts --fetch` or replace `--fetch` with the directory of forty saved block results. Compare stdout with `token-placement.json`. Both replays use the same frozen pairs, blockhashes and count checks.

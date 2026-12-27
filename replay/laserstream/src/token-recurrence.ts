@@ -56,7 +56,10 @@ export function verifyFollowup(pairs: Pair[]) {
   );
 }
 
-async function main() {
+export async function replayWindows(
+  earlierVisitor?: Parameters<typeof collectWindow>[4],
+  laterVisitor?: Parameters<typeof collectWindow>[4],
+) {
   const args = process.argv.slice(2);
   assert(
     args.length === 1 && args[0],
@@ -78,8 +81,25 @@ async function main() {
     if (requests++) await sleep(3500);
     return publicBlock(slot);
   };
-  const earlier = await collectWindow(prior, load, 486440000, 486454999);
-  const later = await collectWindow(pairs, load, 486455000, 486457999);
+  const earlier = await collectWindow(
+    prior,
+    load,
+    486440000,
+    486454999,
+    earlierVisitor,
+  );
+  const later = await collectWindow(
+    pairs,
+    load,
+    486455000,
+    486457999,
+    laterVisitor,
+  );
+  return { prior, pairs, earlier, later };
+}
+
+async function main() {
+  const { prior, pairs, earlier, later } = await replayWindows();
   const max = Math.max(
     7,
     ...[earlier, later].flatMap((g) =>
