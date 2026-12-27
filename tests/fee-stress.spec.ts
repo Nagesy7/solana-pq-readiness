@@ -58,3 +58,20 @@ test("mobile constrained fee replay exposes the fixed scope and evidence", async
     320,
   );
 });
+
+test("order sensitivity preserves the sign of the cap delta", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 820 });
+  await page.goto("/research/#fee-order");
+  const chart = page.locator("#fee-order");
+  await expect(chart).toContainText("778 fewer");
+  await expect(chart).toContainText("-946");
+  await chart.getByRole("button", { name: "50%", exact: true }).click();
+  await expect(chart).toContainText("922 more");
+  await expect(chart).toContainText("+924");
+  await expect(chart).toContainText("+0.066673289 SOL");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    320,
+  );
+});

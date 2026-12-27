@@ -80,6 +80,38 @@
           "support": "complimentary",
           "archived": true,
           "agreement": "benchmark-access"
+        },
+        {
+          "id": "token-cohorts",
+          "name": "Token-2022 transaction mix",
+          "coverage": "tokenCohorts",
+          "href": "#token-cohorts",
+          "dataset": "/token-cohorts.json",
+          "source": "Helius JSON-RPC",
+          "support": "complimentary",
+          "agreement": "benchmark-access"
+        },
+        {
+          "id": "peak-byte-pressure",
+          "name": "15-minute pressure windows",
+          "coverage": "peakPressure",
+          "href": "#peak-byte-pressure",
+          "credit": "Powered by Helius LaserStream",
+          "creditUrl": "https://www.helius.dev/laserstream",
+          "dataset": "/peak-byte-pressure.json",
+          "source": "Helius LaserStream",
+          "support": "complimentary",
+          "agreement": "benchmark-access"
+        },
+        {
+          "id": "fee-order",
+          "name": "Transaction ordering",
+          "coverage": "feeOrder",
+          "href": "#fee-order",
+          "dataset": "/fee-order.json",
+          "source": "Helius JSON-RPC",
+          "support": "complimentary",
+          "agreement": "benchmark-access"
         }
       ],
       "agreements": [

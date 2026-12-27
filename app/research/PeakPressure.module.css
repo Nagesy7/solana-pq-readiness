@@ -1,0 +1,234 @@
+.root {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.panel {
+  padding: clamp(12px, 3vw, 24px);
+  margin-top: 20px;
+  border: 1px solid var(--control);
+  border-radius: var(--panel-radius);
+  background: var(--chart-panel);
+}
+.toolbar,
+.settings,
+.actions,
+.readout,
+.switch {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.toolbar,
+.actions,
+.readout {
+  justify-content: space-between;
+}
+.settings,
+.actions,
+.readout,
+.details dt,
+.note {
+  font-size: var(--text-label);
+  color: var(--soft);
+}
+.switch {
+  gap: 0;
+  flex-wrap: nowrap;
+  border: 1px solid var(--control);
+  border-radius: var(--action-radius);
+}
+.root button {
+  min-height: 44px;
+  min-width: 44px;
+  background: transparent;
+  color: var(--soft);
+  border: 0;
+  cursor: pointer;
+  font: inherit;
+  font-size: var(--text-label);
+  padding: 4px 12px;
+  border-radius: 4px;
+}
+.root button:hover {
+  color: var(--ink);
+  background: var(--raised);
+}
+.root button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--canvas);
+}
+.root button:focus-visible,
+.plot input:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 3px;
+}
+.readout {
+  margin: 24px 0;
+  align-items: end;
+}
+.readout div {
+  display: grid;
+  gap: 8px;
+}
+.readout div + div {
+  text-align: right;
+}
+.readout strong {
+  font: 500 clamp(32px, 4vw, 48px)/1 var(--ui-font);
+  color: var(--graph-source);
+  letter-spacing: -0.04em;
+}
+.readout b {
+  font: 500 var(--text-body)/1.4 var(--mono-font);
+  color: var(--ink);
+}
+.chart {
+  display: flex;
+  gap: 12px;
+  margin: 0 10px 36px 0;
+  height: clamp(160px, 24vw, 240px);
+  font: var(--text-caption)/1 var(--mono-font);
+  color: var(--muted);
+}
+.scale {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  text-align: right;
+  margin: -6px 0;
+}
+.plot {
+  flex: 1;
+  position: relative;
+  min-width: 0;
+}
+.plot svg {
+  color: var(--graph-source);
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.plot input {
+  appearance: none;
+  position: absolute;
+  inset: -6px -9px;
+  height: calc(100% + 12px);
+  width: calc(100% + 18px);
+  margin: 0;
+  cursor: crosshair;
+  background: transparent;
+  touch-action: pan-y;
+}
+.plot input::-webkit-slider-thumb {
+  appearance: none;
+  background: transparent;
+  width: 18px;
+  height: 18px;
+}
+.plot input::-moz-range-thumb {
+  background: transparent;
+  border: 0;
+  width: 18px;
+  height: 18px;
+}
+.ticks {
+  position: absolute;
+  top: calc(100% + 12px);
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+}
+.cursor {
+  position: absolute;
+  inset-block: 0;
+  width: 1px;
+  background: var(--ink);
+  pointer-events: none;
+}
+.cursor i {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--ink);
+  background: var(--canvas);
+  border-radius: 50%;
+}
+.actions i {
+  display: inline-block;
+  width: 20px;
+  border-top: 1px dashed var(--violet);
+  margin: 0 8px 4px 0;
+}
+.actions button {
+  border: 1px solid var(--control);
+  color: var(--ink);
+}
+.actions button:disabled {
+  display: none;
+}
+.details {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin: 16px 0 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  gap: 12px;
+}
+.details dd {
+  margin: 6px 0 0;
+  font: 500 var(--text-title)/1.3 var(--mono-font);
+}
+.note {
+  margin: 16px 0 0;
+  line-height: 1.6;
+}
+.note a {
+  text-decoration: underline;
+}
+@media (max-width: 680px) {
+  .readout div + div {
+    text-align: left;
+  }
+  .settings {
+    gap: 8px;
+  }
+  .switch {
+    width: 100%;
+  }
+  .switch button {
+    flex: 1;
+    padding: 4px;
+  }
+  .settings {
+    width: 100%;
+  }
+  .details {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .details div {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .details dd {
+    margin: 0;
+    font-size: var(--text-body);
+  }
+  .ticks span:nth-child(2),
+  .ticks span:nth-child(3) {
+    display: none;
+  }
+  .actions {
+    gap: 8px;
+  }
+  .readout {
+    margin: 16px 0 24px;
+  }
+  .actions button {
+    width: 100%;
+  }
+}
