@@ -85,7 +85,7 @@ type Observation = {
   succeeded: boolean;
 };
 
-function tag(tx: ReturnType<typeof transactionInput>) {
+export function firstTokenTag(tx: ReturnType<typeof transactionInput>) {
   const decoded = decodeWireTransaction(tx.raw, tx.rpcVersion);
 
   const keys = [
@@ -175,7 +175,7 @@ function observe(slot: number, block: Block) {
       continue;
     total++;
     if (measured.sizes.all <= CAP_12K) continue;
-    const first = tag(tx);
+    const first = firstTokenTag(tx);
     assert.notEqual(
       first,
       undefined,
