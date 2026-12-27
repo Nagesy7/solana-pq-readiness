@@ -129,11 +129,13 @@ def combine(parts: list[dict[str, Any]]) -> dict[str, Any]:
 
 
 def distribution(db_path: Path, start: int, minutes: int = DEFAULT_MINUTES,
-                 min_blocks: int = DEFAULT_MIN_BLOCKS) -> dict[str, Any]:
+                 min_blocks: int = DEFAULT_MIN_BLOCKS, *, with_rolling: bool = False) -> dict[str, Any]:
     """Partition from the requested start. Never shift or omit an ineligible bin."""
     width = DEFAULT_WINDOW_MINUTES
     if start % 60 or minutes <= 0 or minutes % width or min_blocks < 1:
         raise ValueError("require whole minutes, complete 15-minute intervals and a positive block threshold")
+    if with_rolling and minutes != DEFAULT_MINUTES:
+        raise ValueError("the rolling series requires the fixed 240-minute range")
     bins = load_minutes(db_path, start, minutes, breakdown=True)
     ordered = [bins[key] for key in sorted(bins)]
     intervals = []
@@ -142,7 +144,7 @@ def distribution(db_path: Path, start: int, minutes: int = DEFAULT_MINUTES,
         if interval["missingCu"] or interval["blocks"] < min_blocks:
             raise ValueError(f"incomplete compute telemetry or insufficient blocks at {interval['start']}")
         intervals.append(interval)
-    return {
+    report = {
         "schemaVersion": 1,
         "scope": "Modeled 12 KiB minus 8 KiB packed counts per observed block. Gross loss is a positive magnitude.",
         "windowMinutes": width,
@@ -150,6 +152,16 @@ def distribution(db_path: Path, start: int, minutes: int = DEFAULT_MINUTES,
         "intervals": intervals,
         "totals": combine(intervals),
     }
+    if with_rolling:
+        ranked = analyze(bins, width, min_blocks)["rankedWindows"]
+        # The series encodes time by position. Never silently skip a start.
+        if len(ranked) != minutes - width + 1:
+            raise ValueError("ineligible rolling window would leave a gap in the series")
+        report["rollingByteLimited12At100"] = [
+            row["scenarios"]["100"]["byteLimited12"]
+            for row in sorted(ranked, key=lambda row: row["start"])
+        ]
+    return report
 
 
 def analyze(minutes: dict[int, dict[str, Any]], window_minutes: int, min_blocks: int) -> dict[str, Any]:
@@ -204,9 +216,15 @@ def main() -> None:
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--distribution", action="store_true",
                         help="report per-block gains and losses in disjoint 15-minute intervals")
+    parser.add_argument("--with-rolling", action="store_true",
+                        help="include all one-minute starts in a four-hour distribution")
     args = parser.parse_args()
+    if args.with_rolling and not args.distribution:
+        parser.error("--with-rolling requires --distribution")
     if args.distribution:
-        write_result(args.output, distribution(args.db, parse_start(args.start), args.minutes, args.min_blocks))
+        report = distribution(args.db, parse_start(args.start), args.minutes, args.min_blocks,
+                              with_rolling=args.with_rolling)
+        write_result(args.output, report)
         return
     if args.minutes != DEFAULT_MINUTES or args.min_blocks < 1:
         raise ValueError("this study uses the predeclared 240-minute range and positive block threshold")

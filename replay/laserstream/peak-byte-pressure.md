@@ -105,12 +105,19 @@ second sample’s own 95th percentile was 4,633. These are counts under
 different observed workloads. They do not establish a change in network
 congestion or actual leader throughput.
 
-To reproduce the fixture, add `--start 2026-12-26T23:53:00Z` to both commands
-above and choose new output files. The distribution output supplies the
-disjoint intervals and totals. For `rollingByteLimited12At100`, sort the
-other output’s `rankedWindows` by ascending `start` and take
-`scenarios["100"].byteLimited12` from each window. The series advances one
-minute per entry. Every fifteenth entry matches a disjoint interval.
+To reproduce the follow-up fixture in one journal read, run this from the
+repository root and compare the parsed JSON with the linked fixture.
+
+```sh
+python3 scripts/peak_byte_pressure.py --distribution --with-rolling \
+  --start 2026-12-26T23:53:00Z --db /path/to/mainnet.sqlite \
+  --output /tmp/packing-followup.json
+```
+
+The `rollingByteLimited12At100` series starts at 23:53 UTC and advances one
+minute per entry. Every fifteenth entry matches a disjoint interval. This
+option requires all 226 rolling windows to qualify so the time offsets remain
+accurate. Without it, distribution output retains the original fields.
 
 Helius provided complimentary infrastructure access for this research.
 SolPQ independently chose the methodology, ran the benchmarks and analyzed the results.
