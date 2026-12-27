@@ -177,3 +177,40 @@ test("wallet and RPC checks distinguish offline and live evidence", async ({
     true,
   );
 });
+
+test("keeps dated experimental source separate from tested releases", async ({
+  page,
+}) => {
+  const { experimentalBranches } = await (
+    await page.request.get("/interop.json")
+  ).json();
+  await page.goto("/interop/#experimental-branches");
+  const section = page.locator("#experimental-branches");
+  await expect(section).toContainText("scores are unchanged");
+  expect(
+    experimentalBranches.map((item: { branch: string }) => item.branch),
+  ).toEqual(expect.arrayContaining(["experimental/pq", "feat/pq-mpp-session"]));
+  for (const item of experimentalBranches) {
+    expect(item.status).toBe("experimental-source");
+    expect(item).not.toHaveProperty("score");
+    expect(item.sha).toMatch(/^[a-f0-9]{40}$/);
+    const article = section.locator("article").filter({ hasText: item.branch });
+    await expect(article.locator("time")).toHaveAttribute(
+      "datetime",
+      item.observedAt,
+    );
+    for (const evidence of item.evidence) {
+      await expect(
+        article.locator(
+          `a[href="https://github.com/${item.repo}/blob/${item.sha}/${evidence.path}#L${evidence.line}"]`,
+        ),
+      ).toHaveCount(1);
+    }
+    const report = await page.request.get(
+      "/repositories/" + item.repo.toLowerCase() + "/",
+    );
+    expect(await report.text()).toContain(
+      "/interop/#branch-" + item.repo.replace("/", "_"),
+    );
+  }
+});

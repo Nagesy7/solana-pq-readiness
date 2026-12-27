@@ -80,7 +80,7 @@ PREFIXES = {
     "legacy_size": (b"232",),
     "sdk": (b"solana", b"solders"),
 }
-RULES = {k: re.compile(v, re.IGNORECASE) for k, v in PATTERNS.items()}
+RULES = {k: re.compile(v) for k, v in PATTERNS.items()}
 
 
 def now():
@@ -225,7 +225,7 @@ def inspect(directory, heads, end):
                                 label: content.count(b"\n", 0, m.start()) + 1
                                 for label, rule in RULES.items()
                                 if any(p in folded for p in PREFIXES[label])
-                                and (m := rule.search(content))
+                                and (m := rule.search(folded))
                             }
                     if blobs[key] is None:
                         omitted.append(name)
