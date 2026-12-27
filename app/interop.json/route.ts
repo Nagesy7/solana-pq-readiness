@@ -11,6 +11,7 @@ import { retestPlan } from "../../lib/retest";
 import { downstream } from "../../lib/downstream";
 import { matrix, replay } from "../../lib/interop-report";
 import { deployment } from "../../data/validator-deployments.json";
+import { snapReader } from "../../lib/snapReader";
 import { source } from "../../lib/site";
 export const dynamic = "force-static";
 export function GET() {
@@ -34,6 +35,7 @@ export function GET() {
       ...row,
       retest: retestPlan({ ...row, releases }),
     })),
+    snapReader,
     deployment,
     retests: source + "/actions/workflows/interop-retest.yml",
   });

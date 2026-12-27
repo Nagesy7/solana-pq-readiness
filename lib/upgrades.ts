@@ -4,6 +4,7 @@ import targets from "../data/interop-retest-targets.json";
 import probe from "../data/allbridge-comparison.json";
 import { reviewedRetests } from "./reviewed";
 import { projectLocks } from "./retest-queue";
+import { snapComparison } from "./snapReader";
 import { resolutionHref } from "./retest";
 
 type Review = (typeof reviewedRetests)[number];
@@ -126,7 +127,13 @@ function family(sdk: string, tags: Record<string, string>) {
                 href: "/interop/#allbridge-comparison",
                 blocked: Boolean(readerBlocked),
               }
-            : null,
+            : snapComparison(
+                project.repo,
+                project.commit,
+                sdk,
+                current,
+                version,
+              ),
         },
       ];
     });

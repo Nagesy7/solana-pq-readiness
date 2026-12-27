@@ -2,6 +2,7 @@ import { readerCheck } from "./readerEvidence";
 import reader from "../data/allbridge-reader.json";
 import type { projectLocks } from "./retest-queue";
 import { officialOrigin, source, guideLink, reportPath } from "./site";
+import { snapReader } from "./snapReader";
 import { blockerHref, releaseOf } from "./blockerLinks";
 import { evidenceLabels } from "./evidence-labels";
 
@@ -68,6 +69,17 @@ export function retestPlan(row: ProjectLock) {
           "The isolated Jupiter response reader has a separate replay at " +
             officialOrigin +
             "/interop/#allbridge-reader. Reproduce it and check the full caller path separately.",
+        ]
+      : []),
+    ...(row.repo === snapReader.repo &&
+    row.commit === snapReader.commit &&
+    row.package === snapReader.sdk &&
+    row.status === "single" &&
+    row.versions[0] ===
+      snapReader.variants.find((v) => v.id === "locked")?.version
+      ? [
+          "The pinned fee normalizer accepts only legacy and V0 messages. Check the version gate after decoding and before fee calculation. See " +
+            snapReader.href,
         ]
       : []),
     "Use the saved public fixtures from " +

@@ -136,9 +136,24 @@ export default function Upgrades({ report }: { report: typeof upgrades }) {
                   {c.changed.filter((x) => x.change === "gain").length} gained ·{" "}
                   {c.changed.filter((x) => x.change === "loss").length} lost
                 </span>
-                {c.reader && (
-                  <a href={c.reader.href}>Isolated reader results ↓</a>
-                )}
+                {c.reader &&
+                  ("versionRejections" in c.reader ? (
+                    <div>
+                      <strong>MetaMask fee check</strong>
+                      <p>
+                        Experimental Kit decoded all seven fixtures. The pinned
+                        fee normalizer accepts only legacy and V0 messages. Its
+                        version check rejected {c.reader.versionRejections}/
+                        {c.reader.total} V2 fixtures and the V1 fixture. Fee
+                        calculation and signing remain untested.
+                      </p>
+                      <a href={c.reader.href}>
+                        Inspect the pinned version check ↗
+                      </a>
+                    </div>
+                  ) : (
+                    <a href={c.reader.href}>Isolated reader results ↓</a>
+                  ))}
               </div>
             ))}
             <p>
