@@ -181,15 +181,17 @@ def inspect(directory, heads, end):
                 raise ValueError("incomplete object")
             return data
 
-        def tree(oid):
-            if oid in trees:
-                return trees[oid]
+        def tree(oid, scope=""):
+            # A subtree can also appear outside .yarn/releases in the same commit.
+            cache_key = (oid, scope)
+            if cache_key in trees:
+                return trees[cache_key]
             if time.monotonic() > end:
                 raise TimeoutError("scan budget")
             data = read(oid, b"tree")
             if data is None:
                 raise ValueError("missing tree")
-            counts, hits, omitted = [0, 0], {}, []
+            counts, hits, omitted, tooling = [0, 0], {}, [], []
             pos = 0
             while pos < len(data):
                 split = data.index(b"\0", pos)
@@ -199,13 +201,24 @@ def inspect(directory, heads, end):
                 pos = split + 21
                 lower = name.lower()
                 if mode == b"40000" and lower not in IGNORE:
-                    sub, evidence, missing = tree(key)
+                    child = ""
+                    if name == ".yarn":
+                        child = ".yarn"
+                    elif scope == ".yarn" and name == "releases":
+                        child = ".yarn/releases"
+                    sub, evidence, missing, excluded = tree(key, child)
+                    tooling.extend(name + "/" + path for path in excluded)
                     for i in range(2):
                         counts[i] += sub[i]
                     for label, (path, line) in evidence.items():
                         hits.setdefault(label, (name + "/" + path, line))
                     omitted.extend(name + "/" + path for path in missing)
                 elif mode in (b"100644", b"100755"):
+                    if scope == ".yarn/releases" and re.fullmatch(
+                        r"yarn-[0-9]+\.[0-9]+\.[0-9]+\.cjs", name
+                    ):
+                        tooling.append(name)
+                        continue
                     manifest = lower in MANIFEST or lower.endswith(".csproj")
                     if not manifest and not lower.endswith(SOURCE):
                         continue
@@ -237,15 +250,17 @@ def inspect(directory, heads, end):
                                 ("manifest." if manifest else "source.") + label,
                                 (name, line),
                             )
-            trees[oid] = counts, hits, omitted
-            return trees[oid]
+            trees[cache_key] = counts, hits, omitted, tooling
+            return trees[cache_key]
 
         try:
             for head in sorted(heads):
                 commit = read(head, b"commit")
                 if not commit:
                     continue
-                counts, hits, missing = tree(commit.splitlines()[0].split()[1].decode())
+                counts, hits, missing, tooling = tree(
+                    commit.splitlines()[0].split()[1].decode()
+                )
                 yield (
                     head,
                     {
@@ -253,6 +268,7 @@ def inspect(directory, heads, end):
                         "manifests": counts[1],
                         "hits": hits,
                         "missing": missing,
+                        "excluded_yarn_tools": tooling,
                         "checked_at": now(),
                     },
                 )
@@ -354,11 +370,13 @@ def summary(report):
             else:
                 checked += 1
         incomplete += int(bad)
+    excluded = sum(len(h["excluded_yarn_tools"]) for h in report["heads"].values())
     return (
         f"### {'Not checked · incomplete' if incomplete else 'Complete'} branch coverage\n\n"
         f"{checked}/{count} advertised branches checked, {partial} partial, "
         f"{count - checked - partial} unchecked. {incomplete}/{len(report['repos'])} repositories "
         f"have incomplete coverage. Repositories with unknown branch counts: {unknown}. "
+        f"Vendored Yarn files outside scope across distinct heads: {excluded}. "
         "Branch signals are leads only. No release or runtime claims.\n"
     )
 
@@ -388,7 +406,8 @@ def guard_names(report):
         head["hits"] = {
             label: [safe(path), line] for label, (path, line) in head["hits"].items()
         }
-        head["missing"] = [safe(path) for path in head["missing"]]
+        for field in ("missing", "excluded_yarn_tools"):
+            head[field] = [safe(path) for path in head[field]]
 
 
 def main():
