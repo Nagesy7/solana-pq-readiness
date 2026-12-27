@@ -19,7 +19,7 @@ test("the two signer replays use distinct blocks and show all group denominators
   const panel = page.locator("#token-recurrence");
   await expect(panel).toContainText("355 of 365");
   await expect(panel).toContainText("7 signers · 0");
-  await panel.locator("summary").click();
+  await panel.getByText("Inspect all four groups").click();
   for (const group of [
     d.earlier.top,
     d.earlier.peer,
@@ -35,6 +35,19 @@ test("the two signer replays use distinct blocks and show all group denominators
         " originally succeeded",
     );
   }
+  await panel
+    .getByText("How many PQ signers fit if every signer stays?")
+    .click();
+  const placement = await (await request.get("/token-placement.json")).json();
+  expect(placement.total.transactions).toBe(
+    d.earlier.top.over12288 +
+      d.earlier.peer.over12288 +
+      d.later.top.over12288 +
+      d.later.peer.over12288,
+  );
+  await expect(panel.getByText(/549 fit at most 1 PQ signer/)).toBeVisible();
+  await expect(panel.getByText(/556 fit at most 3 PQ signers/)).toBeVisible();
+  await expect(panel.getByText(/539 of 571/)).toBeVisible();
   expect(await panel.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(
     true,
   );

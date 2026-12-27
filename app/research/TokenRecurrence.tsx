@@ -1,3 +1,4 @@
+import { total as placement } from "../../replay/laserstream/token-placement.json";
 import { earlier, later } from "../../replay/laserstream/token-recurrence.json";
 import { ProviderByline } from "./Providers";
 import s from "./LaserStream.module.css";
@@ -99,6 +100,48 @@ export default function TokenRecurrence() {
           in the second window. These selected blocks cannot establish a
           network-wide trend or identify which signers could change.
         </p>
+      </details>
+      <details className={s.peakDetails}>
+        <summary>How many PQ signers fit if every signer stays?</summary>
+        <p>
+          Across both replays, {fmt(placement.transactions)} transactions
+          exceeded 12 KiB with all signers using ML-DSA-44. We kept each rebuilt
+          message and every signer, allowing a mix of ML-DSA-44 and Ed25519.
+        </p>
+        {(
+          [
+            ["8 KiB", placement.capacity8],
+            ["12 KiB", placement.capacity12],
+          ] as const
+        ).map(([label, counts]) => (
+          <div className={s.range} key={label}>
+            <strong>{label} limit</strong>
+            <span>
+              {counts
+                .map((count, n) =>
+                  count
+                    ? fmt(count) +
+                      " fit at most " +
+                      n +
+                      " PQ signer" +
+                      (n === 1 ? "" : "s")
+                    : "",
+                )
+                .filter(Boolean)
+                .join(" · ")}
+            </span>
+          </div>
+        ))}
+        <p>
+          In {fmt(placement.allNonPayersInAuthorityPosition)} of{" "}
+          {fmt(placement.transactions)} transactions, every signer other than
+          the fee payer appeared as the third account (authority) in a direct
+          Token-2022 Burn, BurnChecked or CloseAccount instruction. We found
+          these layouts in {fmt(placement.withLayout)} transactions. We excluded
+          any extra multisig signer accounts from this count. The positions
+          alone cannot establish whether a signer can be replaced.
+        </p>
+        <a href="/token-placement.json">Signer counts and capacity data ↗</a>
       </details>
     </figure>
   );
