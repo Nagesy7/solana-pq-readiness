@@ -126,6 +126,10 @@ jobs:
         run: |
           corepack enable
           pnpm install --frozen-lockfile --ignore-scripts
+      - name: Reproduce synthetic nonce lifetime classifications
+        run: |
+          npm ci --ignore-scripts --prefix compat/js --no-audit --no-fund
+          pnpm -s nonce:reader --check
       # next build type-checks too, but through the TypeScript API it drops *.spec.ts diagnostics,
       # so tsc checks the whole tsconfig.json after it (next build has generated .next/types).
       - name: Build and type-check the site while installing the browser
