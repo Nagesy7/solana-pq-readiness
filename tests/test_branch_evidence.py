@@ -1,0 +1,152 @@
+import json
+import subprocess
+import tempfile
+import time
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+from scripts import branch_evidence as b
+
+
+class BranchEvidence(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        self.git("init", "-q", "-b", "main")
+        self.git("config", "uploadpack.allowFilter", "true")
+        (self.root / "lib.rs").write_text("const PACKET_DATA_SIZE: usize = 1232;")
+        self.base = self.commit()
+        self.git("checkout", "-qb", "feature/no-keywords")
+        (self.root / "lib.rs").write_text("fn parse() {}\nstruct TransactionV2 {}")
+        (self.root / "Cargo.toml").write_text('[dependencies]\nml-dsa = "0.1"')
+        self.pq = self.commit()
+        self.git("checkout", "-q", "main")
+        self.rows = [{"repo": "org/project", "head_sha": self.base}]
+        self.end = time.monotonic() + 60
+        mock = patch.object(b, "url", return_value=self.root.as_uri())
+        mock.start()
+        self.addCleanup(mock.stop)
+
+    def git(self, *args):
+        return subprocess.check_output(
+            [
+                "git",
+                "-c",
+                "user.name=Test",
+                "-c",
+                "user.email=test@example.invalid",
+                "-c",
+                "commit.gpgsign=false",
+                *args,
+            ],
+            cwd=self.root,
+            env=b.ENV,
+            text=True,
+        ).strip()
+
+    def commit(self):
+        self.git("add", ".")
+        self.git("commit", "-qm", "test")
+        return self.git("rev-parse", "HEAD")
+
+    def test_all_refs_then_add_move_delete_share_and_change_list(self):
+        for i in range(101):
+            self.git("branch", f"alias-{i}")
+        first = b.refresh(self.rows, {}, self.end)
+        item = first["repos"]["org/project"]
+        self.assertEqual(item["default"], "main")
+        self.assertEqual(len(item["refs"]), 103)
+        self.assertEqual(set(first["heads"]), {self.base, self.pq})
+        self.assertEqual(set(first["heads"][self.base]["hits"]), {"source.legacy_size"})
+        self.assertEqual(
+            first["heads"][self.pq]["hits"],
+            {"source.v2": ("lib.rs", 2), "manifest.pq": ("Cargo.toml", 2)},
+        )
+        self.git("branch", "-D", "alias-0")
+        self.git("branch", "new", self.pq)
+        (self.root / "lib.rs").write_text("const MAX_TRANSACTION_SIZE: usize = 12_288;")
+        moved = self.commit()
+        self.rows.append({"repo": "org/second", "head_sha": moved})
+        with patch.object(b, "scan", wraps=b.scan) as reader:
+            second = b.refresh(
+                self.rows, json.loads(json.dumps(first)), self.end, reader=reader
+            )
+            reader.assert_called_once_with("org/project", {moved}, self.end)
+        refs = second["repos"]["org/second"]["refs"]
+        self.assertNotIn("alias-0", refs)
+        self.assertEqual(refs["new"], self.pq)
+        self.assertEqual(refs["main"], moved)
+        self.assertIn("source.expanded", second["heads"][moved]["hits"])
+        self.assertIn("206/206", b.summary(second))
+
+    def test_partial_is_retried_and_rules_invalidate(self):
+        (self.root / "other.ts").write_bytes(b"\x00")
+        changed = self.commit()
+        first = b.refresh(self.rows, {}, self.end)
+        self.assertEqual(first["heads"][changed]["missing"], ["other.ts"])
+        self.assertIn("1 partial", b.summary(first))
+        with patch.object(b, "scan", return_value=[]) as reader:
+            retry = b.refresh(self.rows, first, self.end, reader=reader)
+            reader.assert_called_once_with("org/project", {changed}, self.end)
+            self.assertIn("1 unchecked", b.summary(retry))
+            first["version"] = "old"
+            b.refresh(self.rows, first, self.end, reader=reader)
+            self.assertEqual(reader.call_args.args[1], {self.pq, changed})
+
+    def test_no_stale_success_when_inaccessible_or_rate_limited(self):
+        first = b.refresh(self.rows, {}, self.end)
+        error = subprocess.CalledProcessError(1, "git", stderr=b"HTTP 429")
+        with patch.object(b, "discover", side_effect=error) as inventory:
+            current = b.refresh(self.rows, first, self.end, inventory=inventory)
+        self.assertFalse(current["heads"])
+        self.assertEqual(current["repos"]["org/project"]["error"], "rate limited")
+        self.assertIn("1/1 repositories", b.summary(current))
+        self.assertIn("Not checked", b.summary(b.refresh(self.rows, first, 0)))
+
+    def test_same_subtree_under_different_prefixes(self):
+        for folder in ("before", "after"):
+            if folder == "before":
+                (self.root / folder).mkdir()
+                (self.root / folder / "test.rs").write_text("struct TransactionV2 {}")
+                (self.root / folder / "raw.ts").write_bytes(b"\x00")
+                first = self.commit()
+                self.git("branch", "old", first)
+            else:
+                (self.root / "before").rename(self.root / folder)
+                second = self.commit()
+        result = b.refresh(self.rows, {}, self.end)
+        for sha, prefix in ((first, "before"), (second, "after")):
+            item = result["heads"][sha]
+            self.assertEqual(item["hits"]["source.v2"], (prefix + "/test.rs", 1))
+            self.assertEqual(item["missing"], [prefix + "/raw.ts"])
+
+    def test_existing_schedule_retains_snapshot_dependencies_and_branch_job(self):
+        workflow = (b.ROOT / ".github/workflows/rescan.yml").read_text()
+        self.assertEqual(workflow.count("cron:"), 1)
+        self.assertIn('cron: "17 5 * * *"', workflow)
+        scan = workflow.split("  scan:\n", 1)[1].split("  propose:\n", 1)[0]
+        verify = scan.index("python3 verification/check.py")
+        for dependency in ("python3-numpy", "python3-requests", "python3-yaml"):
+            self.assertIn(dependency, scan[:verify])
+        self.assertIn("python3 scripts/run_tests.py", scan[verify:])
+        job = workflow.split("  branches:\n", 1)[1]
+        self.assertIn("python3 scripts/branch_evidence.py", job)
+        self.assertIn("::warning::", job)
+        self.assertLess(
+            job.index("scripts/check_public.py"), job.index("actions/upload-artifact")
+        )
+
+    def test_upstream_labels_are_checked_before_export_and_cache(self):
+        report = b.refresh(self.rows, {}, self.end)
+        item = report["repos"]["org/project"]
+        label = "sk-" + "x" * 40
+        item["refs"][label] = self.base
+        item["default"] = label
+        report["heads"][self.base]["missing"] = [label]
+        b.guard_names(report)
+        self.assertNotIn(label, json.dumps(report))
+        self.assertTrue(item["default"].startswith("~redacted-"))
+        self.assertEqual(item["refs"][item["default"]], self.base)
+        self.assertEqual(len(item["refs"]), 3)
