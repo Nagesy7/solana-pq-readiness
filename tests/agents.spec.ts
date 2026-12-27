@@ -85,7 +85,9 @@ test("the pinned scanner knows every repository on the site", () => {
   expect(names(pinned.repos)).toEqual(names(snapshot.repos));
 });
 
-test("the block runs the pinned scanner and stops when it was changed", async () => {
+test("the block runs the pinned scanner and stops when it was changed", async ({
+  request,
+}) => {
   const folder = await mkdtemp(join(tmpdir(), "solpq-agents-"));
   try {
     const project = join(folder, "project");
@@ -119,6 +121,17 @@ test("the block runs the pinned scanner and stops when it was changed", async ()
       expect(result.status, result.stderr).toBe(0);
       expect(JSON.parse(result.stdout).regressions).toEqual([]);
     }
+    const repos = ["anza-xyz/agave", "anza-xyz/kit"];
+    const args = ["solpq.py", "report", "--batch", "--json", ...repos];
+    const guide = await (await request.get("/llms.txt")).text();
+    expect(guide).toContain("python3 " + args.join(" "));
+    const reports = JSON.parse(
+      execFileSync("python3", args, {
+        cwd: join(folder, "solpq"),
+        encoding: "utf8",
+      }),
+    );
+    expect(reports.map((r: { repo: string }) => r.repo)).toEqual(repos);
     await appendFile(join(folder, "solpq/solpq.py"), "\n# changed\n");
     const changed = run();
     expect(changed.status).not.toBe(0);
