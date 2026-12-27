@@ -234,6 +234,8 @@ This offline adapter reads standard RPC records from stdin. It cannot authentica
 
 Place an approved logo under `public/providers/` and a sanitized version 1 snapshot in `public/`. Add a provider to `public/providers.json` with its unique ID, name, website, logo and services. Each service needs a dataset path, exact source string, link and coverage format (`mainnetWeek` or `laserStreamDay`). Use the weekly schema for a systematic RPC sample and the window schema for streamed blocks. Include the provider's requested credit and URL if applicable. The static build checks the source, network, schema version and commitment, then reads counts and dates from each dataset. Keep credentials, account arrangements and usage logs outside this public registry.
 
+The homepage reads the same registry. Each provider with a current, non-archived study appears once below the hero, alongside its support type. Self-funded services do not qualify. Only add an approved public logo and confirmed support terms after access starts. Do not list prospective trials. The homepage hides the row when no providers qualify.
+
 ### Disclose support for every published dataset
 
 Set `support` on each service in `public/providers.json` according to how that sample was obtained. Use `complimentary` for free infrastructure access, `self-funded` for access purchased by SolPQ, `sponsored` for financial research sponsorship and `community` for donated data or infrastructure. Confirm that SolPQ independently designed and conducted the study before using these disclosures. Use a separate service ID and dataset path when terms change. Mark historical entries `archived: true` to preserve their original disclosure without listing them as current studies.

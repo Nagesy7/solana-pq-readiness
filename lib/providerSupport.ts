@@ -207,3 +207,21 @@ export function registerProviders(registry: { providers: Provider[] }) {
     };
   });
 }
+
+/** One logo per provider, even when several studies share its agreement. */
+export function researchSupporters(
+  providers: ReturnType<typeof registerProviders>,
+  now: number | null,
+) {
+  return providers.flatMap(({ id, name, url, logo, services }) => {
+    const labels = new Set(
+      services
+        .filter(
+          (service) =>
+            service.support !== "self-funded" && featuredCredit(service, now),
+        )
+        .map((service) => service.short),
+    );
+    return labels.size ? [{ id, name, url, logo, labels: [...labels] }] : [];
+  });
+}
