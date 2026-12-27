@@ -17,6 +17,7 @@ import { ReplayButton } from "../sync/Payment";
 import Validators from "./Validators";
 import Dependencies from "./Dependencies";
 import s from "./interop.module.css";
+import ReadinessStrip from "../ReadinessStrip";
 const path = "/interop/";
 const { title, description } = reportPages[path];
 export const metadata = pageMetadata(path, title, description);
@@ -45,6 +46,7 @@ export default function Page() {
         ),
       }}
     >
+      <ReadinessStrip focus="journeys" />
       <section id="payment-readers" className={s.block}>
         <div className={s.head}>
           <h2>One payment, three readers</h2>

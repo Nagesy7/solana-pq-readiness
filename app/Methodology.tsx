@@ -121,7 +121,9 @@ export default function Methodology({
             <a href="/#scoring" onClick={() => dialog.current?.close()}>
               See the full 50/20/10/20 breakdown
             </a>
-            .
+            . The home page leads with named metrics for the network, software,
+            journeys and adoption. Those metrics do not replace the project
+            score.
           </p>
         )}
         <p>

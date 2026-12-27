@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import ReportPage from "../ReportPage";
+import ReadinessStrip from "../ReadinessStrip";
 import { pageMetadata, source } from "../../lib/site";
 import { reportPages } from "../../lib/sections";
 import clients from "../../data/constellation.json";
@@ -48,6 +49,7 @@ export default function Page() {
         ],
       }}
     >
+      <ReadinessStrip focus="software" />
       <div className={styles.guide}>
         <section id="raise-your-score" className={styles.start}>
           <div className={styles.steps}>

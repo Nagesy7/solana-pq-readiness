@@ -3533,6 +3533,8 @@ select,
   color: var(--accent);
 }
 .summary-row {
+  font-variant-numeric: tabular-nums;
+  line-height: 1.45;
   display: grid;
   grid-column: 1/-1;
   grid-template-columns: auto minmax(0, 1fr) auto auto;
@@ -3854,6 +3856,7 @@ select,
   --end: transparent;
 }
 .report-rail nav a[aria-current] {
+  background: var(--panel);
   border-bottom-color: var(--ink);
 }
 @media (pointer:coarse) {
@@ -4417,7 +4420,8 @@ dialog li a {
 }
 
 .report-intro h1,
-.hero h1 {
+.hero h1,
+.hero h2 {
   font-weight: 540;
   letter-spacing: -0.062em;
 }
@@ -4640,4 +4644,22 @@ section#kpi-strip {
   .toolbar select {
     grid-column: 1 / -1;
   }
+}
+
+.report-rail nav a:focus-visible,
+.replay-table-wrap :focus-visible {
+  outline-offset: -2px;
+}
+.replay-table-wrap:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+.replay-table tbody tr:is(:focus-within,:hover) {
+  background-color: var(--raised);
+}
+.long-report :where(p, li) > a, .audit-report p > a {
+  text-underline-offset: 0.2em;
+}
+.long-report .replay-table :is(td,th) {
+  font-variant-numeric: tabular-nums;
 }

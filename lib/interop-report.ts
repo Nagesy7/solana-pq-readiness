@@ -74,43 +74,60 @@ export function validateReplay(run: typeof result) {
 }
 export const replay = validateReplay(result);
 const selected = new Set(["@solana/kit", "@solana/web3.js"]);
-const builds = Map.groupBy(
-  tests.tests.filter((t) => selected.has(t.sdk)),
-  (t) => t.sdk + "@" + t.version,
-);
-export const matrix = [...builds.values()]
-  .map((group) => {
-    const { sdk, version } = group[0];
-    const series = boundaries.tests.filter(
-      (t) => t.sdk === sdk && t.version === version && t.signers === 1,
-    );
-    const score = (v2: boolean) => {
-      const expected = wires.filter((w) => (w.format === "v2") === v2);
-      const results = expected.map((w) =>
-        group.filter((t) => t.transaction === w.transaction),
+export function tracksRelease(name: string) {
+  return selected.has(name);
+}
+type CompatibilityRun = typeof tests;
+type FixtureSet = typeof wires;
+type BoundaryRun = typeof boundaries;
+
+export function releaseMatrix(
+  tests: CompatibilityRun,
+  wires: FixtureSet,
+  boundaries: BoundaryRun,
+) {
+  const builds = Map.groupBy(
+    tests.tests.filter((t) => selected.has(t.sdk)),
+    (t) => t.sdk + "@" + t.version,
+  );
+  return [...builds.values()]
+    .map((group) => {
+      const { sdk, version } = group[0];
+      const series = boundaries.tests.filter(
+        (t) => t.sdk === sdk && t.version === version && t.signers === 1,
+      );
+      const score = (v2: boolean) => {
+        const expected = wires.filter((w) => (w.format === "v2") === v2);
+        const results = expected.map((w) =>
+          group.filter((t) => t.transaction === w.transaction),
+        );
+        return {
+          passed: results.filter(
+            (rows) => rows.length === 1 && rows[0].result === "ok",
+          ).length,
+          total: expected.length,
+          complete:
+            expected.length > 0 && results.every((rows) => rows.length === 1),
+        };
+      };
+      const dates = group.map(
+        (row: { version: string; tested_at?: string }) =>
+          row.tested_at ?? tests.tested_at,
       );
       return {
-        passed: results.filter(
-          (rows) => rows.length === 1 && rows[0].result === "ok",
-        ).length,
-        total: expected.length,
-        complete:
-          expected.length > 0 && results.every((rows) => rows.length === 1),
+        sdk,
+        version,
+        channel: /^\d+\.\d+\.\d+$/.test(version) ? "stable" : "preview",
+        testedAt: dates.sort()[0],
+        controls: score(false),
+        v2: score(true),
+        boundaries: series.map((t) => ({
+          bytes: t.bytes,
+          outcome: t.boundary,
+        })),
+        boundaryTestedAt: boundaries.tested_at,
       };
-    };
-    const dates = group.map(
-      (row: { version: string; tested_at?: string }) =>
-        row.tested_at ?? tests.tested_at,
-    );
-    return {
-      sdk,
-      version,
-      channel: /^\d+\.\d+\.\d+$/.test(version) ? "stable" : "preview",
-      testedAt: dates.sort()[0],
-      controls: score(false),
-      v2: score(true),
-      boundaries: series.map((t) => ({ bytes: t.bytes, outcome: t.boundary })),
-      boundaryTestedAt: boundaries.tested_at,
-    };
-  })
-  .sort((a, b) => a.sdk.localeCompare(b.sdk));
+    })
+    .sort((a, b) => a.sdk.localeCompare(b.sdk));
+}
+export const matrix = releaseMatrix(tests, wires, boundaries);

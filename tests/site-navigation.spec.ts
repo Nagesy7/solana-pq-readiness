@@ -124,6 +124,7 @@ test("the directory groups pages like the footer and keeps jumps local", async (
       { once: true },
     );
   });
+  await expect(page.locator("#wire-pressure")).toBeInViewport();
   await trigger.click();
   const directory = page.locator("#sections");
   for (const name of ["Readiness", "Network", "Build"]) {

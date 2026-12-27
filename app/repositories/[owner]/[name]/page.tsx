@@ -1,3 +1,7 @@
+import {
+  readiness as dashboard,
+  resultLabels,
+} from "../../../../lib/readiness";
 import { readerSource, withReaderSource } from "../../../../lib/readerSource";
 import experimentalBranches from "../../../../data/experimental-branches.json";
 import { ResultsBackLink } from "../../../ResultsNavigation";
@@ -77,10 +81,22 @@ export default async function Report(props: Props) {
   const next = pathToMax(repo, previews).steps[0];
   const tested = repo.runtime_evidence ?? repo.library_test;
   const reader = readerSource(repo);
+  const result = dashboard.readers.rows.find((row) => row.repo === repo.repo);
+  const scope = result
+    ? [
+        resultLabels[result.kind],
+        result.channel,
+        result.version,
+        result.testedAt?.slice(0, 10),
+      ]
+        .filter(Boolean)
+        .join(" · ")
+    : null;
   const evidence = [
     `SolPQ · ${repo.repo} · ${repo.score}/${maximum} · ${track}`,
     `Scanned ${snapshot.audit_date} · ${repo.head_sha}`,
     verdict,
+    ...(scope ? [scope] : []),
     ...(tested
       ? [
           `${repo.runtime_evidence ? "Runtime test" : "Library only"} · ${tested.package}@${tested.version} · ${tested.passed}/${tested.fixtures} V2 fixtures passed on ${tested.tested_at.slice(0, 10)}`,
@@ -217,6 +233,7 @@ export default async function Report(props: Props) {
             <div className={styles.scoreCopy}>
               <span className={styles.status}>{readiness}</span>
               <p>{verdict}</p>
+              {scope && <p>{scope}</p>}
               <a href="#next-steps">
                 {next ? "See next steps" : "Keep checks passing"} ↓
               </a>
@@ -245,6 +262,9 @@ export default async function Report(props: Props) {
               Experimental PQ source →
             </a>
           )}
+          <a href={result ? "/#software" : "/#scoring"}>
+            {result ? "Compare builds" : "Scoring rules"}
+          </a>
           <CopyEvidence text={evidence} />
         </div>
         <div className={styles.method}>

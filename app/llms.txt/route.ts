@@ -13,6 +13,7 @@ SolPQ publishes evidence about post-quantum transaction compatibility across the
 - Developer guide and CI workflow generator: ${officialOrigin}/developers/
 - Agent instructions for a reviewed checkout: ${officialOrigin}/AGENTS.md
 - Machine-readable index: ${officialOrigin}/data.json
+- Decision summary with named metrics: ${officialOrigin}/readiness.json
 - Interoperability evidence: ${officialOrigin}/interop.json
 - Infrastructure, protocol and dependency evidence: ${officialOrigin}/sync.json
 - Recorded payment receipt: ${officialOrigin}/payment.json
@@ -47,6 +48,10 @@ Use /research/infrastructure/ and /validator-demand.json for modeled packed ledg
 Use /stream-coverage.json and /research/#stream-coverage for a fixed finalized Helius RPC comparison. The sampledRanges and returnedRanges pairs are inclusive. Report both bounds. Gaps in RPC results do not prove skipped slots. Never apply this ratio to a different rolling window.
 
 Use /laserstream.json and /research/#helius-mainnet for finalized mainnet samples collected via Helius LaserStream. Report the first and last observed block times, block count and measured denominator. The 24-hour and 7-day windows may contain the same partial sample. Wire sizes, data shreds and packing are modeled. Program rows count direct instructions once per transaction per tracked program and may overlap.
+
+## Read the decision summary
+
+Use /readiness.json for named metrics derived from the same snapshot as the home page. schemaVersion is 1. Coverage is tested rows over eligible readers. Success is passes over tested rows. Verified share is passes over eligible readers. A zero denominator is No data. Keep stable, preview and source-pinned builds separate. Do not add preview SDK passes to repository reader passes. Targets, cluster activation and observed use are separate fields. Missing adoption is Unknown.
 
 ## Check ecosystem progress
 

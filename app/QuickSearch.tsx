@@ -14,6 +14,7 @@ type Result = {
 
 type SearchIndex = {
   schemaVersion: 1;
+  decisions?: Omit<Result, "kind">[];
   branches?: Array<[repo: string, name: string, branch: string]>;
   nodes: Array<[repo: string, pq: number | null, layer: string]>;
   validators: Array<[repo: string, names: string[]]>;
@@ -52,7 +53,16 @@ const pages: Result[] = [
   ["Ecosystem", "Clients, custody and upstream blockers", "/ecosystem/"],
   ["Roadmap", "Post-quantum milestones and gates", "/roadmap/"],
   ["Research", "Receipts, benchmarks and migration work", "/research/"],
-  ["Readiness index", "Repository scores and source evidence", "/"],
+  [
+    "Decision dashboard",
+    "Release choice, observed capabilities and the next blocked step",
+    "/#decision",
+  ],
+  [
+    "Readiness index",
+    "Repository scores and source evidence",
+    "/#repositories",
+  ],
 ].map(([title, detail, href]) => ({ title, detail, href, kind: "Page" }));
 
 const normalise = (value: string) =>
@@ -190,6 +200,10 @@ export default function QuickSearch() {
       setRemote([
         // A branch name may contain a SIMD number. Prefer the protocol on ties.
         ...protocolResults,
+        ...(data.decisions ?? []).map((item) => ({
+          ...item,
+          kind: "Section" as const,
+        })),
         ...(data.branches ?? []).map(([repo, name, branch]) => ({
           title: name + " · " + branch,
           detail: "Experimental ML-DSA-44 source · " + repo,
@@ -221,7 +235,9 @@ export default function QuickSearch() {
     if (!item) return;
     const target = new URL(item.href, location.href);
     const localSection =
-      item.kind === "Section" && target.pathname === location.pathname;
+      target.hash !== "" &&
+      !target.search &&
+      target.pathname === location.pathname;
     localTarget.current = localSection
       ? document.getElementById(target.hash.slice(1))
       : null;

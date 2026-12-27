@@ -22,6 +22,7 @@ import MovedSections from "./MovedSections";
 import Metrics from "./Metrics";
 import RatumFeed from "./RatumFeed";
 import SprintInvite from "./SprintInvite";
+import DecisionDashboard from "./DecisionDashboard";
 import "./dashboard.css";
 const { repos, edgenet_version: version, audit_date: date } = snapshot;
 const passed = snapshot.runtime_counts.PASSED;
@@ -54,6 +55,7 @@ function Intro() {
         }}
       />
       <ConstellationDataset />
+      <DecisionDashboard />
       <Overview rows={rows} version={version} date={date} />
       <ResearchSupport />
       <Summary />

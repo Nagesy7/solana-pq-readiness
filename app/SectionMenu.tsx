@@ -11,21 +11,32 @@ export default function SectionMenu({
   const trigger = useRef<HTMLButtonElement>(null);
   const activeSection = useRef<string | null>(null);
 
-  const menu = useCallback((directory: HTMLElement | null) => {
-    if (!directory) return;
-    const captureActiveSection = () => {
-      activeSection.current =
-        document
-          .querySelector('.report-rail a[aria-current="location"]')
-          ?.getAttribute("href") ?? location.hash;
-    };
-    directory.addEventListener("beforetoggle", captureActiveSection);
-    directory.dataset.sectionReady = "";
-    return () => {
-      delete directory.dataset.sectionReady;
-      directory.removeEventListener("beforetoggle", captureActiveSection);
-    };
+  const captureActiveSection = useCallback(() => {
+    activeSection.current =
+      document
+        .querySelector('.report-rail a[aria-current="location"]')
+        ?.getAttribute("href") ?? location.hash;
   }, []);
+
+  const menu = useCallback(
+    (directory: HTMLElement | null) => {
+      if (!directory) return;
+      const captureIfNeeded = (event: ToggleEvent) => {
+        if (event.newState === "closed") {
+          activeSection.current = null;
+          return;
+        }
+        if (activeSection.current == null) captureActiveSection();
+      };
+      directory.addEventListener("beforetoggle", captureIfNeeded);
+      directory.dataset.sectionReady = "";
+      return () => {
+        delete directory.dataset.sectionReady;
+        directory.removeEventListener("beforetoggle", captureIfNeeded);
+      };
+    },
+    [captureActiveSection],
+  );
 
   return (
     <>
@@ -37,6 +48,11 @@ export default function SectionMenu({
         popoverTarget="sections"
         aria-label="Sections"
         aria-description="Explore all pages, local sections and shortcuts"
+        onPointerDown={captureActiveSection}
+        onKeyDown={(event) => {
+          if (event.key === "Enter" || event.key === " ")
+            captureActiveSection();
+        }}
       >
         <Icon path="M3 5h18M3 12h18M3 19h18" />
         <span>Sections</span>

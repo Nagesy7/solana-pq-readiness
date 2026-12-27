@@ -10,8 +10,7 @@ export default function NotFound() {
         <p className="meta">404</p>
         <h1>Page not found</h1>
         <p>
-          The address may have changed. Search for a repository or open the
-          developer guide to check a local branch.
+          Search by project name or use the developer guide to check a local branch.
         </p>
         <div className="task-links">
           <a href="/#repositories">Find a repository</a>

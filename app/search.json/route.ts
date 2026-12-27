@@ -1,3 +1,4 @@
+import { decisionTopics, readiness, resultLabels } from "../../lib/readiness";
 import experimental from "../../data/experimental-branches.json";
 import { registry } from "../../lib/infrastructure";
 import gates from "../../data/gates.json";
@@ -12,6 +13,18 @@ export const dynamic = "force-static";
 export function GET() {
   return Response.json({
     schemaVersion: 1,
+    decisions: [
+      ...Object.entries(decisionTopics()).map(([section, topic]) => ({
+        ...topic,
+        href: "/#" + section,
+      })),
+      ...readiness.software.sdk.map((row) => ({
+        title: row.name + "@" + row.version,
+        detail:
+          row.channel + " · " + row.operation + " · " + resultLabels[row.kind],
+        href: row.href,
+      })),
+    ],
     branches: experimental.map(({ repo, name, branch }) => [
       repo,
       name,

@@ -86,7 +86,10 @@ test.describe("dashboard navigation", () => {
           viewport: { width: 320, height: 320 },
         });
         await page.goto(path);
-        const button = page.getByRole("button", { name: "Sections" });
+        const button = page.getByRole("button", {
+          name: "Sections",
+          exact: true,
+        });
         await expect(button).toHaveAttribute("popovertarget", "sections");
         await button.click();
         const menu = page.locator("#sections");

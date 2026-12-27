@@ -15,6 +15,7 @@ test("publishes a concise, pinned discovery document for agents", async ({
     "/developers/",
     "/AGENTS.md",
     "/data.json",
+    "/readiness.json",
     "/interop.json",
     "/sync.json",
     "/payment.json",

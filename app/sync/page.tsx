@@ -10,6 +10,7 @@ import RegistryGraph from "./Registry";
 import { Validators, Protocol } from "./Upgrades";
 import Payment from "./Payment";
 import styles from "./sync.module.css";
+import ReadinessStrip from "../ReadinessStrip";
 
 const path = "/sync/";
 const { title, description } = reportPages[path];
@@ -28,6 +29,7 @@ export default function Page() {
       }}
     >
       <div className={styles.sync}>
+        <ReadinessStrip focus="network" />
         <Progress />
         <RegistryGraph graph={registry} />
         <Validators indexed={registry.nodes.map((n) => n.repo)} />

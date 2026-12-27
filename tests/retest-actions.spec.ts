@@ -61,3 +61,48 @@ test("graph, project plan and agent prompt agree", async ({ page }) => {
   await back.click();
   await expect(plan).toContainText("lifinance/sdk");
 });
+
+test("a delayed reload restores the nested operation before copying", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 820 });
+  const data = await (await page.request.get("/interop.json")).json();
+  const helius = data.downstream
+    .flatMap((layer: { readers: Reader[] }) => layer.readers)
+    .find((reader: Reader) => reader.probe === "helius") as Reader;
+  const result = page.locator("#" + helius.id);
+  const current = page.locator('.report-rail a[aria-current="location"]');
+  await page.goto(helius.href);
+  await expect(result).toBeInViewport();
+  await expect(current).toHaveAttribute("href", "#downstream");
+
+  // Reload can restore the old scroll position with both disclosures closed.
+  // Let the browser lay out that state before the client reopens them.
+  let resume!: () => void;
+  const scripts = new Promise<void>((resolve) => {
+    resume = resolve;
+  });
+  await page.route("**/_next/static/**/*.js", async (route) => {
+    await scripts;
+    await route.continue();
+  });
+  try {
+    await page.reload({ waitUntil: "commit" });
+    await expect(result).toBeAttached();
+    await page.evaluate(() => document.fonts.ready);
+    await expect(current).toHaveCount(0);
+  } finally {
+    resume();
+  }
+
+  await expect(
+    page.locator("details[open] details[open] #" + helius.id),
+  ).toBeVisible();
+  await expect(result).toBeInViewport();
+  await expect(result.locator("b").first()).toBeInViewport();
+  await expect(page).toHaveURL(helius.href);
+  await result.getByRole("button", { name: /Copy: Replay Helius/ }).click();
+  await expect
+    .poll(() => page.evaluate(() => navigator.clipboard.readText()))
+    .toBe(helius.command);
+});
