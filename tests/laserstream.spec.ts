@@ -219,3 +219,24 @@ test("frozen RPC and stream intervals reproduce coverage and verified slots", as
     320,
   );
 });
+
+test("Token-2022 concentration reconciles the fixed distribution at mobile width", async ({
+  page,
+  request,
+}) => {
+  const response = await request.get("/token-slot-distribution.json");
+  const data = await response.json();
+  const pairs: number[][] = data.blocksByOverflowCount;
+  expect(pairs.reduce((sum, [n, f]) => sum + n * f, 0)).toBe(
+    data.tokenOver12288,
+  );
+  await page.setViewportSize({ width: 320, height: 820 });
+  await page.goto("/research/#token-slot-distribution");
+  const chart = page.locator("#token-slot-distribution");
+  await expect(chart).toContainText("32,751");
+  await expect(chart).toContainText("44,909");
+  await expect(chart).toContainText("1,225 blocks");
+  expect(await chart.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(
+    true,
+  );
+});

@@ -1,3 +1,4 @@
+import distribution from "../../data/token-slot-distribution.json";
 import ProgramRanking from "./ProgramRanking";
 import study from "../../public/mainnet-week.json";
 import coverage from "../../public/stream-coverage.json";
@@ -30,6 +31,68 @@ const windowLabel = (index: number) => {
     : day.observedMinutes < 1440;
   return (index ? "7 days" : "24 hours") + (partial ? " · partial" : "");
 };
+
+function TokenConcentration() {
+  const { blocks, tokenOver12288, over12288, blocksByOverflowCount } =
+    distribution;
+  const ranked = [...blocksByOverflowCount].reverse();
+  const affected = blocks - (ranked.find(([count]) => count === 0)?.[1] ?? 0);
+  return (
+    <figure id="token-slot-distribution" className={s.chart}>
+      <figcaption>
+        <strong>Token-2022 · Where do 12 KiB overflows cluster?</strong>
+        <a href="/token-slot-distribution.json">
+          Download distribution (JSON) ↗
+        </a>
+      </figcaption>
+      <div className={s.credit}>
+        <ProviderByline dataset="/laserstream.json" />
+      </div>
+      <p>
+        Of {fmt(over12288)} modeled transactions above 12 KiB,{" "}
+        {fmt(tokenOver12288)} included a direct Token-2022 instruction (
+        {pct(tokenOver12288, over12288)}). They appeared in {fmt(affected)} of{" "}
+        {fmt(blocks)} sampled blocks.
+      </p>
+      <p>
+        Rank blocks by the number of these transactions. Each bar shows the
+        cumulative share of the {fmt(tokenOver12288)} transactions.
+      </p>
+      {[1, 5, 10].map((percent) => {
+        const size = Math.ceil((blocks * percent) / 100);
+        let remaining = size,
+          total = 0;
+        for (const [count, frequency] of ranked) {
+          const used = Math.min(remaining, frequency);
+          total += count * used;
+          remaining -= used;
+          if (!remaining) break;
+        }
+        const share = pct(total, tokenOver12288);
+        return (
+          <div key={percent}>
+            <div className={s.range}>
+              <span>
+                Top {percent}% · {fmt(size)} blocks
+              </span>
+              <strong>
+                {fmt(total)} · {share}
+              </strong>
+            </div>
+            <div className={s.track} aria-hidden="true">
+              <i style={{ left: 0, width: share }} />
+            </div>
+          </div>
+        );
+      })}
+      <p>
+        Fixed sample from slots {fmt(distribution.firstSlot)} to{" "}
+        {fmt(distribution.lastSlot)}. A transaction can call several programs.
+        The counts cannot identify which instruction pushed it over the limit.
+      </p>
+    </figure>
+  );
+}
 
 function SlotChart() {
   const slots = [...snapshot.slots].sort((a, b) => a.slot - b.slot);
@@ -389,6 +452,7 @@ export default function LaserStream() {
             },
           ]}
         />
+        <TokenConcentration />
         {replay && replay.blocks > 0 ? (
           <section id="squads-signers" aria-labelledby="squads-title">
             <h3 id="squads-title">
