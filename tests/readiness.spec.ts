@@ -141,15 +141,46 @@ test("publishes the same claims in the versioned export", async ({
   );
 });
 
-test("leads the home page with the decision dashboard", async ({ page }) => {
+test("leads with the index and distinguishes direct tests from eligible readers", async ({
+  page,
+}) => {
   await page.goto("/");
+  const hero = page.locator(
+    "main > #decision:first-of-type > .hero:first-child",
+  );
+  await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
+  await expect(hero.locator("h1#repository-index")).toHaveText(
+    "Solana post-quantum readiness index",
+  );
+  await expect(hero.locator("#date")).toHaveText(
+    "Scanned " + readiness.auditDate,
+  );
+  await expect(hero.locator("p")).toContainText(
+    snapshot.repos.length + " Solana repositories",
+  );
+  await expect(hero.getByRole("link").first()).toHaveAttribute(
+    "href",
+    "#repositories",
+  );
+  await expect(hero.getByRole("link").nth(1)).toHaveAttribute(
+    "href",
+    "#software",
+  );
   await expect(
-    page.getByRole("heading", { name: "Choose a tested release", level: 1 }),
-  ).toBeVisible();
+    hero.getByRole("link", { name: "Readiness JSON" }),
+  ).toHaveAttribute("href", "/readiness.json");
+  await expect(hero.locator(".report-summary")).toContainText(
+    readiness.readers.eligible + " eligible readers",
+  );
   await expect(
-    page.getByRole("heading", { name: "Solana PQ Readiness Index" }),
-  ).toBeVisible();
-  await expect(page.locator("#decision")).toContainText(readiness.lead);
+    page.getByText(readerSummary(readiness.readers.success), { exact: true }),
+  ).toHaveCount(1);
+  await expect(page.locator("#software")).toContainText(
+    readiness.readers.coverage.display + " eligible readers",
+  );
+  await expect(page.locator("#software")).toContainText(
+    readiness.readers.verified.display + " passed V2",
+  );
   await expect(page.locator("#decision")).toContainText(
     readiness.software.stable.display + " stable",
   );
@@ -192,12 +223,89 @@ test("keeps the decision dashboard usable on a narrow viewport", async ({
     await page.evaluate(() => document.documentElement.scrollWidth),
   ).toBeLessThanOrEqual(320);
   await expect(page.locator("#network")).toBeVisible();
-  await page.getByRole("link", { name: "See software results" }).focus();
+  await page.getByRole("link", { name: "Tested software" }).focus();
   await expect(
-    page.getByRole("link", { name: "See software results" }),
+    page.getByRole("link", { name: "Tested software" }),
   ).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(page.locator("#software")).toBeInViewport();
+});
+
+test("network and adoption tables scroll by keyboard before and after hydration", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 900 });
+  let release!: () => void;
+  const gate = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  let delayed = 0;
+  await page.route("**/_next/static/**/*.js", async (route) => {
+    delayed++;
+    await gate;
+    await route.continue();
+  });
+  const tables = page.locator(
+    "#network > .replay-table-wrap, #adoption > .replay-table-wrap",
+  );
+  const controls = page.locator(
+    "#network > .table-controls, #adoption > .table-controls",
+  );
+  async function checkKeyboard() {
+    await expect(tables).toHaveCount(2);
+    for (const table of await tables.all()) {
+      await expect(table).toBeVisible();
+      await expect(table).toHaveAccessibleName(/left and right arrows/);
+      expect(
+        await table.evaluate((el) => el.scrollWidth > el.clientWidth),
+      ).toBe(true);
+      await table.evaluate((el) => {
+        el.scrollLeft = 0;
+      });
+      await table.focus();
+      await page.keyboard.press("Shift+Tab");
+      await expect(table).not.toBeFocused();
+      await page.keyboard.press("Tab");
+      await expect(table).toBeFocused();
+      await page.keyboard.press("ArrowRight");
+      await expect
+        .poll(() => table.evaluate((el) => el.scrollLeft))
+        .toBeGreaterThan(0);
+    }
+  }
+  async function checkFits() {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    for (const table of await tables.all()) {
+      await expect
+        .poll(() =>
+          table.evaluate(
+            (el) => el.scrollWidth <= el.clientWidth && el.tabIndex === -1,
+          ),
+        )
+        .toBe(true);
+    }
+    await expect(
+      page.locator(
+        '#decision details:not([open]) .replay-table-wrap[tabindex="0"]',
+      ),
+    ).toHaveCount(0);
+  }
+  try {
+    await page.goto("/", { waitUntil: "commit" });
+    await tables.last().waitFor();
+    await page.evaluate(() => document.fonts.ready);
+    expect(delayed).toBeGreaterThan(0);
+    await expect(controls).toHaveCount(0);
+    await checkKeyboard();
+    await checkFits();
+    await page.setViewportSize({ width: 390, height: 900 });
+    await expect(tables.last()).toHaveAttribute("tabindex", "0");
+  } finally {
+    release();
+  }
+  await expect(controls).toHaveCount(2);
+  await checkKeyboard();
+  await checkFits();
 });
 
 test("keeps passing reader pins separate from scanned revisions", () => {

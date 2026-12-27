@@ -217,9 +217,9 @@ test.describe("readiness map hero layout", () => {
         const heading = page.getByRole("heading", {
           name:
             mapConfig.id === "pq-map"
-              ? "Solana PQ Readiness Index"
+              ? "Solana post-quantum readiness index"
               : "Constellation Readiness",
-          level: mapConfig.id === "pq-map" ? 2 : 1,
+          level: 1,
         });
         const slider = map.getByRole("slider", { name: "Repository" });
         const legend = map.locator("dl");
@@ -239,7 +239,15 @@ test.describe("readiness map hero layout", () => {
         const panel = (await map.boundingBox())!;
         const intro = (await page.locator(".hero .audit-date").boundingBox())!;
         if (width <= 970) {
-          expect(panel.y + panel.height).toBeLessThanOrEqual(intro.y);
+          if (mapConfig.id === "pq-map") {
+            const actions = (await page
+              .locator('.hero a[href="#repositories"]')
+              .boundingBox())!;
+            expect(intro.y + intro.height).toBeLessThanOrEqual(actions.y);
+            expect(actions.y + actions.height).toBeLessThanOrEqual(panel.y);
+          } else {
+            expect(panel.y + panel.height).toBeLessThanOrEqual(intro.y);
+          }
         } else {
           expect(intro.x + intro.width).toBeLessThanOrEqual(panel.x);
         }

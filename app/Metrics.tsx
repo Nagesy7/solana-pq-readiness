@@ -63,7 +63,7 @@ const metrics = [
     path: "M5 3h14v18H5a3 3 0 0 1 0-6h14M5 3v12M9 7h6",
   },
   {
-    title: "Transaction-handling avg",
+    title: "Average reader score",
     value: (
       <>
         {average}
@@ -75,15 +75,7 @@ const metrics = [
       starAverage +
       "/100 across " +
       runtimeSummary.scoredReaders +
-      " scored readers · " +
-      runtimeSummary.directTests +
-      " directly tested · " +
-      snapshot.runtime_counts.PASSED +
-      " V2 passed · " +
-      snapshot.runtime_counts.FAILED +
-      " failed · " +
-      library +
-      " library failed" +
+      " scored readers" +
       (untested ? " · " + untested + " not tested" : "") +
       (snapshot.runtime_counts.PARTIAL
         ? " · " + snapshot.runtime_counts.PARTIAL + " partial"

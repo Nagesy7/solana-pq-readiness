@@ -81,7 +81,10 @@ test.describe("readiness dashboard", () => {
   }) => {
     await page.goto("/");
     await expect(
-      page.getByRole("heading", { name: "Solana PQ Readiness Index" }),
+      page.getByRole("heading", {
+        name: "Solana post-quantum readiness index",
+        level: 1,
+      }),
     ).toBeVisible();
     await expect(page.locator("#repo-count")).toHaveText(
       String(snapshot.repos.length),
@@ -506,7 +509,10 @@ test.describe("readiness dashboard", () => {
       await page.evaluate(() => document.documentElement.scrollWidth),
     ).toBeLessThanOrEqual(375);
     await expect(
-      page.getByRole("heading", { name: "Solana PQ Readiness Index" }),
+      page.getByRole("heading", {
+        name: "Solana post-quantum readiness index",
+        level: 1,
+      }),
     ).toBeVisible();
     await expect(page.locator("#search-input")).toBeVisible();
     await expect(page.locator("#rows button.row").first()).toBeVisible();
