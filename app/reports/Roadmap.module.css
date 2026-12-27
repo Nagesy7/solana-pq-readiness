@@ -15,7 +15,7 @@
   padding: var(--space-5);
   background: var(--canvas);
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: var(--panel-radius);
   color: var(--soft);
   font-size: var(--text-label);
   line-height: 1.55;

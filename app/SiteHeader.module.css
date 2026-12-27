@@ -323,6 +323,11 @@
     display: none;
   }
 }
+@container site-nav (16rem <= width < 21rem) {
+  .inner[data-index="false"] .brand svg {
+    display: none;
+  }
+}
 @container site-nav (width < 20rem) {
   .indexes {
     display: none;

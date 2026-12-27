@@ -410,6 +410,7 @@
     font-size: var(--text-caption);
   }
   .key button {
+    min-height: var(--target);
     gap: var(--space-1);
   }
   .readout {

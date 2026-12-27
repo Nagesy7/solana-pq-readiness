@@ -13,7 +13,7 @@ export default function NotFound() {
           The address may have changed. Search for a repository or open the
           developer guide to check a local branch.
         </p>
-        <div className="report-actions">
+        <div className="task-links">
           <a href="/#repositories">Find a repository</a>
           <a href="/developers/">Developer guide</a>
         </div>

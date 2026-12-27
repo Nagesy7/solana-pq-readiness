@@ -72,7 +72,7 @@
   margin: 0 var(--space-5);
   padding: 0 var(--space-3);
   border: 1px solid var(--lattice);
-  border-radius: 9px;
+  border-radius: var(--action-radius);
   background: var(--panel);
   color: var(--muted);
 }
