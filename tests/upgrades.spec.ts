@@ -1,5 +1,11 @@
 import { test, expect } from "@playwright/test";
-import { upgrades, compareFixtures, orderedChannels } from "../lib/upgrades";
+import registry from "../data/sdk-channels.json";
+import {
+  upgrades,
+  compareFixtures,
+  orderedChannels,
+  orderedFamilies,
+} from "../lib/upgrades";
 import { reviewedRetests } from "../lib/reviewed";
 
 test("upgrade paths preserve uncertainty and separate reader evidence", async ({
@@ -91,4 +97,12 @@ test("rank stable, PQ and preview tags independently of registry order", () => {
   expect(() =>
     orderedChannels("@solana/kit", { ...tags, pq: "1.0.0 && cmd" }),
   ).toThrow();
+});
+
+test("collector order cannot change the default upgrade tab", () => {
+  const reversed = Object.fromEntries(
+    Object.entries(registry.packages).reverse(),
+  );
+  expect(orderedFamilies(reversed)).toEqual(upgrades.families);
+  expect(upgrades.families[0].sdk).toBe("@solana/kit");
 });
