@@ -46,7 +46,7 @@ def scenario(result: dict[str, Any], adoption: int) -> dict[str, int]:
     return {key: found[0][key] for key in expected}
 
 
-def load_minutes(db_path: Path, start: int, minutes: int) -> dict[int, dict[str, Any]]:
+def load_minutes(db_path: Path, start: int, minutes: int, *, breakdown: bool = False) -> dict[int, dict[str, Any]]:
     end = start + minutes * 60
     uri = db_path.resolve().as_uri() + "?mode=ro"
     with closing(sqlite3.connect(uri, uri=True)) as db:
@@ -69,7 +69,7 @@ def load_minutes(db_path: Path, start: int, minutes: int) -> dict[int, dict[str,
                     if type(result.get(field)) is not int or result[field] < 0:
                         raise ValueError(f"invalid {field}")
                 batch.append(result)
-            grouped[minute] = compact(batch, minute, 1)
+            grouped[minute] = compact(batch, minute, 1, breakdown=breakdown)
     required = list(range(start // 60, end // 60))
     missing = [minute for minute in required if not grouped.get(minute)]
     if missing:
@@ -77,7 +77,7 @@ def load_minutes(db_path: Path, start: int, minutes: int) -> dict[int, dict[str,
     return grouped
 
 
-def compact(window: list[dict[str, Any]], start_minute: int, window_minutes: int) -> dict[str, Any]:
+def compact(window: list[dict[str, Any]], start_minute: int, window_minutes: int, *, breakdown: bool = False) -> dict[str, Any]:
     fields = ("measured", "missingCu", "observedCu")
     totals = {field: sum(row[field] for row in window) for field in fields}
     scenarios = {}
@@ -88,6 +88,15 @@ def compact(window: list[dict[str, Any]], start_minute: int, window_minutes: int
             "cuLimited12": sum(row["cuLimited12"] for row in values),
             "packedDelta": sum(row["packed12"] - row["packed8"] for row in values),
         }
+        if breakdown:
+            deltas = [row["packed12"] - row["packed8"] for row in values]
+            scenarios[str(adoption)].update(
+                positiveBlocks=sum(delta > 0 for delta in deltas),
+                negativeBlocks=sum(delta < 0 for delta in deltas),
+                tiedBlocks=deltas.count(0),
+                grossGain=sum(delta for delta in deltas if delta > 0),
+                grossLoss=-sum(delta for delta in deltas if delta < 0),
+            )
     return {
         "start": datetime.fromtimestamp(start_minute * 60, timezone.utc).isoformat().replace("+00:00", "Z"),
         "end": datetime.fromtimestamp((start_minute + window_minutes) * 60, timezone.utc).isoformat().replace("+00:00", "Z"),
@@ -106,6 +115,43 @@ def compact(window: list[dict[str, Any]], start_minute: int, window_minutes: int
     }
 
 
+def combine(parts: list[dict[str, Any]]) -> dict[str, Any]:
+    return {
+        "start": parts[0]["start"],
+        "end": parts[-1]["end"],
+        **{field: sum(p[field] for p in parts) for field in
+           ("blocks", "transactions", "missingCu", "observedExecutionCu", "minutesWithPressure")},
+        "scenarios": {
+            key: {field: sum(p["scenarios"][key][field] for p in parts) for field in scenario_fields}
+            for key, scenario_fields in parts[0]["scenarios"].items()
+        },
+    }
+
+
+def distribution(db_path: Path, start: int, minutes: int = DEFAULT_MINUTES,
+                 min_blocks: int = DEFAULT_MIN_BLOCKS) -> dict[str, Any]:
+    """Partition from the requested start. Never shift or omit an ineligible bin."""
+    width = DEFAULT_WINDOW_MINUTES
+    if start % 60 or minutes <= 0 or minutes % width or min_blocks < 1:
+        raise ValueError("require whole minutes, complete 15-minute intervals and a positive block threshold")
+    bins = load_minutes(db_path, start, minutes, breakdown=True)
+    ordered = [bins[key] for key in sorted(bins)]
+    intervals = []
+    for offset in range(0, minutes, width):
+        interval = combine(ordered[offset:offset + width])
+        if interval["missingCu"] or interval["blocks"] < min_blocks:
+            raise ValueError(f"incomplete compute telemetry or insufficient blocks at {interval['start']}")
+        intervals.append(interval)
+    return {
+        "schemaVersion": 1,
+        "scope": "Modeled 12 KiB minus 8 KiB packed counts per observed block. Gross loss is a positive magnitude.",
+        "windowMinutes": width,
+        "minimumObservedBlocks": min_blocks,
+        "intervals": intervals,
+        "totals": combine(intervals),
+    }
+
+
 def analyze(minutes: dict[int, dict[str, Any]], window_minutes: int, min_blocks: int) -> dict[str, Any]:
     if window_minutes != DEFAULT_WINDOW_MINUTES:
         raise ValueError("this study is predeclared for 15-minute windows")
@@ -116,16 +162,7 @@ def analyze(minutes: dict[int, dict[str, Any]], window_minutes: int, min_blocks:
         if span != list(range(span[0], span[0] + window_minutes)):
             continue
         parts = [minutes[minute] for minute in span]
-        value = {
-            "start": parts[0]["start"],
-            "end": parts[-1]["end"],
-            **{field: sum(p[field] for p in parts) for field in
-               ("blocks", "transactions", "missingCu", "observedExecutionCu", "minutesWithPressure")},
-            "scenarios": {
-                key: {field: sum(p["scenarios"][key][field] for p in parts) for field in scenario_fields}
-                for key, scenario_fields in parts[0]["scenarios"].items()
-            },
-        }
+        value = combine(parts)
         if value["blocks"] < min_blocks or value["missingCu"]:
             continue
         windows.append(value)
@@ -165,7 +202,12 @@ def main() -> None:
     parser.add_argument("--minutes", type=int, default=DEFAULT_MINUTES)
     parser.add_argument("--min-blocks", type=int, default=DEFAULT_MIN_BLOCKS)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--distribution", action="store_true",
+                        help="report per-block gains and losses in disjoint 15-minute intervals")
     args = parser.parse_args()
+    if args.distribution:
+        write_result(args.output, distribution(args.db, parse_start(args.start), args.minutes, args.min_blocks))
+        return
     if args.minutes != DEFAULT_MINUTES or args.min_blocks < 1:
         raise ValueError("this study uses the predeclared 240-minute range and positive block threshold")
     result = analyze(load_minutes(args.db, parse_start(args.start), args.minutes), DEFAULT_WINDOW_MINUTES, args.min_blocks)

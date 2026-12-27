@@ -48,5 +48,36 @@ examines only 113 selected constrained blocks over a different interval. The
 two comparisons answer different questions. Seeing every minute in this
 journal does not establish that it captured every finalized block.
 
+## How often did the larger cap pack fewer transactions?
+
+The [block distribution](fixtures/packing-distribution.json) partitions the same
+four hours into 16 consecutive 15-minute intervals starting at 19:53 UTC.
+Each of the 66,551 observed blocks contributes once. The sample contains
+28,995,178 measured non-vote transactions.
+
+| Conversion | Blocks packing more | Same | Fewer | Gross gain | Gross loss | Net change |
+|---:|---:|---:|---:|---:|---:|---:|
+| 10% | 39,893 | 26,658 | 0 | 64,117 | 0 | +64,117 |
+| 25% | 59,071 | 7,480 | 0 | 160,219 | 0 | +160,219 |
+| 50% | 65,437 | 1,113 | 1 | 320,585 | 16 | +320,569 |
+| 100% | 66,337 | 48 | 166 | 639,055 | 1,554 | +637,501 |
+
+At full conversion, 12 KiB packed more transactions than 8 KiB in every
+interval. Within those intervals, 166 blocks (0.25%) packed fewer.
+A larger eligible transaction can leave less room for subsequent entries
+under the same block budget. Gross loss sums the count deficits in those
+blocks. It does not measure dropped transactions on mainnet.
+
+```sh
+python3 scripts/peak_byte_pressure.py --distribution \
+  --db /path/to/mainnet.sqlite --output /tmp/packing-distribution.json
+```
+
+This mode stops if any interval lacks a minute, falls below 4,000 observed
+blocks or has missing compute telemetry. For longer journals, set
+`--start` to a whole UTC minute and `--minutes` to a positive multiple of 15.
+The public chart permits checking interval totals at matching starts.
+Reproducing the block-level split requires the original journal.
+
 Helius provided complimentary infrastructure access for this research.
 SolPQ independently chose the methodology, ran the benchmarks and analyzed the results.
