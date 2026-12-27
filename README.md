@@ -323,6 +323,12 @@ node compat/apps/squads.mjs --compare --json
 
 For offline use, add `--source /path/to/fetch.ts` with the pinned file. Compare the output with `data/squads-reader.json`.
 
+### Compare priority fee rounding with mainnet
+
+[Eight unsigned quotes](data/fee-rounding.json) compare legacy and V0 messages with identical compute budgets. At 200,000 units and one micro-lamport per unit, both mainnet quotes rose by one lamport from the zero-price control. The [pinned calculator](https://github.com/MetaMask/internal-snaps/blob/3758802056f526a5eed1ab40ac40a485fc5ff1e2/packages/solana-wallet-snap/src/core/fees/FeeCalculator.ts) truncates the fractional priority fee to zero. At five micro-lamports per unit, the RPC fee rises one lamport above the control and the pinned priority fee is one lamport. Adding one compute unit raises the RPC quote by another lamport, consistent with [Solana’s rounding rule](https://solana.com/docs/core/fees).
+
+After `npm ci --ignore-scripts --prefix compat/apps`, run `node compat/apps/fee-rounding.mjs --check --json` to check the pinned source and compare formulas. Only the arithmetic comparison is deterministic. Add `--live` for fresh public mainnet quotes with observation slots. The probe never executes wallet code, signs or submits a transaction. These legacy and V0 results cannot establish what a wallet displays or what TxV2 costs.
+
 ### MetaMask Solana Snap fee normalization
 
 The [pinned fee normalizer](https://github.com/MetaMask/internal-snaps/blob/3758802056f526a5eed1ab40ac40a485fc5ff1e2/packages/solana-wallet-snap/src/core/fees/normalizers/normalizeCompiledTransactionMessage.ts) accepts legacy and V0 messages. The [saved comparison](data/snap-reader.json) records the first stop for each wire. Kit 8.3.0 stops at transaction decoding for all four V2 fixtures. Experimental Kit decodes them, then the fee normalizer’s version check rejects all four. That check also rejects the V1 fixture with either SDK.

@@ -1,3 +1,4 @@
+import feeRounding from "../../data/fee-rounding.json";
 import { squadsReader } from "../../lib/readerEvidence";
 import statusHistoryEvidence from "../../data/edgenet-status-history.json";
 import rpcEvidence from "../../data/edgenet-version-ceiling.json";
@@ -39,6 +40,7 @@ export function GET() {
       retest: retestPlan({ ...row, releases }),
     })),
     snapReader,
+    feeRounding,
     lifiReader,
     deployment,
     retests: source + "/actions/workflows/interop-retest.yml",
