@@ -2,13 +2,14 @@ import io
 import json
 import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from scripts import interop_retest
+from scripts import export_channels, interop_retest
 
 
 class Response(io.BytesIO):
@@ -77,6 +78,102 @@ class RetestTests(unittest.TestCase):
         self.assertIn("/releases/latest", seen[0][0])
         self.assertEqual(seen[0][1], 20)
 
+    def test_channel_discovery_filters_tags_and_validates_latest(self):
+        class Done:
+            returncode = 0
+            stderr = ""
+            stdout = json.dumps({
+                "latest": "8.8.0", "pq": "9.0.0-pq.1",
+                "canary": "9.0.0-canary.2", "owner-tag": "99.0.0",
+            })
+
+        channels = interop_retest.npm_channels(
+            interop_retest.load_targets()[1], lambda *_, **__: Done()
+        )
+        self.assertEqual(
+            channels,
+            [
+                {"channel": "stable", "tag": "latest", "version": "8.8.0"},
+                {"channel": "pq", "tag": "pq", "version": "9.0.0-pq.1"},
+                {"channel": "experimental", "tag": "canary", "version": "9.0.0-canary.2"},
+            ],
+        )
+
+    def test_stable_wins_when_an_experimental_tag_points_to_the_same_build(self):
+        target = interop_retest.load_targets()[1]
+        contract = interop_retest.fixture_contract()
+        legacy = next(key for key, fmt in contract.items() if fmt == "legacy")
+        with (
+            patch.object(
+                interop_retest,
+                "run_probe",
+                side_effect=lambda t, v, _: self.complete_run(t, v, {legacy}),
+            ),
+            patch.object(interop_retest, "affected_records", return_value=[]),
+        ):
+            got = interop_retest.result(
+                target,
+                [],
+                release_info={
+                    "npm_version": "9.0.0",
+                    "channels": [
+                        {"channel": "stable", "tag": "latest", "version": "9.0.0"},
+                        {"channel": "experimental", "tag": "next", "version": "9.0.0"},
+                    ],
+                },
+            )
+        stable = [r for r in got["regressions"] if r["version"] == "9.0.0"]
+        self.assertTrue(stable)
+        self.assertEqual({row["comparison"] for row in stable}, {"stable"})
+
+    def test_channel_priority_includes_pq_before_pinned_preview(self):
+        target = interop_retest.load_targets()[0]
+        roles = interop_retest.channel_versions(target, [
+            {"channel": "experimental", "tag": "canary", "version": "9.0.0-rc"},
+            {"channel": "stable", "tag": "latest", "version": "8.9.0"},
+            {"channel": "pq", "tag": "pq", "version": "9.0.0-pq"},
+        ])
+        self.assertEqual(list(roles), ["8.9.0", "9.0.0-pq", target["preview"], target["baseline"], "9.0.0-rc"])
+
+    def test_channel_snapshot_uses_resolved_report_not_another_registry_query(self):
+        targets = interop_retest.load_targets()
+        report = {
+            "generated_at": "2026-12-27T00:00:00+00:00",
+            "runs": [
+                {
+                    "package": target["package"],
+                    "release": {"channels": [{"channel": "stable", "tag": "latest", "version": target["baseline"]}]},
+                }
+                for target in targets
+            ],
+        }
+        snapshot = export_channels.snapshot_from_report(report)
+        with tempfile.TemporaryDirectory() as work:
+            source = Path(work) / "report.json"
+            dest = Path(work) / "sdk-channels.json"
+            source.write_text(json.dumps(report))
+            with patch.object(sys, "argv", ["export_channels", "--report", str(source), "--output", str(dest)]):
+                export_channels.main()
+                self.assertEqual(json.loads(dest.read_text()), snapshot)
+                source.write_text(json.dumps({**report, "generated_at": "2025-01-01T00:00:00Z"}))
+                with self.assertRaises(ValueError):
+                    export_channels.main()
+                self.assertEqual(json.loads(dest.read_text()), snapshot)
+        with self.assertRaises(ValueError):
+            export_channels.snapshot_from_report({**report, "runs": report["runs"][:1]})
+        with self.assertRaises(ValueError):
+            export_channels.snapshot_from_report({**report, "generated_at": "yesterday"})
+        report["runs"][0]["release"]["channels"][0]["version"] = "1.0.0-beta"
+        with self.assertRaises(ValueError):
+            export_channels.snapshot_from_report(report)
+        self.assertEqual(
+            snapshot,
+            {
+                "observedAt": "2026-12-27T00:00:00+00:00",
+                "packages": {target["package"]: {"latest": target["baseline"]} for target in targets},
+            },
+        )
+
     def test_result_keeps_baseline_preview_and_requested_exact_version(self):
         target = interop_retest.load_targets()[0]
         good = lambda t, v, r: self.complete_run(t, v)
@@ -99,7 +196,7 @@ class RetestTests(unittest.TestCase):
             )
         self.assertEqual(
             [x["version"] for x in got["runs"]],
-            ["3.2.1", target["baseline"], target["preview"]],
+            ["3.2.1", target["preview"], target["baseline"]],
         )
         self.assertFalse(got["regression"])
 
@@ -193,12 +290,32 @@ class RetestTests(unittest.TestCase):
             self.assertEqual(interop_retest.locked_versions({"package": "@solana/kit"}),
                              ["8.1.0", "8.3.0-beta.2", "8.6.0"])
 
+    def test_unreviewed_locks_rank_current_adoption_before_version_text(self):
+        target = {"package": "@solana/kit"}
+        with (
+            patch.object(interop_retest, "reviewed_index", return_value={}),
+            patch.object(interop_retest, "locked_versions", return_value=["8.0.0", "7.0.0"]),
+            patch.object(
+                interop_retest,
+                "exact_retest_leads",
+                side_effect=lambda _, version: (
+                    [{"status": "multiple"}] if version == "8.0.0" else
+                    [{"status": "single"}, {"status": "single"}]
+                ),
+            ),
+        ):
+            self.assertEqual(interop_retest.unreviewed_versions(target), ["7.0.0", "8.0.0"])
+
     def test_locked_cli_deduplicates_baseline_latest_and_locked_versions(self):
         target = interop_retest.load_targets()[0]
         with (
             patch.object(sys, "argv", ["interop_retest.py", "--package", target["package"], "--locked"]),
             patch.object(interop_retest, "release", return_value={}),
-            patch.object(interop_retest, "npm_latest", return_value=target["baseline"]),
+            patch.object(
+                interop_retest,
+                "npm_channels",
+                return_value=[{"channel": "stable", "tag": "latest", "version": target["baseline"]}],
+            ),
             patch.object(interop_retest, "locked_versions", return_value=["1.2.3", target["baseline"]]),
             patch.object(interop_retest, "run_probe", side_effect=lambda t, v, r: self.complete_run(t, v)),
             patch.object(sys, "stdout", new_callable=io.StringIO) as stdout,
@@ -220,6 +337,31 @@ class RetestTests(unittest.TestCase):
             got = interop_retest.result(target, [], release_info={"npm_version": "3.2.1"})
         self.assertEqual(got["affected_repositories"], ["family/context"])
         self.assertEqual([run["exact_retest_leads"] for run in got["runs"]], [[{"repo": run["version"]}] for run in got["runs"]])
+
+    def test_canary_preserves_own_passes_without_inheriting_preview_only_passes(self):
+        target = interop_retest.load_targets()[1]
+        canary = "9.0.0-canary.2"
+        contract = interop_retest.fixture_contract()
+        controls = {key for key, fmt in contract.items() if fmt != "v2"}
+        v2 = next(key for key, fmt in contract.items() if fmt == "v2")
+        release = {"npm_version": "9.0.0", "channels": [
+            {"channel": "stable", "tag": "latest", "version": "9.0.0"},
+            {"channel": "experimental", "tag": "canary", "version": canary},
+        ]}
+        def probe(_, version, __):
+            return self.complete_run(target, version, controls if version in (canary, target["baseline"]) else set(contract))
+        with (
+            patch.object(interop_retest, "run_probe", side_effect=probe),
+            patch.object(interop_retest, "expected_passes", side_effect=lambda _, role="preview": controls if role == "baseline" else set(contract)),
+            patch.object(interop_retest, "reviewed_passes", return_value=set()),
+            patch.object(interop_retest, "reviewed_index", return_value={}) as index,
+        ):
+            def gaps():
+                result = interop_retest.result(target, [], release_info=release)
+                return [r["kind"] for r in result["regressions"] if r["version"] == canary]
+            self.assertEqual(gaps(), [])
+            index.return_value = {(target["package"], canary): {v2}}
+            self.assertEqual(gaps(), ["reviewed_loss"])
 
     def test_latest_or_pinned_preview_losing_a_fixture_is_a_regression(self):
         target = interop_retest.load_targets()[1]
@@ -245,7 +387,7 @@ class RetestTests(unittest.TestCase):
             )
         self.assertTrue(got["regression"])
         self.assertEqual(
-            {row["comparison"] for row in got["regressions"]}, {"stable", "preview"}
+            {row["comparison"] for row in got["regressions"]}, {"stable", "experimental"}
         )
 
     def test_missing_pinned_reference_cannot_silently_remove_a_gate(self):

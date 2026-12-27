@@ -269,6 +269,16 @@ Both collectors accept `--check` for offline validation. The graph covers projec
 
 The [daily retest](.github/workflows/interop-retest.yml) checks npm latest for Kit and web3.js, the [pinned references](data/interop-retest-targets.json) and any exact lockfile versions missing from [reviewed results](data/reviewed-retests.json). To reproduce it, run `python3 scripts/interop_retest.py --unreviewed --fail-on-regression --output /tmp/interop-retest.json`. A complete review counts even when every fixture failed. Newly tested versions stay in the daily queue until a maintainer publishes the reviewed artifact.
 
+The scheduled run resolves npm tags for both supported packages. It checks latest, PQ tags, pinned references and experimental builds before unreviewed exact locks. Only explicit PQ and experimental tags inherit the pinned preview expectations. Canary, next, alpha and beta builds retain baseline checks and their own reviewed passes. The lock queue favors versions with more downstream projects, then more single-version locks. The separate `sdk-channels` artifact records registry metadata only. A tag does not establish that its build passed a test.
+
+To refresh the public channel snapshot, download the trusted scheduled run’s `interop-retest` and `sdk-channels` artifacts into a temporary directory. From a reviewed checkout, regenerate the snapshot and compare it with the companion artifact before opening a data PR.
+
+```sh
+python3 scripts/export_channels.py --report "$ARTIFACT_DIR/interop-retest.json"
+cmp "$ARTIFACT_DIR/sdk-channels.json" data/sdk-channels.json
+git diff -- data/sdk-channels.json
+```
+
 For manual runs or a `solpq-sdk-release` repository dispatch, select at most one of `version`, `locked: true` or `unreviewed: true`. An exact version requires a package. Artifacts remain available for 30 days. The regression gate flags both a lost pass for the same SDK version (`reviewed_loss`) and a failed fixture that a reference passed (`reference_gap`). An incomplete probe is reported separately. Review the artifact before publishing.
 
 The importer rejects incomplete builds. For a complete run, `baselineGap` identifies fixtures that failed on a build and passed on its baseline in the same run. An older version can trigger the regression gate this way. The web3.js 1.87.6 probe pins `rpc-websockets@7.5.1` because newer 7.x packages removed a module path that this SDK imports. The artifact records the resolved pin in `installPin`.

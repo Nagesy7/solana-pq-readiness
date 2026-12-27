@@ -71,6 +71,21 @@ jobs:
           if test -f "$RUNNER_TEMP/interop-retest.json"; then
             python3 scripts/check_public.py --export "$RUNNER_TEMP/interop-retest.json"
           fi
+      - name: Export reviewed SDK channel snapshot
+        id: channels
+        if: github.event_name == 'schedule' && steps.privacy.outcome == 'success'
+        run: |
+          python3 scripts/export_channels.py \
+            --report "$RUNNER_TEMP/interop-retest.json" \
+            --output "$RUNNER_TEMP/sdk-channels.json"
+          python3 scripts/check_public.py --export "$RUNNER_TEMP/sdk-channels.json"
+      - name: Retain reviewed SDK channel snapshot
+        if: github.event_name == 'schedule' && steps.channels.outcome == 'success'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sdk-channels
+          path: ${{ runner.temp }}/sdk-channels.json
+          retention-days: 30
       - name: Summarize advisory results
         if: always() && steps.privacy.outcome == 'success'
         run: |
@@ -89,18 +104,21 @@ jobs:
                   versions = ", ".join(target["unreviewed_versions"]) or "none"
                   print(f'- Unreviewed locks for `{target["package"]}` · {versions}')
           print()
-          print("| Package | Version | Legacy/V0/V1 | V2 | Exact lockfile leads |")
-          print("| --- | --- | ---: | ---: | ---: |")
+          print("| Package | Version | Channel | Legacy/V0/V1 | V2 | Exact lockfile leads |")
+          print("| --- | --- | --- | ---: | ---: | ---: |")
           lead_sections = []
           for target in report["runs"]:
               if not target.get("runs"):
-                  print(f'| {target["package"]} | npm latest | Incomplete | Incomplete | — |')
+                  print(f'| {target["package"]} | npm metadata | — | Incomplete | Incomplete | — |')
               for run in target.get("runs", []):
                   leads = run.get("exact_retest_leads", [])
+                  channels = ", ".join(
+                      item["tag"] for item in run.get("channels", [])
+                  ) or "exact"
                   if run["version"] in target.get("incomplete", []):
-                      print(f'| {target["package"]} | {run["version"]} | Incomplete | Incomplete | {len(leads)} |')
+                      print(f'| {target["package"]} | {run["version"]} | {channels} | Incomplete | Incomplete | {len(leads)} |')
                   else:
-                      print(f'| {target["package"]} | {run["version"]} | {run.get("controls_passed", 0)}/3 | {run.get("v2_passed", 0)}/4 | {len(leads)} |')
+                      print(f'| {target["package"]} | {run["version"]} | {channels} | {run.get("controls_passed", 0)}/3 | {run.get("v2_passed", 0)}/4 | {len(leads)} |')
                   if leads:
                       lines = [f'#### Exact lockfile leads · `{target["package"]}` `{run["version"]}`']
                       for lead in leads:
