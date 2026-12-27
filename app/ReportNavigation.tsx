@@ -2,11 +2,39 @@
 import { useEffect, useRef, useState } from "react";
 import Icon from "./Icon";
 
+const interruptions = [
+  "pointerdown",
+  "wheel",
+  "keydown",
+  "touchstart",
+  "hashchange",
+  "pagehide",
+];
+
+// Start listening as the report is parsed. Native controls are usable before
+// hydration, and sticky user activation doesn't identify input on this page.
+// Store only the cancellation state on this script, never the input itself.
+const earlyInput = `(() => {
+  if (!location.hash) return;
+  const marker = document.currentScript;
+  const controller = new AbortController();
+  marker.stopListening = () => controller.abort();
+  const stop = () => {
+    marker.interrupted = true;
+    controller.abort();
+  };
+  for (const type of ${JSON.stringify(interruptions)})
+    addEventListener(type, stop, { capture: true, passive: true, signal: controller.signal });
+})();`;
+
 export default function ReportNavigation({
   sections,
 }: {
   sections: Record<string, string>;
 }) {
+  const marker = useRef<
+    HTMLScriptElement & { interrupted?: boolean; stopListening?: () => void }
+  >(null);
   const links = useRef<HTMLElement>(null);
   const [active, setActive] = useState("");
   const [edges, setEdges] = useState({ start: true, end: true });
@@ -83,30 +111,23 @@ export default function ReportNavigation({
         disclosure = disclosure.parentElement?.closest("details") ?? null;
       }
     }
-    revealFragment();
+    marker.current?.stopListening?.();
+    const interrupted = marker.current?.interrupted;
+    if (!interrupted) revealFragment();
     window.addEventListener("hashchange", revealFragment);
     const navigation = performance.getEntriesByType("navigation")[0] as
       PerformanceNavigationTiming | undefined;
     const cancel = new AbortController();
-    // A native disclosure can already be pressed when this effect mounts.
-    // Its pointerdown predates our listeners. Moving the page before pointerup
-    // would send the click to a different element.
     if (
       target &&
       navigation?.type !== "back_forward" &&
-      !navigator.userActivation?.hasBeenActive &&
+      !interrupted &&
       !target.matches(":active")
     ) {
       const stop = () => cancel.abort();
-      for (const type of [
-        "pointerdown",
-        "wheel",
-        "keydown",
-        "touchstart",
-        "hashchange",
-      ]) {
+      for (const type of interruptions) {
         window.addEventListener(type, stop, {
-          once: true,
+          capture: true,
           passive: true,
           signal: cancel.signal,
         });
@@ -116,10 +137,23 @@ export default function ReportNavigation({
       // including when the user arrives before the first font measurement.
       const align = () => {
         if (cancel.signal.aborted || location.hash !== fragment) return;
-        const top = target.getBoundingClientRect().top;
-        const inset = parseFloat(
-          getComputedStyle(document.documentElement).scrollPaddingTop,
-        );
+        const { top, bottom, height } = target.getBoundingClientRect();
+        const inset =
+          parseFloat(
+            getComputedStyle(document.documentElement).scrollPaddingTop,
+          ) + parseFloat(getComputedStyle(target).scrollMarginTop);
+        // A browser can bring a control inside a long section into view
+        // before any pointerdown. Don't rewind a reader already inside it.
+        // Reloads still need correction when closed disclosures reopen.
+        if (
+          navigation?.type === "navigate" &&
+          height > innerHeight - inset &&
+          top < 0 &&
+          bottom > inset
+        ) {
+          stop();
+          return;
+        }
         if (Math.abs(top - inset) > 2)
           target.scrollIntoView({ block: "start", behavior: "instant" });
         schedule();
@@ -151,6 +185,7 @@ export default function ReportNavigation({
   }
   return (
     <div className="report-rail" data-overflow={!edges.start || !edges.end}>
+      <script ref={marker} dangerouslySetInnerHTML={{ __html: earlyInput }} />
       <button
         type="button"
         aria-label="Show earlier sections"
