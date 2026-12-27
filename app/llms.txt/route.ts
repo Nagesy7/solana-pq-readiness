@@ -46,6 +46,8 @@ Use /laserstream.json and /research/#helius-mainnet for finalized mainnet sample
 
 Read progress in /sync.json for transaction projects, direct V2 results, lockfile coverage and Edgenet source matches. Each cohort links to its filtered index. An SDK pass does not establish application support. Compare observedAt with collectedAt before citing deployment evidence.
 
+Use /interop/#interop-checks and /interop.json to compare lifiReader, nonceReader, statusHistoryEvidence.kitIndividual and feeRounding. Separate offline decoding and signing from read-only status queries and unsigned fee quotes. None of these checks submits a payment.
+
 For Squads, match squadsReader.repo and commit in /interop.json. The smart-account-core Kit reader has a separate RPC ceiling from the indexed web3.js path. Check withinRequestedVersion before using direct decoder results. rpcEvidence covers a different set of finalized Edgenet transactions. Follow separateReader.href in /upgrades.json for reproduction steps.
 
 ## Compare SDK upgrade paths

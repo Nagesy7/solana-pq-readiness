@@ -1,3 +1,4 @@
+import InteropChecks from "./InteropChecks";
 import SquadsReader from "./SquadsReader";
 import Upgrades from "./Upgrades";
 import { upgrades } from "../../lib/upgrades";
@@ -96,6 +97,7 @@ export default function Page() {
         </div>
       </section>
       <Upgrades report={upgrades} />
+      <InteropChecks />
       <SquadsReader />
       <section className={s.block} id="release-matrix">
         <div className={s.head}>

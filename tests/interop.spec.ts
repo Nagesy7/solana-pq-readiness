@@ -150,3 +150,27 @@ test("downstream readers distinguish forwarding from parsing and expand on mobil
     await page.evaluate(() => document.documentElement.scrollWidth),
   ).toBeLessThanOrEqual(320);
 });
+
+test("wallet and RPC checks distinguish offline and live evidence", async ({
+  page,
+  request,
+}) => {
+  const data = await (await request.get("/interop.json")).json();
+  expect(data.nonceReader).toEqual(
+    await (await request.get("/nonce-reader.json")).json(),
+  );
+  await page.setViewportSize({ width: 320, height: 820 });
+  await page.goto("/interop/#interop-checks");
+  const section = page.locator("#interop-checks");
+  const rows = section.getByRole("article");
+  await expect(rows).toHaveCount(4);
+  await expect(rows.nth(0)).toContainText("0/4 → 4/4");
+  await expect(rows.nth(1)).toContainText(
+    data.nonceReader.wallet.bytes.toLocaleString("en-US"),
+  );
+  await expect(rows.nth(2)).toContainText("0 → 3");
+  await expect(rows.nth(3)).toContainText("4/8");
+  expect(await section.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(
+    true,
+  );
+});
