@@ -150,3 +150,44 @@ class BranchEvidence(unittest.TestCase):
         self.assertTrue(item["default"].startswith("~redacted-"))
         self.assertEqual(item["refs"][item["default"]], self.base)
         self.assertEqual(len(item["refs"]), 3)
+
+    def test_inaccessible_git_remote_does_not_abort_later_repositories(self):
+        rows = [
+            {"repo": f"org/{name}", "head_sha": self.base}
+            for name in ("first", "archived", "last")
+        ]
+        absent = (self.root / "absent").as_uri()
+        live = self.root.as_uri()
+        for stage in ("discovery", "fetch"):
+            with self.subTest(stage=stage):
+
+                def inventory(repo, stage=stage):
+                    if repo == "org/first":
+                        return {"refs": {"main": self.base}, "default": "main"}
+                    if repo == "org/archived" and stage == "fetch":
+                        return {"refs": {"main": "1" * 40}, "default": "main"}
+                    return b.discover(repo)
+
+                with patch.object(
+                    b,
+                    "url",
+                    side_effect=lambda repo: absent if repo == "org/archived" else live,
+                ):
+                    report = b.refresh(rows, {}, self.end, inventory=inventory)
+                failed = report["repos"]["org/archived"]
+                self.assertEqual(failed["error"], "CalledProcessError")
+                self.assertEqual(len(failed["refs"]), int(stage == "fetch"))
+                self.assertEqual(set(report["heads"]), {self.base, self.pq})
+                self.assertIn("source.v2", report["heads"][self.pq]["hits"])
+                self.assertIn("1/3 repositories", b.summary(report))
+                self.assertIn(
+                    f"unknown branch counts: {int(stage == 'discovery')}",
+                    b.summary(report),
+                )
+                self.assertNotIn("1" * 40, report["heads"])
+                retry = b.refresh(rows, report, self.end)
+                self.assertNotIn("error", retry["repos"]["org/archived"])
+                self.assertIn("0/3 repositories", b.summary(retry))
+        for stderr in ("HTTP 429", b"HTTP 429"):
+            error = subprocess.CalledProcessError(1, "git", stderr=stderr)
+            self.assertEqual(b.reason(error), "rate limited")

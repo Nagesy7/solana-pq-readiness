@@ -268,6 +268,8 @@ def scan(repo, heads, end):
 
 def reason(error):
     detail = (getattr(error, "stderr", None) or b"").lower()
+    if isinstance(detail, str):
+        detail = detail.encode(errors="replace")
     if b"429" in detail or b"rate limit" in detail:
         return "rate limited"
     if isinstance(error, (TimeoutError, subprocess.TimeoutExpired)):
@@ -335,9 +337,10 @@ def refresh(rows, previous, end, inventory=discover, reader=scan, checkpoint=Non
 
 
 def summary(report):
-    count = checked = partial = incomplete = 0
+    count = checked = partial = incomplete = unknown = 0
     for item in report["repos"].values():
         refs = item["refs"]
+        unknown += int(bool(item.get("error")) and not refs)
         bad = bool(item.get("error") or not refs or item.get("default") not in refs)
         for sha in refs.values():
             count += 1
@@ -355,7 +358,8 @@ def summary(report):
         f"### {'Not checked · incomplete' if incomplete else 'Complete'} branch coverage\n\n"
         f"{checked}/{count} advertised branches checked, {partial} partial, "
         f"{count - checked - partial} unchecked. {incomplete}/{len(report['repos'])} repositories "
-        "have incomplete coverage. Branch signals are leads only. No release or runtime claims.\n"
+        f"have incomplete coverage. Repositories with unknown branch counts: {unknown}. "
+        "Branch signals are leads only. No release or runtime claims.\n"
     )
 
 
