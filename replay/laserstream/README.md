@@ -281,6 +281,9 @@ For a reproducible offline sensitivity check that preserves observed order first
 
 ### Two-signer byte breakdown
 
+For a fixed complete interval, [sustained modeled byte pressure](peak-byte-pressure.md)
+ranks 15-minute aggregate windows without making another provider request.
+
 [Wire byte breakdown](https://solpq.xyz/research/#byte-study) uses the last 1,000 slot rows of the December 26 export ending at slot 486338296. The slot range is consecutive, unlike the broader rolling sample. The study excludes votes and includes failed executions. We compare finalized RPC and LaserStream aggregates using the same rebuild code. A match checks the two inputs, and cannot establish validator acceptance.
 
 To recover the original reference after the rolling export changes, use a checkout with the full history. From this directory, the first two commands are offline. The final command consumes 1,000 RPC block requests plus retries and usage checks. It requires the same environment, budget and journal as the weekly collector.
