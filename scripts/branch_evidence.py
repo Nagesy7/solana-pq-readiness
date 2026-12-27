@@ -17,6 +17,32 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 VERSION = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
+# Git blob IDs of the exact bytes at https://repo.yarnpkg.com/<version>/packages/yarnpkg-cli/bin/yarn.js.
+# Unknown versions and changes to a vendored executable stay eligible for inspection.
+YARN_DISTRIBUTIONS = {
+    "yarn-3.2.0.cjs": "59267757f98a302a96d4ff8f5ccd3e48916a930a",
+    "yarn-3.2.2.cjs": "0912bea85eae19181704c80a91b74e74224adee8",
+    "yarn-3.3.1.cjs": "53a282e439a38c102336ebd39720d3418f3d8160",
+    "yarn-3.5.0.cjs": "093e64a9fe4694d9efd5f7a332843ab417969760",
+    "yarn-3.6.0.cjs": "a688ef2fd755102ea03d2b23aba7705fd1f3a25d",
+    "yarn-3.6.4.cjs": "ebd9272da5e063e8b094b792a1fd457769dfdac8",
+    "yarn-4.0.1.cjs": "2fd4d1d1d1d7f08a06d4ab4699131b76687dea51",
+    "yarn-4.0.2.cjs": "f12c120ed1392adb0b6ba8e48a276fb91f502b18",
+    "yarn-4.1.0.cjs": "738adce5914a0e193f2e1255e4dcf7042256a1c1",
+    "yarn-4.1.1.cjs": "233bb7a3b2b6ff6f15ad44618c5581fa166c9dd0",
+    "yarn-4.10.3.cjs": "b4f42cedff2c9fff925f48f94c0a3f54ce73974d",
+    "yarn-4.12.0.cjs": "f979d768e2b3a4259fec159a9d2fd0aeb370a22d",
+    "yarn-4.13.0.cjs": "dc3067ee3b9e1def4ac66c981b6688063ef0ce48",
+    "yarn-4.14.1.cjs": "7c010f0bdb8cbec404043bd719f2c1ee7d6934f3",
+    "yarn-4.18.0.cjs": "57ec26f4e2d6731486039d80c41af9f8c8757cfc",
+    "yarn-4.18.1.cjs": "5c462ff4d5532da5eb6ba0b3c8984516d4600d22",
+    "yarn-4.2.2.cjs": "ea34d01a49a21b554e5b1318b15920f91a17caf7",
+    "yarn-4.3.1.cjs": "270158ae3b8877007acd26352eee76a381955f46",
+    "yarn-4.4.0.cjs": "a735b8acc3412928530bf7ba2b3aa479adb61b7d",
+    "yarn-4.5.1.cjs": "2a9a92037e8575ba904755d9207d4b09628478d6",
+    "yarn-4.5.3.cjs": "7529af2ee2a7714040c97503de543d6912b33d06",
+    "yarn-4.6.0.cjs": "fe63e51e6b231ccc13ac85a60bb6cc78e06d1529",
+}
 ENV = dict(
     os.environ,
     GIT_CONFIG_GLOBAL=os.devnull,
@@ -230,8 +256,9 @@ def inspect(directory, heads, end, blobs=None, deferred=None):
                         hits.setdefault(label, (name + "/" + path, line))
                     omitted.extend(name + "/" + path for path in missing)
                 elif mode in (b"100644", b"100755"):
-                    if scope == ".yarn/releases" and re.fullmatch(
-                        r"yarn-[0-9]+\.[0-9]+\.[0-9]+\.cjs", name
+                    if (
+                        scope == ".yarn/releases"
+                        and YARN_DISTRIBUTIONS.get(name) == key
                     ):
                         tooling.append(name)
                         continue
