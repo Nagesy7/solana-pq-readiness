@@ -1,7 +1,6 @@
 .root {
   margin-top: 32px;
   min-width: 0;
-  scroll-margin-top: 128px;
 }
 .root h3 {
   margin: 0 0 8px;
