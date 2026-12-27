@@ -75,13 +75,27 @@ function base64Wire(value: unknown, name: string) {
 
 type Lookup = "rejectedWrongSize" | "accepted" | "otherError";
 
+export type KitLookup = {
+  version: string;
+  decodeId: (wire: Uint8Array) => string;
+  read: (id: string, historical: boolean) => Promise<unknown>;
+};
+
+function slotNumber(value: unknown) {
+  return typeof value === "bigint" ? Number(value) : value;
+}
+
 async function readStatuses(rpc: Rpc, ids: string[], history: boolean) {
   const params = history ? [ids, { searchTransactionHistory: true }] : [ids];
   const response = record(
     await rpc("getSignatureStatuses", params),
     "status response",
   );
-  const { slot } = record(response.context, "status context");
+  return parseStatuses(response, ids.length).rows;
+}
+
+function parseStatuses(response: Record<string, unknown>, count: number) {
+  const slot = slotNumber(record(response.context, "status context").slot);
   assert(
     typeof slot === "number" &&
       Number.isSafeInteger(slot) &&
@@ -89,27 +103,61 @@ async function readStatuses(rpc: Rpc, ids: string[], history: boolean) {
     "status context slot",
   );
   const rows = response.value;
-  assert(Array.isArray(rows) && rows.length === ids.length, "status count");
-  return rows.map((row, index) => {
-    if (row === null) return { index, status: "missing" };
-    const item = record(row, "transaction status");
-    assert.equal(item.slot, CURRENT_SLOT, "status transaction slot");
-    const status = item.confirmationStatus;
-    assert(
-      status === "processed" ||
-        status === "confirmed" ||
-        status === "finalized",
-      "invalid confirmation status",
-    );
-    // All three receipts were already verified against successful block entries.
-    assert.equal(item.err, null, "status conflicts with block execution");
-    return { index, status };
-  });
+  assert(Array.isArray(rows) && rows.length === count, "status count");
+  return {
+    contextSlot: slot,
+    rows: rows.map((row, index) => {
+      if (row === null) return { index, status: "missing" };
+      const item = record(row, "transaction status");
+      assert.equal(
+        slotNumber(item.slot),
+        CURRENT_SLOT,
+        "status transaction slot",
+      );
+      const status = item.confirmationStatus;
+      assert(
+        status === "processed" ||
+          status === "confirmed" ||
+          status === "finalized",
+        "invalid confirmation status",
+      );
+      // All three receipts were already verified against successful block entries.
+      assert.equal(item.err, null, "status conflicts with block execution");
+      return { index, status };
+    }),
+  };
+}
+
+async function readIndividual(kit: KitLookup, ids: string[]) {
+  const results = [];
+  for (const [index, id] of ids.entries()) {
+    const read = async (history: boolean) => {
+      const result = parseStatuses(
+        record(await kit.read(id, history), "Kit status response"),
+        1,
+      );
+      return { contextSlot: result.contextSlot, status: result.rows[0].status };
+    };
+    results.push({
+      index,
+      default: await read(false),
+      historical: await read(true),
+    });
+  }
+  return { version: kit.version, matchedIds: ids.length, results };
 }
 
 export async function checkCurrentEdgenet(
   rpc: Rpc,
-  { compareVersions = false, compareStatusHistory = false } = {},
+  {
+    compareVersions = false,
+    compareStatusHistory = false,
+    kit,
+  }: {
+    compareVersions?: boolean;
+    compareStatusHistory?: boolean;
+    kit?: KitLookup;
+  } = {},
 ) {
   const before = await rpc("getGenesisHash", []);
   assert.equal(before, CURRENT_GENESIS, "current Edgenet genesis changed");
@@ -178,6 +226,12 @@ export async function checkCurrentEdgenet(
       );
     }
     validateLookup(await lookup(2));
+    if (kit)
+      assert.equal(
+        kit.decodeId(verified.wire),
+        verified.txid,
+        "Kit lookup ID mismatch",
+      );
     ids.push(verified.txid);
     let max1: "returned" | "rejectedVersion" | "missing" | undefined;
     if (compareVersions) {
@@ -228,12 +282,14 @@ export async function checkCurrentEdgenet(
       ...(compareVersions && { versionCeiling: { max1, max2: "returned" } }),
     });
   }
-  const statusHistory = compareStatusHistory
-    ? {
-        default: await readStatuses(rpc, ids, false),
-        historical: await readStatuses(rpc, ids, true),
-      }
-    : undefined;
+  const statusHistory =
+    compareStatusHistory || kit
+      ? {
+          default: await readStatuses(rpc, ids, false),
+          historical: await readStatuses(rpc, ids, true),
+        }
+      : undefined;
+  const individual = kit ? await readIndividual(kit, ids) : undefined;
   const after = await rpc("getGenesisHash", []);
   assert.equal(
     after,
@@ -248,5 +304,6 @@ export async function checkCurrentEdgenet(
     transactions,
     displaySignatureLookup: displayLookups,
     ...(statusHistory && { statusHistory }),
+    ...(individual && { kitIndividual: individual }),
   };
 }

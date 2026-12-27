@@ -1,6 +1,6 @@
 {
   "endpoint": "https://edgenet.solana.com",
-  "checkedAt": "2026-12-27T02:53:39.165Z",
+  "checkedAt": "2026-12-27T03:18:11.790Z",
   "genesis": "AE5oKD8UMTERYvmqBFaUepp6YFXUHzaeZfsxm4swKqFC",
   "slot": 1513253,
   "blockhash": "8LpKjV6pXTte9S8ngDFFVYxmeesrCKokcMXe45mc659U",
@@ -56,6 +56,45 @@
       {
         "index": 2,
         "status": "finalized"
+      }
+    ]
+  },
+  "kitIndividual": {
+    "version": "8.7.0-experimental-20261222145545",
+    "matchedIds": 3,
+    "results": [
+      {
+        "index": 0,
+        "default": {
+          "contextSlot": 1582295,
+          "status": "missing"
+        },
+        "historical": {
+          "contextSlot": 1582295,
+          "status": "finalized"
+        }
+      },
+      {
+        "index": 1,
+        "default": {
+          "contextSlot": 1582295,
+          "status": "missing"
+        },
+        "historical": {
+          "contextSlot": 1582295,
+          "status": "finalized"
+        }
+      },
+      {
+        "index": 2,
+        "default": {
+          "contextSlot": 1582295,
+          "status": "missing"
+        },
+        "historical": {
+          "contextSlot": 1582295,
+          "status": "finalized"
+        }
       }
     ]
   }
