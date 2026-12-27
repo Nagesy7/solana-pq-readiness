@@ -83,6 +83,10 @@ test.describe("Ratum Mainnet deployed-ELF strip", () => {
     await page.goto("/");
 
     const section = page.locator("#mainnet-elf-layer");
+    await expect(section.locator(".ratum-fallback p a").first()).toHaveCSS(
+      "text-decoration-line",
+      "underline",
+    );
     await expect(section).toContainText("Live feed unavailable");
     await expect(section).toContainText(
       "Could not fetch live deployed-ELF receipts",

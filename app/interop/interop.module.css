@@ -295,7 +295,7 @@
   gap: var(--space-1) var(--space-5);
   margin-top: var(--space-2);
 }
-.detail .links a {
+.links > a {
   min-height: var(--target);
   display: inline-flex;
   align-items: center;

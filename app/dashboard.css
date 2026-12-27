@@ -2175,6 +2175,12 @@ input.sim-num:focus {
   border-radius: 6px;
   padding: 2px var(--space-2);
 }
+.validator-report-link {
+  display: flex;
+  align-items: center;
+  min-height: var(--target);
+}
+
 .replay-table td.tx-links {
   color: var(--muted);
 }
@@ -3333,11 +3339,8 @@ select,
 
 .ratum-fallback a {
   color: var(--ink);
-  text-decoration: none;
-}
-
-.ratum-fallback a:hover {
   text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
 
 .ratum-retry-btn {
