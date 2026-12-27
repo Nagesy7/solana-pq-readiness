@@ -240,3 +240,32 @@ test("Token-2022 concentration reconciles the fixed distribution at mobile width
     true,
   );
 });
+
+test("peak signer counts reconcile with the top ten histogram blocks", async ({
+  request,
+  page,
+}) => {
+  const data = await (await request.get("/token-peaks.json")).json();
+  const distribution = await (
+    await request.get("/token-slot-distribution.json")
+  ).json();
+  const top = distribution.blocksByOverflowCount
+    .slice()
+    .reverse()
+    .flatMap(([n, f]: number[]) => Array(Math.min(f, 10)).fill(n))
+    .slice(0, 10);
+  expect(data.slots.map((s: { oversized: number }) => s.oversized)).toEqual(
+    top,
+  );
+  expect(data.outcomes.successful + data.outcomes.failed).toBe(data.over12288);
+  await page.setViewportSize({ width: 320, height: 820 });
+  await page.goto("/research/#token-slot-distribution");
+  const panel = page.locator("#token-slot-distribution details");
+  await panel.locator("summary").click();
+  await expect(panel).toContainText("1,762 of these 1,763");
+  await expect(panel).toContainText("866 originally succeeded");
+  await expect(panel).toContainText("730 failed");
+  expect(await panel.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(
+    true,
+  );
+});
