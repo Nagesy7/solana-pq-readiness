@@ -2819,7 +2819,7 @@
     "path": "package.json"
   },
   "solana-foundation/explorer": {
-    "commit": "b60cf5c04470b9ceac0bde7d04b036db7c6b59f0",
+    "commit": "c3a7400e0a9d3929380c357063af2f53411d805e",
     "links": [
       {
         "package": "@coral-xyz/anchor",
