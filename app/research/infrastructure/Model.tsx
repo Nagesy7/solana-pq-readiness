@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import followup from "../../../data/validator-followup.json";
 import data from "../../../data/validator-demand.json";
 
 const fmt = (n: number, digits = 0) =>
@@ -182,6 +183,58 @@ export default function Model() {
               </tbody>
             </table>
           </details>
+        </div>
+      </section>
+      <section id="replication">
+        <small>Modeled · {scenario.adoption}% PQ adoption</small>
+        <h2>How did the next three hours compare?</h2>
+        <p>
+          We repeated the same packing rules on the next {fmt(followup.blocks)}{" "}
+          observed blocks from {followup.start.slice(0, 10)},{" "}
+          {stamp(followup.start)}–{stamp(followup.end)} UTC. The follow-up
+          includes {fmt(followup.transactions)} non-vote transactions from{" "}
+          {followup.source}.
+        </p>
+        <table>
+          <caption>Mean packed MB per observed block</caption>
+          <thead>
+            <tr>
+              <th>Sample</th>
+              <th>8 KiB</th>
+              <th>12 KiB</th>
+              <th>Change</th>
+            </tr>
+          </thead>
+          <tbody>
+            {[data, followup].map((sample, i) => {
+              const row = sample.scenarios.find(
+                (s) => s.adoption === scenario.adoption,
+              )!;
+              return (
+                <tr key={sample.start}>
+                  <th scope="row">{i === 0 ? "First 8 h" : "Next 3 h"}</th>
+                  {caps.map((k) => (
+                    <td key={k}>
+                      {fmt(row[k].bytes / sample.blocks / 1e6, 3)}
+                    </td>
+                  ))}
+                  <td>
+                    {fmt((row.twelve.bytes / row.eight.bytes - 1) * 100, 2)}%
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+        <p>
+          Change compares the two caps within each sample. Workloads vary over
+          time. Each 15-minute window contains at least 4,000 observed blocks
+          and activity in every minute, which does not establish complete
+          coverage. Drive projections below use the first eight hours.
+        </p>
+        <div className="lab-links">
+          <a href="#demand">Change adoption ↑</a>
+          <a href="/validator-followup.json">Follow-up JSON</a>
         </div>
       </section>
       <section id="budget">

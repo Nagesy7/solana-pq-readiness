@@ -334,3 +334,36 @@ test.describe("Infrastructure Lab", () => {
     }
   });
 });
+
+test("compares adjacent observations with separate block denominators", async ({
+  page,
+  request,
+}) => {
+  const samples = await Promise.all(
+    ["demand", "followup"].map(async (name) =>
+      (await request.get("/validator-" + name + ".json")).json(),
+    ),
+  );
+  expect(samples[0].end).toBe(samples[1].start);
+  expect(samples[1].intervals).toHaveLength(12);
+  expect(samples[1].blocks).toBe(49943);
+  expect(samples[1].transactions).toBe(18353742);
+  await page.goto("/research/infrastructure/");
+  const rows = page.locator("#replication tbody tr");
+  for (const adoption of [100, 25]) {
+    await page
+      .getByRole("button", { name: adoption + "%", exact: true })
+      .click();
+    for (const [i, sample] of samples.entries()) {
+      const scenario = sample.scenarios.find(
+        (s: { adoption: number }) => s.adoption === adoption,
+      );
+      await expect(rows.nth(i).locator("td")).toHaveText([
+        (scenario.eight.bytes / sample.blocks / 1e6).toFixed(3),
+        (scenario.twelve.bytes / sample.blocks / 1e6).toFixed(3),
+        ((scenario.twelve.bytes / scenario.eight.bytes - 1) * 100).toFixed(2) +
+          "%",
+      ]);
+    }
+  }
+});

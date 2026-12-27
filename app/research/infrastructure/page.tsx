@@ -22,6 +22,7 @@ export default function Page() {
         page="/research/"
         sections={{
           "Ledger demand": "#demand",
+          "Follow-up": "#replication",
           "Drive budget": "#budget",
           "Validator I/O": "#telemetry",
           Method: "#method",

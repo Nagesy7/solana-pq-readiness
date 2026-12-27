@@ -42,7 +42,7 @@ Use /research/#wire-pressure and /wire-pressure.json for the pinned 12 KiB overf
 
 Use /research/#program-overflow for direct program calls. Compare windows independently. Optional programReplay in /mainnet-week.json groups transaction signatures, not proposal approvals. observedMinutes in /laserstream.json counts nonempty 60-second bins ending at windowEnd and cannot establish completeness.
 
-Use /research/infrastructure/ and /validator-demand.json for modeled packed ledger bytes per observed block at each PQ adoption rate. Divide interval totals by that interval’s block count. The Linux validator I/O collector runs locally. No device writes, NAND wear or latency can be inferred from this feed.
+Use /research/infrastructure/ and /validator-demand.json for modeled packed ledger bytes per observed block at each PQ adoption rate. The next three hours appear separately at /validator-followup.json and /research/infrastructure/#replication. Divide each sample or interval total by its own observed block count. The Linux validator I/O collector runs locally. No device writes, NAND wear or latency can be inferred from this feed.
 
 Use /stream-coverage.json and /research/#stream-coverage for a fixed finalized Helius RPC comparison. The sampledRanges and returnedRanges pairs are inclusive. Report both bounds. Gaps in RPC results do not prove skipped slots. Never apply this ratio to a different rolling window.
 
