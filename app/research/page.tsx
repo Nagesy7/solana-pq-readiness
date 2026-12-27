@@ -1,3 +1,4 @@
+import { concentration } from "../../lib/blockConcentration";
 import TokenCohorts from "./TokenCohorts";
 import PeakPressure from "./PeakPressure";
 import ByteStudy from "./ByteStudy";
@@ -52,6 +53,7 @@ export default function Page() {
           start: study.start,
           endExclusive: study.endExclusive,
           planned: study.planned,
+          concentration: concentration.all,
           blocks: study.blocks,
           nonVotes: study.nonVotes,
           unencodable: study.unencodable,
@@ -61,6 +63,7 @@ export default function Page() {
           packingOutcomes: study.packingOutcomes,
           days: study.days,
           highLoad: {
+            concentration: concentration.highLoad,
             blocks: study.highLoad.blocks,
             groups: study.highLoad.groups,
             curve: study.highLoad.curve,

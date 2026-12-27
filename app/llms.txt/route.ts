@@ -28,6 +28,8 @@ Read /providers.json for benchmark attribution and /research/#data-providers for
 
 Use /mainnet-week.json and /mainnet-week-slots.csv for the seven-day Helius RPC study. Report the date range, retrieved slots and execution scope. The 17 curve entries count modeled transactions strictly over 8,192 through 16,384 bytes in 512-byte steps. highLoad selects the top tenth by non-vote execution CU. Compare packing and packingOutcomes at the same adoption level. Report additional wire fits separately from the net change in packed transactions under the modeled 5 MiB and 100M execution CU budgets. This systematic sample is separate from the LaserStream samples.
 
+For /research/#block-concentration use /block-concentration.json. Within each sample and wire limit, compare topOverflows / overflows with topMeasured / measured for the same blocks. affectedBlocks counts blocks with at least one modeled overflow. Rankings differ by limit and do not measure observed failures.
+
 For /research/#lookup-budget compare groups["lookup:2"] and groups["static:2"] in /mainnet-week.json or its highLoad subset. Divide over8192 or over12288 by measured within each group. Both include execution failures. The model inlines loaded addresses. These are different transaction populations, so the rates cannot establish a causal effect of address lookup tables.
 
 Use /research/#byte-study and /byte-study.json for the separate two-signer byte breakdown from consecutive LaserStream slots checked against Helius RPC. Divide component totals by the same cohort count for means. Do not add marginal percentiles, infer causality or pool these rows with the weekly sample.

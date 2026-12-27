@@ -82,6 +82,80 @@ test("the public slot file reproduces the weekly and high-compute headlines", as
     expect(group.packing[3].over8192).toBe(group.curve[0]);
   }
 });
+
+test("the public concentration artifact ranks overflow tails from the slot CSV", async ({
+  request,
+}) => {
+  const csv = await request.get("/mainnet-week-slots.csv");
+  const [header, ...lines] = (await csv.text()).trim().split("\n");
+  expect(header).toBe(
+    "slot,unix_time,non_votes,unencodable,measured,over8192,over12288,execution_cu",
+  );
+  const rows = lines.map((line) => line.split(",").map(Number));
+  const populations = [
+    { key: "all", rows },
+    {
+      key: "highLoad",
+      rows: [...rows]
+        .sort((a, b) => b[7] - a[7] || a[0] - b[0])
+        .slice(0, Math.ceil(rows.length / 10)),
+    },
+  ] as const;
+  const expected = Object.fromEntries(
+    populations.map(({ key, rows: sample }) => [
+      key,
+      {
+        blocks: sample.length,
+        measured: sample.reduce((sum, row) => sum + row[4], 0),
+        topBlocks: Math.ceil(sample.length / 100),
+        limits: [5, 6].map((column, index) => {
+          const ranked = [...sample]
+            .sort((a, b) => b[column] - a[column] || a[0] - b[0])
+            .slice(0, Math.ceil(sample.length / 100));
+          return {
+            kib: index ? 12 : 8,
+            affectedBlocks: sample.filter((row) => row[column] > 0).length,
+            overflows: sample.reduce((sum, row) => sum + row[column], 0),
+            topOverflows: ranked.reduce((sum, row) => sum + row[column], 0),
+            topMeasured: ranked.reduce((sum, row) => sum + row[4], 0),
+            peakSlot: ranked[0][0],
+            peakCount: ranked[0][column],
+          };
+        }),
+      },
+    ]),
+  );
+  const artifact = await request.get("/block-concentration.json");
+  expect(artifact.status()).toBe(200);
+  expect(await artifact.json()).toMatchObject({
+    schemaVersion: 1,
+    attribution: snapshot.attribution,
+    start: snapshot.start,
+    endExclusive: snapshot.endExclusive,
+    csv: "/mainnet-week-slots.csv",
+    csvSha256: snapshot.provenance.csvSha256,
+    ...expected,
+  });
+});
+
+test("the research page explains overflow concentration with both wire limits", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 900 });
+  await page.goto("/research/#mainnet-week");
+  const concentration = page.getByRole("group", {
+    name: "Overflow concentration",
+  });
+  await expect(concentration).toBeVisible();
+  await expect(concentration).toContainText("5.66%");
+  await expect(concentration).toContainText("23.79%");
+  await page.getByRole("button", { name: "Highest CU", exact: false }).click();
+  await expect(concentration).toContainText("27.61%");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    320,
+  );
+});
+
 test("weekly scenarios preserve filters and expose exact cap counts on mobile", async ({
   page,
 }) => {
