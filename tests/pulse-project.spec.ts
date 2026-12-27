@@ -62,7 +62,11 @@ test.describe("SolPQ project updates", () => {
     ).toHaveAttribute("aria-pressed", "true");
 
     const updates = page.locator("#pulse-updates article");
-    const sample = updates.filter({ hasText: "Vardek sample report" });
+    const sample = updates.filter({
+      has: page.locator(`a[href="${pr153}"]`),
+    });
+    await expect(sample).toHaveCount(1);
+    await expect(sample.getByRole("heading")).toContainText("Vardek sample report");
     await expect(
       sample.getByRole("button", { name: "Follow " + project }),
     ).toBeVisible();
@@ -71,7 +75,11 @@ test.describe("SolPQ project updates", () => {
     ).toBeVisible();
     await expect(sample.locator(`a[href="${pr153}"]`)).toBeVisible();
 
-    const laserstream = updates.filter({ hasText: "LaserStream" });
+    const laserstream = updates.filter({
+      has: page.locator(`a[href="${pr154}"]`),
+    });
+    await expect(laserstream).toHaveCount(1);
+    await expect(laserstream.getByRole("heading")).toContainText("LaserStream");
     await expect(
       laserstream.getByRole("button", { name: "Follow " + project }),
     ).toBeVisible();
