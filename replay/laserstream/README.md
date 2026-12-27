@@ -373,6 +373,38 @@ The follow-up used [the same selection function](https://github.com/0xNyk/solana
 
 Run `node --import tsx src/token-recurrence.ts --fetch` from `replay/laserstream`, or replace `--fetch` with a directory of all forty saved block results. Compare stdout with [the pinned recurrence report](token-recurrence.json). The replay verifies both ordered pair digests before requests and checks every finalized blockhash and direct transaction and overflow count. The first direct tag is -1 when instruction data is empty.
 
+### Would separate transactions reference the same writable account?
+
+The [overlap replay](token-overlap.json) follows 571 direct Token-2022 transactions from forty selected finalized blocks. All exceed 12 KiB with their rebuilt messages and every signer modeled as ML-DSA-44. We count only signature bytes here. Each group keeps the original payer and every required signer referenced by its top-level instructions. Instructions stay intact and in order.
+
+| Sample | Limit | One instruction exceeds limit | Signatures fit one group | Overlap forced | Overlap avoidable |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Earlier 20 blocks | 8 KiB | 6 | 0 | 107 | 93 |
+| Earlier 20 blocks | 12 KiB | 0 | 6 | 107 | 93 |
+| Later 20 blocks | 8 KiB | 9 | 0 | 316 | 40 |
+| Later 20 blocks | 12 KiB | 0 | 9 | 161 | 195 |
+
+In the later sample, 155 transactions gained a way to keep all references to each declared writable non-signer in one group at 12 KiB. None did in the earlier sample. These selected workloads do not establish a network-wide rate.
+
+We use account indices from instruction account lists, including writable addresses loaded from lookup tables. A boundary between the first and last references to the same writable non-signer would put that account in two groups. We cut at every other boundary. If any resulting group exceeds the signature budget, merging it with a neighbor cannot help. Every partition that meets the signature budget must then repeat at least one such account across groups.
+
+Declared writability does not establish an actual write. Avoiding overlap cannot guarantee that message bytes fit or that splitting preserves program behavior and atomicity. Signer accounts, including the payer, are excluded from the overlap check.
+
+#### Which accounts force overlap?
+
+We repeated the check using only the mint position in direct Token-2022 [Burn](https://docs.rs/spl-token-2022-interface/latest/spl_token_2022_interface/instruction/enum.TokenInstruction.html#variant.Burn) and [BurnChecked](https://docs.rs/spl-token-2022-interface/latest/spl_token_2022_interface/instruction/enum.TokenInstruction.html#variant.BurnChecked) instructions to constrain the cuts. We require the Token-2022 program ID, the matching tag and data length, at least three accounts, and a declared writable non-signer at the second position. All instructions and their signer requirements remain in order.
+
+| Limit | Forced overlap | One repeated mint index suffices | Multiple mint indices needed together |
+| --- | ---: | ---: | ---: |
+| 8 KiB | 423 | 423 | 0 |
+| 12 KiB | 268 | 246 | 22 |
+
+At 12 KiB, 246 transactions each have a mint whose first through last burn references span more signers than the budget allows. In the other 22, no individual mint forces a cut by itself. Keeping the references for several mints together rules out every partition that meets the signature budget. All 22 came from the later sample.
+
+All forced cases succeeded in their original form. The replay checks account positions and signature budgets only. It cannot establish that the mint was updated, that a split would fail, or that a wallet could safely submit the groups separately.
+
+From `replay/laserstream`, run `node --import tsx src/token-overlap.ts --fetch` or replace `--fetch` with the directory of forty saved block results. Compare stdout with `token-overlap.json`.
+
 ### How many PQ signatures fit when every signer stays?
 
 The [signer placement replay](token-placement.json) examines the 571 direct Token-2022 transactions above the modeled 12 KiB limit in the forty selected blocks. With the rebuilt message unchanged, each ML-DSA-44 signer takes 3,734 bytes and each remaining Ed25519 signer takes 65 bytes. The table counts transactions by the maximum number of PQ signers that fit.
