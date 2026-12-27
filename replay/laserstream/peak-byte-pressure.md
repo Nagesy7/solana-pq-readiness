@@ -119,5 +119,40 @@ minute per entry. Every fifteenth entry matches a disjoint interval. This
 option requires all 226 rolling windows to qualify so the time offsets remain
 accurate. Without it, distribution output retains the original fields.
 
+## Where did 12 KiB pack fewer transactions?
+
+We [paired the two caps on each observed block](fixtures/paired-packing.json)
+at full conversion. The groups below describe which simulation excluded at
+least one eligible transaction because the block would exceed the 5 MiB
+entry budget. The 8 and 12 KiB limits apply to individual transactions.
+The model preserves order and checks compute before bytes.
+
+| Block byte exclusions | Blocks | Packed more at 12 KiB | Same count | Packed fewer | Net change |
+|---|---:|---:|---:|---:|---:|
+| Neither cap | 132,796 | 132,708 | 88 | 0 | +1,248,616 |
+| Only 8 KiB | 0 | 0 | 0 | 0 | 0 |
+| Only 12 KiB | 62 | 35 | 1 | 26 | +611 |
+| Both caps | 274 | 0 | 4 | 270 | −2,809 |
+
+In the first sample, 153 of 156 blocks with byte exclusions under both
+caps packed fewer transactions at 12 KiB. In the next sample, 117 of 118
+did. Across those 274 blocks, raising the cap made 3,859 more transactions
+eligible, but the block byte budget excluded 6,668 more. Neither simulation
+had compute exclusions in these blocks. The difference accounts for the
+net loss of 2,809. Across all 133,132 observed blocks the net change was
+positive at 1,246,418.
+
+These groups depend on the simulation results. They cannot predict which
+future blocks will lose capacity. Equal counts can also represent different
+transactions. The journal does not measure actual leader decisions.
+
+Run this read-only check from the repository root. It reconciles the
+full-conversion results against all 32 frozen intervals before printing
+aggregate counts. Compare stdout with the linked JSON.
+
+```sh
+python3 scripts/paired_packing.py /path/to/mainnet.sqlite
+```
+
 Helius provided complimentary infrastructure access for this research.
 SolPQ independently chose the methodology, ran the benchmarks and analyzed the results.
