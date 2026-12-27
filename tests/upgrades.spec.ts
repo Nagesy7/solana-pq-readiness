@@ -150,7 +150,13 @@ test("upgrade links restore on mobile independently of dependency filters", asyn
     pane.getByRole("button", { name: "@solana/web3.js" }),
   ).toHaveAttribute("aria-pressed", "true");
   await page.goBack();
+  await expect(chooser).toHaveValue(target.repo);
   await pane.getByRole("link", { name: /Open the project/ }).click();
+  await expect(
+    page
+      .locator("#retest-plan")
+      .getByRole("heading", { name: target.repo, exact: true }),
+  ).toBeVisible();
   await page
     .locator("#retest-plan")
     .getByRole("link", { name: /Compare SDK upgrades/ })
@@ -161,4 +167,23 @@ test("upgrade links restore on mobile independently of dependency filters", asyn
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
     320,
   );
+});
+
+test("default project links stay inactive while scripts are delayed", async ({
+  page,
+}) => {
+  await page.route("**/_next/static/**/*.js", (route) => route.abort());
+  await page.goto("/interop/?repo=MetaMask%2Finternal-snaps#retest-plan");
+  for (const selector of ["#retest-plan", "#upgrade-paths"]) {
+    const pane = page.locator(selector);
+    const link = pane
+      .locator("a")
+      .filter({ hasText: /Compare SDK upgrades|Open the project/ });
+    await expect(link).toHaveCount(1);
+    expect(await link.evaluate((el) => Boolean(el.closest("[inert]")))).toBe(
+      true,
+    );
+    await link.evaluate((el) => el.focus());
+    await expect(link).not.toBeFocused();
+  }
 });

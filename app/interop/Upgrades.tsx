@@ -84,7 +84,7 @@ export default function Upgrades({ report }: { report: typeof upgrades }) {
           </button>
         ))}
       </div>
-      <div className={s.box}>
+      <div inert={!ready} aria-busy={!ready} className={s.box}>
         {family.channels.map((c) => (
           <div key={c.tag} className={s.row}>
             <div>
@@ -143,7 +143,7 @@ export default function Upgrades({ report }: { report: typeof upgrades }) {
         </p>
       )}
       {plan && (
-        <div className={s.box}>
+        <div inert={!ready} aria-busy={!ready} className={s.box}>
           <div className={s.row}>
             <label htmlFor="upgrade-repo">Inspect a modeled SDK change</label>
             <select

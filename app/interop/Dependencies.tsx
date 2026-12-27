@@ -128,7 +128,13 @@ export default function Dependencies({ rows }: { rows: ProjectLock[] }) {
           </div>
         </div>
         {row && plan ? (
-          <div id="retest-plan" className={s.detail} key={row.repo}>
+          <div
+            inert={!ready}
+            aria-busy={!ready}
+            id="retest-plan"
+            className={s.detail}
+            key={row.repo}
+          >
             <div className={s.flow}>
               <div>
                 <small>Library test</small>
