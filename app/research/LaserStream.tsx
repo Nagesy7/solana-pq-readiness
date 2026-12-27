@@ -37,6 +37,7 @@ function TokenConcentration() {
   const { blocks, tokenOver12288, over12288, blocksByOverflowCount } =
     distribution;
   const twelve = peaks.signerCounts.find((r) => r.signers === 12)!;
+  const capacity = peaks.mixed.capacity.filter((r) => r.signers === 12);
   const signatureBound = peaks.signerCounts
     .filter((r) => r.signers * peaks.signerBytes > peaks.wireLimit)
     .reduce((sum, r) => sum + r.count, 0);
@@ -122,6 +123,21 @@ function TokenConcentration() {
           Among the 12-signer transactions, {fmt(twelve.successful)} originally
           succeeded and {fmt(twelve.count - twelve.successful)} failed. Those
           outcomes predate the size simulation.
+        </p>
+        <p>
+          Keeping all 12 signers and the same message, the 12 KiB limit leaves
+          room for at most {Math.max(...capacity.map((r) => r.maxPQ))} ML-DSA-44
+          signers in this sample. Each remaining Ed25519 signer takes 65 bytes.
+        </p>
+        <p>
+          Across all {fmt(peaks.over12288)} overflows, keeping Ed25519 only for
+          non-payers whose balance rose from zero lets{" "}
+          {fmt(peaks.mixed.newlyFundedFit)} fit. Extending that exception to all
+          non-payers with zero starting SOL lets{" "}
+          {fmt(peaks.mixed.zeroPreBalanceFit)} fit, leaving{" "}
+          {fmt(peaks.over12288 - peaks.mixed.zeroPreBalanceFit)} over the limit.
+          Balances alone cannot identify temporary keys or show which signers
+          can safely change.
         </p>
         <a href="/token-peaks.json">Peak block data ↗</a>
       </details>

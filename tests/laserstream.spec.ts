@@ -258,6 +258,20 @@ test("peak signer counts reconcile with the top ten histogram blocks", async ({
     top,
   );
   expect(data.outcomes.successful + data.outcomes.failed).toBe(data.over12288);
+  expect(data.mixed).toMatchObject({
+    newlyFundedFit: 1,
+    zeroPreBalanceFit: 162,
+  });
+  for (const { signers, count } of data.signerCounts) {
+    const buckets = data.mixed.capacity.filter(
+      (r: { signers: number }) => r.signers === signers,
+    );
+    expect(
+      buckets.reduce((n: number, r: { count: number }) => n + r.count, 0),
+    ).toBe(count);
+    if (signers === 12)
+      expect(buckets).toEqual([{ signers, maxPQ: 2, count: 1596 }]);
+  }
   await page.setViewportSize({ width: 320, height: 820 });
   await page.goto("/research/#token-slot-distribution");
   const panel = page.locator("#token-slot-distribution details");
@@ -265,6 +279,7 @@ test("peak signer counts reconcile with the top ten histogram blocks", async ({
   await expect(panel).toContainText("1,762 of these 1,763");
   await expect(panel).toContainText("866 originally succeeded");
   await expect(panel).toContainText("730 failed");
+  await expect(panel).toContainText("1,601 over the limit");
   expect(await panel.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(
     true,
   );
