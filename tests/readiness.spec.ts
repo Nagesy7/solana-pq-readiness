@@ -1,19 +1,15 @@
 import { execFileSync } from "node:child_process";
 import constellation from "../data/constellation.json";
-import statusHistory from "../data/edgenet-status-history.json";
-import wires from "../compat/wires.json";
-import compat from "../compat/results.json";
-import boundaries from "../compat/boundaries.json";
 import { readerSource } from "../lib/readerSource";
 import rpc from "../data/edgenet-version-ceiling.json";
 import { retestQueue } from "../lib/retest-queue";
 
 import { expect, test } from "@playwright/test";
 import snapshot from "../data/scoreboard.json";
-import channels from "../data/sdk-channels.json";
+import type channels from "../data/sdk-channels.json";
 import protocol from "../data/protocol-map.json";
 import clients from "../data/clients.json";
-import { matrix, releaseMatrix } from "../lib/interop-report";
+import { releaseMatrix } from "../lib/interop-report";
 import {
   decisionTopics,
   deriveReadiness,
@@ -85,18 +81,9 @@ test("keeps stable, preview and source-pinned results separate", () => {
 });
 
 test("marks a drifted channel version as stale", () => {
-  const drifted = deriveReadiness({
-    channels: {
-      ...channels,
-      packages: {
-        ...channels.packages,
-        "@solana/kit": {
-          ...channels.packages["@solana/kit"],
-          latest: "8.7.1",
-        },
-      },
-    },
-  });
+  const inputs = archivedInputs(baseline);
+  inputs.channels!.packages["@solana/kit"].latest = "8.7.1";
+  const drifted = deriveReadiness(inputs);
   const stable = drifted.software.sdk.find(
     (row) => row.name === "@solana/kit" && row.channel === "stable",
   );
@@ -120,6 +107,7 @@ test("deduplicates retest reach by repository revision", () => {
 });
 
 test("keeps 8 KiB, 12 KiB, signing, submission and confirmation separate", () => {
+  const readiness = deriveReadiness(baselineJourneyInputs());
   expect(readiness.sizes.kib8.readers.denominator).toBe(
     readiness.readers.eligible,
   );
@@ -213,6 +201,7 @@ test("keeps the decision dashboard usable on a narrow viewport", async ({
 });
 
 test("keeps passing reader pins separate from scanned revisions", () => {
+  const readiness = deriveReadiness(archivedInputs(baseline));
   const explorer = readiness.readers.rows.find(
     (row) => row.repo === "solana-foundation/explorer",
   );
@@ -227,20 +216,21 @@ test("keeps passing reader pins separate from scanned revisions", () => {
 });
 
 test("does not count dependency-only rows as direct tests", () => {
-  expect(readiness.readers.tested).toBe(
-    readiness.readers.passed + readiness.readers.failed,
-  );
-  expect(readiness.readers.indirect).toBeGreaterThan(0);
-  expect(
-    readiness.readers.rows.filter((row) => row.kind === "indirect").length,
-  ).toBe(readiness.readers.indirect);
-  expect(readiness.readers.coverage.numerator).toBe(readiness.readers.tested);
-  expect(readiness.readers.verified.numerator).toBe(readiness.readers.passed);
+  const frozen = deriveReadiness(archivedInputs(baseline));
+  expect(frozen.readers.indirect).toBeGreaterThan(0);
+  for (const { readers } of [frozen, readiness]) {
+    expect(readers.tested).toBe(readers.passed + readers.failed);
+    expect(readers.rows.filter((row) => row.kind === "indirect")).toHaveLength(
+      readers.indirect,
+    );
+    expect(readers.coverage.numerator).toBe(readers.tested);
+    expect(readers.verified.numerator).toBe(readers.passed);
+  }
 });
 
 test("treats missing software and client inputs as unknown or empty", () => {
   const missing = deriveReadiness({
-    matrix: [] as typeof matrix,
+    matrix: [],
     clients: {
       ...clients,
       clients: [],
@@ -303,17 +293,37 @@ const beforeChannels = [
   "d5969f0db4718b42c3ba1812109cf1d48e562d30",
 ];
 
-function archivedInputs(revision: string) {
-  function read<T>(path: string): T {
+function archiveReader(revision: string) {
+  return function read<T>(path: string): T {
     return JSON.parse(
       execFileSync("git", ["show", revision + ":" + path], {
         encoding: "utf8",
         maxBuffer: 16 * 1024 * 1024,
       }),
     );
-  }
+  };
+}
+
+function baselineJourneyInputs() {
+  const read = archiveReader(baseline);
+  return {
+    ...archivedInputs(baseline),
+    rpc: read<ReadinessSources["rpc"]>("data/edgenet-version-ceiling.json"),
+    statusHistory: read<ReadinessSources["statusHistory"]>(
+      "data/edgenet-status-history.json",
+    ),
+    payment: read<ReadinessSources["payment"]>("data/payment.json"),
+    replay: read<ReadinessSources["replay"]>("data/interop-payment.json"),
+  };
+}
+
+function archivedInputs(revision: string) {
+  const read = archiveReader(revision);
   const compat = read<ReadinessSources["compat"]>("compat/results.json");
   const wires = read<ReadinessSources["wires"]>("compat/wires.json");
+  const boundaries = read<Parameters<typeof releaseMatrix>[2]>(
+    "compat/boundaries.json",
+  );
   const manifest = read<{ dependencies: Record<string, string> }>(
     "compat/js/package.json",
   );
@@ -327,7 +337,8 @@ function archivedInputs(revision: string) {
     legacyWeb3: manifest.dependencies["web3js-v1"] ?? null,
     compat,
     wires,
-    matrix: releaseMatrix(compat, wires, read("compat/boundaries.json")),
+    boundaries,
+    matrix: releaseMatrix(compat, wires, boundaries),
   };
 }
 
@@ -419,25 +430,28 @@ test("the two 113-project cohorts overlap only on dependency evidence", () => {
 });
 
 test("missing and stale observations cannot earn direct coverage", () => {
-  const missing = structuredClone(snapshot);
+  const inputs = archivedInputs(baseline);
+  const readiness = deriveReadiness(inputs);
+  const missing = structuredClone(inputs.snapshot);
   const first = missing.repos.find((row) => row.runtime_status === "PASSED")!;
   delete first.runtime_evidence;
-  const result = deriveReadiness({ snapshot: missing });
+  const result = deriveReadiness({ ...inputs, snapshot: missing });
   expect(result.readers.tested).toBe(readiness.readers.tested - 1);
   expect(result.readers.rows.find((row) => row.repo === first.repo)?.kind).toBe(
     "untested",
   );
   const stale = deriveReadiness({
-    wires: wires.filter((row) => row.format !== "v2"),
+    ...inputs,
+    wires: inputs.wires.filter((row) => row.format !== "v2"),
   });
   expect(stale.readers.stale).toBe(readiness.readers.tested);
   expect(stale.readers.success.display).toBe("No data");
   expect(stale.readers.rows[0].testedAt).toBe(
     readiness.readers.rows[0].testedAt,
   );
-  const drift = structuredClone(channels);
+  const drift = structuredClone(inputs.channels!);
   drift.packages["@solana/kit"].latest = "9.0.0";
-  const changed = deriveReadiness({ channels: drift });
+  const changed = deriveReadiness({ ...inputs, channels: drift });
   expect(changed.software.stable.denominator).toBe(
     readiness.software.stable.denominator - 1,
   );
@@ -447,7 +461,8 @@ test("missing and stale observations cannot earn direct coverage", () => {
   ).toBe("stale");
   expect(
     deriveReadiness({
-      matrix: matrix.map((row) => ({
+      ...inputs,
+      matrix: inputs.matrix.map((row) => ({
         ...row,
         v2: { ...row.v2, complete: false },
       })),
@@ -455,10 +470,63 @@ test("missing and stale observations cannot earn direct coverage", () => {
   ).toBe("No data");
 });
 
+test("a stale Kit release leaves direct coverage and stable builds only once", () => {
+  const inputs = archivedInputs(baseline);
+  const fresh = deriveReadiness(inputs);
+  const kit = inputs.channels!.packages["@solana/kit"];
+  expect(kit.latest).toBe("8.7.0");
+  kit.latest = "8.7.1";
+  const drift = deriveReadiness(inputs);
+
+  const direct = (model: typeof fresh) =>
+    model.readers.rows
+      .filter((row) => row.kind.startsWith("direct_"))
+      .map((row) => row.repo);
+  const stale = (model: typeof fresh) =>
+    model.readers.rows
+      .filter((row) => row.kind === "stale")
+      .map((row) => row.repo);
+  const stable = (model: typeof fresh) =>
+    model.software.sdk
+      .filter(
+        (row) => row.channel === "stable" && row.kind.startsWith("direct_"),
+      )
+      .map((row) => [row.name, row.version]);
+
+  expect(direct(fresh)).toContain("anza-xyz/kit");
+  expect(direct(drift)).toEqual(
+    direct(fresh).filter((repo) => repo !== "anza-xyz/kit"),
+  );
+  expect(stale(drift)).toEqual(["anza-xyz/kit"]);
+  expect(drift.readers.coverage).toEqual(rate(51, 115));
+  expect(stable(fresh)).toContainEqual(["@solana/kit", "8.7.0"]);
+  expect(stable(drift)).toEqual(
+    stable(fresh).filter(([name]) => name !== "@solana/kit"),
+  );
+  expect(drift.software.stable).toEqual(rate(0, 2));
+  expect(drift.software.preview).toEqual(fresh.software.preview);
+
+  kit.latest = "9.0.0";
+  const again = deriveReadiness(inputs);
+  expect(again.readers).toEqual(drift.readers);
+  expect(again.software).toEqual(drift.software);
+
+  const noV2 = deriveReadiness({
+    ...inputs,
+    wires: inputs.wires.filter((row) => row.format !== "v2"),
+  });
+  expect(direct(noV2)).toEqual([]);
+  expect(stale(noV2)).toEqual(direct(fresh));
+  expect(noV2.readers.stale).toBe(52);
+  expect(noV2.readers.stale - drift.readers.stale).toBe(51);
+  expect(noV2.readers.success).toEqual(rate(0, 0));
+});
+
 test("a missing lookup is neither a failed transfer nor a fresh confirmation", () => {
-  const empty = structuredClone(statusHistory);
+  const inputs = baselineJourneyInputs();
+  const empty = inputs.statusHistory;
   empty.statusHistory.default = [];
-  const model = deriveReadiness({ statusHistory: empty });
+  const model = deriveReadiness(inputs);
   expect(model.sizes.confirmation.defaultLookup.display).toBe("No data");
   for (const operation of ["confirmation", "default lookup", "submission"])
     expect(
@@ -466,14 +534,14 @@ test("a missing lookup is neither a failed transfer nor a fresh confirmation", (
     ).toBe("untested");
   empty.genesis = "other";
   expect(
-    deriveReadiness({ statusHistory: empty }).software.rpc.find(
+    deriveReadiness(inputs).software.rpc.find(
       (row) => row.operation === "historical lookup",
     )?.kind,
   ).toBe("stale");
   expect(
-    readiness.readers.rows.find((row) => row.repo === "apfitzge/agave")?.kib12,
+    model.readers.rows.find((row) => row.repo === "apfitzge/agave")?.kib12,
   ).toBe("untested");
-  expect(readiness.sizes.signing.denominator).toBe(readiness.readers.eligible);
+  expect(model.sizes.signing.denominator).toBe(model.readers.eligible);
   const duplicate = structuredClone(retestQueue);
   duplicate[0].projects.push(duplicate[0].projects[0]);
   expect(deriveReadiness({ retestQueue: duplicate }).blockers).toEqual(
@@ -654,9 +722,10 @@ test("missing registry, package or release tag cannot silently validate a build"
 });
 
 test("selective dates belong only to replaced parser and wallet fixtures", () => {
-  const saved = structuredClone(compat);
+  const inputs = archivedInputs(baseline);
+  const saved = inputs.compat;
   saved.tested_at = "2000-01-01T00:00:00Z";
-  const stamp = snapshot.generated_at;
+  const stamp = inputs.snapshot.generated_at;
   const parser = saved.tests.filter(
     (row) => row.sdk === "agave-transaction-view",
   );
@@ -667,7 +736,7 @@ test("selective dates belong only to replaced parser and wallet fixtures", () =>
   );
   for (const row of [...parser, ...reads])
     Object.assign(row, { tested_at: stamp });
-  const result = readinessExport(deriveReadiness({ compat: saved }));
+  const result = readinessExport(deriveReadiness(inputs));
   expect(
     result.software.sdk.find((row) => row.name === "agave-transaction-view"),
   ).toMatchObject({ testedAt: stamp, kind: "direct_fail" });
@@ -684,7 +753,7 @@ test("selective dates belong only to replaced parser and wallet fixtures", () =>
     { tested_at: saved.tested_at },
   );
   expect(
-    deriveReadiness({ compat: saved }).software.wallets.find(
+    deriveReadiness(inputs).software.wallets.find(
       (row) => row.name === "@phantom/parsers" && row.operation === "read V2",
     )?.kind,
   ).toBe("stale");
@@ -771,34 +840,36 @@ test("an absent or replaced pin cannot validate an old source pass", () => {
 });
 
 test("one invalid SDK fixture cannot hide behind an older valid timestamp", () => {
+  const inputs = archivedInputs(baseline);
   for (const stamp of [
     "invalid",
     "2099-01-01T00:00:00Z",
     "2000-01-01T00:00:00Z",
-    snapshot.generated_at,
+    inputs.snapshot.generated_at,
   ]) {
-    const saved = structuredClone(compat);
+    const saved = structuredClone(inputs.compat);
     const fixture = saved.tests.find(
       (row) =>
         row.sdk === "@solana/kit" && row.version.includes("experimental"),
     )!;
     Object.assign(fixture, { tested_at: stamp });
     const result = deriveReadiness({
+      ...inputs,
       compat: saved,
-      matrix: releaseMatrix(saved, wires, boundaries),
+      matrix: releaseMatrix(saved, inputs.wires, inputs.boundaries),
     });
     const kit = result.software.sdk.find(
       (row) => row.name === fixture.sdk && row.version === fixture.version,
     )!;
     expect(kit.kind).toBe(
-      stamp === snapshot.generated_at
+      stamp === inputs.snapshot.generated_at
         ? "direct_pass"
         : stamp.startsWith("2000")
           ? "stale"
           : "untested",
     );
     expect(result.software.preview).toEqual(
-      stamp === snapshot.generated_at ? rate(2, 2) : rate(1, 1),
+      stamp === inputs.snapshot.generated_at ? rate(2, 2) : rate(1, 1),
     );
   }
 });
