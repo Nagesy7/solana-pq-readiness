@@ -5,6 +5,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
+import { setTimeout as sleep } from "node:timers/promises";
 import { parseArgs } from "node:util";
 import { b58decode } from "./base58.ts";
 import { CAP_12K, ML_DSA_44_SLOT, measureTx, PROGRAMS } from "./model.ts";
@@ -191,29 +192,51 @@ function observe(slot: number, block: Block) {
   return { rows, total };
 }
 
+export async function readWithBackoff(
+  request: () => Promise<Response>,
+  wait: (ms: number) => Promise<void> = sleep,
+) {
+  for (let attempt = 0; ; attempt++) {
+    const response = await request();
+    if (response.ok) return response;
+    await response.body?.cancel();
+    if (attempt >= 3 || (response.status !== 429 && response.status < 500))
+      throw Error("public RPC HTTP " + response.status);
+    const header = response.headers.get("retry-after")?.trim() ?? "";
+    const requested = /^\d+$/.test(header)
+      ? Number(header) * 1000
+      : Date.parse(header) - Date.now();
+    const delay = Math.max(3000 * 2 ** attempt, requested || 0);
+    if (delay > 60000)
+      throw Error("Public RPC requested a longer pause. Retry later.");
+    await wait(delay);
+  }
+}
+
 async function publicBlock(slot: number): Promise<Block> {
-  const response = await fetch("https://api.mainnet-beta.solana.com", {
-    redirect: "error",
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({
-      jsonrpc: "2.0",
-      id: slot,
-      method: "getBlock",
-      params: [
-        slot,
-        {
-          commitment: "finalized",
-          encoding: "base64",
-          maxSupportedTransactionVersion: 1,
-          transactionDetails: "full",
-          rewards: false,
-        },
-      ],
+  const response = await readWithBackoff(() =>
+    fetch("https://api.mainnet-beta.solana.com", {
+      redirect: "error",
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        jsonrpc: "2.0",
+        id: slot,
+        method: "getBlock",
+        params: [
+          slot,
+          {
+            commitment: "finalized",
+            encoding: "base64",
+            maxSupportedTransactionVersion: 1,
+            transactionDetails: "full",
+            rewards: false,
+          },
+        ],
+      }),
+      signal: AbortSignal.timeout(20000),
     }),
-    signal: AbortSignal.timeout(20000),
-  });
-  assert(response.ok, "public RPC HTTP " + response.status);
+  );
   const envelope = (await response.json()) as {
     id?: number;
     error?: { message?: string };
@@ -241,6 +264,7 @@ async function main() {
   const pins: { slot: number; blockhash: string }[] = [];
   for (const pin of PEAK_SLOTS) {
     const { slot } = pin;
+    if (values.fetch && pins.length) await sleep(3000);
     const block = values.fetch
       ? await publicBlock(slot)
       : (JSON.parse(
