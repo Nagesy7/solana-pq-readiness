@@ -9,6 +9,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: origin + "/" },
     ...Object.keys(reportPages).map((path) => ({ url: origin + path })),
     { url: origin + "/demo/" },
+    { url: origin + "/research/infrastructure/" },
     {
       url: origin + "/constellation/",
       lastModified: constellation.generated_at,

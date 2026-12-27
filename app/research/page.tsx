@@ -40,6 +40,10 @@ export default function Page() {
         ],
       }}
     >
+      <p className="subtitle">
+        <a href="/research/infrastructure/">Infrastructure Lab →</a> Compare
+        modeled ledger demand and inspect a local validator I/O report.
+      </p>
       <BenchmarkIndex />
       <Providers />
       <Week
