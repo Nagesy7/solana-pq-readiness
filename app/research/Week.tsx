@@ -7,6 +7,7 @@ import {
   CAP_12K,
   ML_DSA_44_SLOT,
 } from "../../replay/laserstream/src/scenarios";
+import type { concentration } from "../../lib/blockConcentration";
 import TableScroll from "../TableScroll";
 import s from "./Week.module.css";
 
@@ -15,6 +16,7 @@ type Population = Pick<
   typeof import("../../public/mainnet-week.json"),
   "packing" | "packingOutcomes"
 > & {
+  concentration: typeof concentration.all;
   blocks: number;
   groups: Record<string, Counts>;
   curve: number[];
@@ -176,6 +178,7 @@ export default function Week({
         <a href="/transactions/#simulator">Try the size simulator →</a>
       </p>
 
+      <BlockConcentration sample={population.concentration} />
       <LookupBudget population={population} busy={busy} />
       <Packing population={population} />
       <div className={s.line}>
@@ -557,5 +560,65 @@ function Packing({ population }: { population: Population }) {
         packing.
       </p>
     </section>
+  );
+}
+
+function BlockConcentration({ sample }: { sample: typeof concentration.all }) {
+  return (
+    <div
+      id="block-concentration"
+      className={s.panel}
+      role="group"
+      aria-label="Overflow concentration"
+    >
+      <h3>How concentrated are wire overflows?</h3>
+      <p className="sim-sub">
+        For each limit, we ranked the {fmt(sample.blocks)} sampled blocks by the
+        number of oversized transactions. The top 1% ({fmt(sample.topBlocks)}{" "}
+        blocks, rounded up) can differ between limits. Lower slots win ties.
+      </p>
+      <div className={s.concentration}>
+        {sample.limits.map((row) => (
+          <div key={row.kib}>
+            <b>{row.kib} KiB</b>
+            <p>
+              {fmt(row.affectedBlocks)} of {fmt(sample.blocks)} blocks had at
+              least one overflow.
+            </p>
+            {(
+              [
+                ["Share of overflows", row.topOverflows, row.overflows],
+                [
+                  "Share of measured transactions",
+                  row.topMeasured,
+                  sample.measured,
+                ],
+              ] as const
+            ).map(([label, count, total]) => (
+              <div key={label} className={s.share}>
+                <span>{label}</span>
+                <b>{pct(count, total)}</b>
+                <div aria-hidden="true">
+                  <i
+                    style={{
+                      width: total ? (100 * count) / total + "%" : "0%",
+                    }}
+                  />
+                </div>
+                <small>
+                  {fmt(count)} of {fmt(total)}
+                </small>
+              </div>
+            ))}
+          </div>
+        ))}
+      </div>
+      <p className="replay-footnote">
+        Both shares use the same top blocks within each limit. Counts include
+        failed executions. These are modeled wire sizes, not observed rejections
+        or block packing losses.{" "}
+        <a href="/block-concentration.json">Download counts (JSON) ↗</a>
+      </p>
+    </div>
   );
 }

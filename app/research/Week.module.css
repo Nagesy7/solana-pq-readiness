@@ -165,3 +165,44 @@
 .byteFilters button {
   padding-inline: var(--space-2);
 }
+
+.concentration {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: var(--space-6);
+  margin-block: var(--space-5);
+}
+.concentration p {
+  margin: var(--space-1) 0;
+  color: var(--soft);
+  font-size: var(--text-label);
+}
+.share {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-1) var(--space-2);
+  margin-top: var(--space-4);
+  font-size: var(--text-label);
+}
+.share b,
+.share small {
+  font-variant-numeric: tabular-nums;
+}
+.share small {
+  grid-column: 1/-1;
+  color: var(--muted);
+  font-size: var(--text-data);
+}
+.share div {
+  grid-column: 1/-1;
+  height: var(--space-2);
+  background: var(--raised);
+}
+.share i {
+  display: block;
+  height: 100%;
+  background: var(--blue);
+}
+.share:last-child i {
+  background: var(--soft);
+}
