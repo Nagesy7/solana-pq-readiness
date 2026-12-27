@@ -95,6 +95,10 @@ jobs:
           if [ "$status" -ne 0 ]; then exit "$status"; fi
           trap - EXIT
           node compat/apps/payment.mjs
+      - name: Verify the pinned fee calculation and saved quotes without live RPC
+        run: |
+          node compat/apps/fee-rounding.mjs --check --json
+          node --test compat/apps/fee-rounding.test.mjs
       - name: Check pinned source retries and offline verification
         run: node --test compat/apps/pinned-source.test.mjs
       - name: Compare the pinned Allbridge reader with the preview and V2 decoder
