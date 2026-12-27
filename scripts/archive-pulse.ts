@@ -9,6 +9,7 @@ const file = "data/pulse-history.json";
 const inputs = [
   "scoreboard",
   "reviewed-retests",
+  "reviewed-retest-history",
   "allbridge-reader",
   "resolved-dependencies",
   "sync-base",

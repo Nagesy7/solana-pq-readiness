@@ -10,6 +10,7 @@ export type RecordEntry = Pick<
   | "detail"
   | "downstream"
   | "evidenceFile"
+  | "retests"
 > & { commit: string };
 export type Archive = { schemaVersion: 1; events: RecordEntry[] };
 
@@ -50,6 +51,7 @@ export function retain(
     detail,
     downstream,
     evidenceFile,
+    retests,
   } of events) {
     const key = revision({ id, at });
     if (!retained.has(key))
@@ -62,6 +64,7 @@ export function retain(
         detail,
         downstream,
         ...(evidenceFile && { evidenceFile }),
+        ...(retests && { retests }),
         commit,
       });
   }

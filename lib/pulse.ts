@@ -7,6 +7,7 @@ import protocol from "../data/protocol-map.json";
 import { dependencies } from "./graph";
 import { blockerHref } from "./blockerLinks";
 import projectUpdates from "../data/project-updates.json";
+import { sdkHistory, fingerprint, unchangedRun } from "./sdkHistory";
 import { source, reportPath, guideLink, officialOrigin } from "./site";
 
 export type PulseEvent = {
@@ -22,9 +23,19 @@ export type PulseEvent = {
   evidenceFile?: "reviewed-retests" | "allbridge-reader";
   mergeUrl?: string;
   related?: { label: string; href: string };
+  retests?: {
+    alias?: string;
+    version: string;
+    href: string;
+    controls: string;
+    v2: string;
+    resultHash: string;
+    projects: string[];
+  }[];
 };
 
 const events = new Map<string, PulseEvent>();
+
 function add(
   key: string,
   event: Omit<PulseEvent, "id" | "downstream">,
@@ -138,25 +149,62 @@ for (const entry of projectUpdates) {
     related: { label: "PR #" + pr + " ↗", href: url },
   });
 }
-for (const r of reviewedRetests) {
+let unchangedSdkRetests = 0;
+const batches = new Map<string, typeof reviewedRetests>();
+for (const row of reviewedRetests) {
+  const key = row.sdk + "/" + row.runId;
+  const batch = batches.get(key);
+  if (batch) batch.push(row);
+  else batches.set(key, [row]);
+}
+for (const group of batches.values()) {
+  const first = group[0]!;
+  const versions = group.map((r) => ({
+    alias:
+      "update-" +
+      createHash("sha256")
+        .update("retest/" + r.sdk + "/" + r.version)
+        .digest("hex")
+        .slice(0, 20),
+    version: r.version,
+    href: r.href,
+    controls: r.controls,
+    v2: r.v2,
+    resultHash: fingerprint(r.outcomes),
+    projects: r.projects,
+  }));
+  const v2Pass = group.filter((r) =>
+    r.outcomes
+      .filter((outcome) => outcome.format === "v2")
+      .every((outcome) => outcome.result === "passed"),
+  ).length;
+  const downstream = [...new Set(versions.flatMap((r) => r.projects))].sort();
+  if (unchangedRun(group, sdkHistory)) {
+    unchangedSdkRetests++;
+    continue;
+  }
   add(
-    "retest/" + r.sdk + "/" + r.version,
+    "retest/" + first.sdk + "/" + first.runId,
     {
       category: "interop",
-      subject: r.sdk,
+      subject: first.sdk,
       evidenceFile: "reviewed-retests",
-      at: r.testedAt,
-      title: r.sdk + " " + r.version + " · SDK retest",
+      at: first.testedAt,
+      title: first.sdk + " · SDK retest",
       detail:
-        r.controls +
-        " control passes and " +
-        r.v2 +
-        " V2 passes on saved transactions. Check the application separately.",
-      href: r.href,
-      action: "Inspect outcomes",
-      related: { label: "Workflow run ↗", href: r.run },
+        versions.length +
+        (versions.length === 1 ? " release" : " releases") +
+        " last tested in this run · " +
+        v2Pass +
+        "/" +
+        versions.length +
+        " passed all V2 fixtures. Check the application separately.",
+      href: "/interop/#reviewed-retests",
+      action: "Inspect releases",
+      related: { label: "Workflow run ↗", href: first.run },
+      retests: versions,
     },
-    r.projects,
+    downstream,
   );
 }
 add(
@@ -196,6 +244,7 @@ export const pulse = {
   },
   baseAt: syncFeed.baseAt,
   unchanged: unchanged.length,
+  unchangedSdkRetests,
   events: [...events.values()].sort(
     (a, b) => Date.parse(b.at) - Date.parse(a.at),
   ),

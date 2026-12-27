@@ -24,6 +24,7 @@ test("retains each revision once and detects unread changes under the same ID", 
   const prefs = { subjects: [event.subject], read: [revision(event)] };
   expect(unread([event], prefs)).toBe(0);
   expect(unread([updated], prefs)).toBe(1);
+  if (event.retests) expect(next.events.at(-1)?.retests).toEqual(event.retests);
   expect(() =>
     retain(
       { ...seed, events: [...seed.events, ...seed.events] },

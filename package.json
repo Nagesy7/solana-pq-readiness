@@ -9,7 +9,7 @@
     "dev": "next dev",
     "disclosures": "tsc -p scripts/providers-tsconfig.json && node node_modules/.cache/providers/scripts/provider-disclosures.js",
     "build": "pnpm disclosures && next build",
-    "typecheck": "next typegen && tsc --noEmit",
+    "typecheck": "next typegen && tsc --noEmit && tsc --noEmit -p scripts/pulse-tsconfig.json",
     "test": "python3 scripts/run_tests.py && pnpm build && playwright test",
     "format": "prettier --write app lib tests/*.ts next.config.ts playwright.config.ts"
   },

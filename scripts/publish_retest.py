@@ -14,6 +14,7 @@ if str(ROOT) not in sys.path:
 from scripts import interop_retest
 
 DEFAULT_OUTPUT = ROOT / "data" / "reviewed-retests.json"
+DEFAULT_HISTORY = ROOT / "data" / "reviewed-retest-history.json"
 COMMIT = re.compile(r"[0-9a-f]{40}")
 RUN_ID = re.compile(r"[0-9]+")
 
@@ -114,7 +115,29 @@ def load_artifact(path):
     return rows
 
 
-def publish(artifact_path, run_id, commit, output=DEFAULT_OUTPUT):
+def load_history(path):
+    if not path.exists():
+        return []
+    history = json.loads(path.read_text())
+    if not isinstance(history, list) or not all(isinstance(row, dict) for row in history):
+        raise ValueError("reviewed retest history must be an array of objects")
+    return history
+
+
+def retain_history(history, rows):
+    retained = {}
+    for row in [*history, *rows]:
+        key = (row.get("sdk"), row.get("version"), row.get("testedAt"), row.get("runId"))
+        if not all(isinstance(value, str) and value for value in key):
+            raise ValueError("reviewed retest history has an invalid observation")
+        retained[key] = row
+    return sorted(
+        retained.values(),
+        key=lambda row: (row["sdk"], row["version"], row["testedAt"], row["runId"]),
+    )
+
+
+def publish(artifact_path, run_id, commit, output=DEFAULT_OUTPUT, history_output=None):
     if not RUN_ID.fullmatch(run_id):
         raise ValueError("run id must contain digits only")
     if not COMMIT.fullmatch(commit):
@@ -140,6 +163,14 @@ def publish(artifact_path, run_id, commit, output=DEFAULT_OUTPUT):
     published = sorted(
         merged.values(), key=lambda row: (row.get("sdk", ""), row.get("version", ""))
     )
+    history_path = history_output or (
+        DEFAULT_HISTORY
+        if output == DEFAULT_OUTPUT
+        else output.with_name("reviewed-retest-history.json")
+    )
+    # Seed a new history from the current evidence before replacing any latest row.
+    history = retain_history(load_history(history_path), [*previous, *rows])
+    history_path.write_text(json.dumps(history, indent=2) + "\n")
     output.write_text(json.dumps(published, indent=2) + "\n")
     return published
 

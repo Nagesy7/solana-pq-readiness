@@ -233,6 +233,39 @@ class PublishRetestTests(unittest.TestCase):
                 next(row for row in rows if row["sdk"] == "@solana/kit")["runId"], "1"
             )
 
+    def test_retains_every_reviewed_observation_before_replacing_latest(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "reviewed.json"
+            history = Path(directory) / "reviewed-retest-history.json"
+            old = self.artifact()
+            old["generated_at"] = "2026-12-25T12:45:35.143127+00:00"
+            publish_retest.publish(
+                self.write(old, directory), "1", COMMIT, output, history
+            )
+            current = self.artifact()
+            publish_retest.publish(
+                self.write(current, directory), "2", COMMIT, output, history
+            )
+            observations = json.loads(history.read_text())
+            self.assertEqual(len(observations), 8)
+            self.assertEqual({row["runId"] for row in observations}, {"1", "2"})
+
+    def test_rejects_malformed_history_before_replacing_latest_evidence(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "reviewed.json"
+            output.write_text("[]\n")
+            history = Path(directory) / "reviewed-retest-history.json"
+            history.write_text('{"not": "an array"}\n')
+            with self.assertRaises(ValueError):
+                publish_retest.publish(
+                    self.write(self.artifact(), directory),
+                    "1",
+                    COMMIT,
+                    output,
+                    history,
+                )
+            self.assertEqual(output.read_text(), "[]\n")
+
 
 if __name__ == "__main__":
     unittest.main()

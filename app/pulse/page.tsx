@@ -1,3 +1,4 @@
+import { sdkHistory } from "../../lib/sdkHistory";
 import { pulse, retestGroups, watchSubjects } from "../../lib/pulse";
 import { reportPages } from "../../lib/sections";
 import { pageMetadata, origin, source } from "../../lib/site";
@@ -56,8 +57,16 @@ export default function Page() {
                 changes since {stamp(pulse.baseAt)}
               </p>
               <p>
-                <b>{pulse.unchanged}</b> retests with unchanged results
+                <b>{pulse.unchanged}</b> repository retests without a readiness
+                change
               </p>
+              {pulse.unchangedSdkRetests > 0 && (
+                <p>
+                  <b>{pulse.unchangedSdkRetests}</b> SDK retests with identical
+                  fixture outcomes are in the{" "}
+                  <a href="#sdk-history">SDK archive</a>
+                </p>
+              )}
               <a href="/sync/#sync-changes">Inspect all results →</a>
             </div>
             <div className={s.digest}>
@@ -105,6 +114,29 @@ export default function Page() {
         </section>
         <section id="pulse-sources" className={s.section}>
           <h2>Sources and feeds</h2>
+          <details className={s.retests} id="sdk-history">
+            <summary>
+              SDK replay archive · {sdkHistory.length} observations
+            </summary>
+            <p>
+              Every reviewed version, including unchanged runs. Dates are UTC.
+            </p>
+            <a href="/retest-history.json">
+              Download fixture outcomes (JSON) ↓
+            </a>
+            <ul>
+              {sdkHistory.map((r) => (
+                <li key={[r.sdk, r.version, r.runId, r.testedAt].join("/")}>
+                  <a href={r.run}>
+                    {r.sdk} {r.version} ↗
+                  </a>
+                  <span>{r.testedAt.slice(0, 10)}</span>
+                  <span>Controls {r.controls}</span>
+                  <span>V2 {r.v2}</span>
+                </li>
+              ))}
+            </ul>
+          </details>
           <p>
             The timeline combines the latest reviewed comparison, up to two
             releases per validator repository, selected protocol changes and
