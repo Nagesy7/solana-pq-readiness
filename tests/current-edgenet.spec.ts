@@ -185,3 +185,70 @@ test("neither version ceiling can return another transaction's bytes", async () 
     ).rejects.toThrow("transaction wire matches block");
   }
 });
+
+test("status history compares the same verified IDs in two batches only on request", async () => {
+  const lookups: unknown[][] = [];
+  const read: Rpc = async (method, params) => {
+    if (method !== "getSignatureStatuses") return replay()(method, params);
+    lookups.push(params);
+    return {
+      context: { slot: CURRENT_SLOT + 10 },
+      value: fixtures.map((_, i) =>
+        params.length === 1
+          ? null
+          : {
+              slot: CURRENT_SLOT,
+              confirmationStatus: ["processed", "confirmed", "finalized"][i],
+              err: null,
+            },
+      ),
+    };
+  };
+  expect(await checkCurrentEdgenet(read)).not.toHaveProperty("statusHistory");
+  expect(lookups).toHaveLength(0);
+  const report = await checkCurrentEdgenet(read, {
+    compareStatusHistory: true,
+    compareVersions: true,
+  });
+  const ids = fixtures.map((f) => f.txid);
+  expect(lookups).toEqual([[ids], [ids, { searchTransactionHistory: true }]]);
+  expect(report.statusHistory?.default.map((r) => r.status)).toEqual([
+    "missing",
+    "missing",
+    "missing",
+  ]);
+  expect(report.statusHistory?.historical).toEqual(
+    ["processed", "confirmed", "finalized"].map((status, index) => ({
+      index,
+      status,
+    })),
+  );
+  expect(JSON.stringify(report)).not.toContain(ids[0]);
+});
+
+test("inconsistent status replies are never recorded as missing", async () => {
+  const valid = {
+    slot: CURRENT_SLOT,
+    confirmationStatus: "finalized",
+    err: null,
+  };
+  for (const value of [
+    [],
+    [null, null],
+    ...[
+      { ...valid, slot: CURRENT_SLOT - 1 },
+      { ...valid, confirmationStatus: "unknown" },
+      { ...valid, err: { failed: true } },
+    ].map((row) => [null, row, null]),
+  ]) {
+    await expect(
+      checkCurrentEdgenet(
+        async (method, params) =>
+          method === "getSignatureStatuses"
+            ? { context: { slot: CURRENT_SLOT }, value }
+            : replay()(method, params),
+        { compareStatusHistory: true },
+      ),
+    ).rejects.toThrow(/status/);
+  }
+});

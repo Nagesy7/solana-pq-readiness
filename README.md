@@ -441,6 +441,12 @@ Run `pnpm -s edgenet:current --compare-versions` to repeat each verified transac
 
 In the [December 27 Edgenet observation](data/edgenet-version-ceiling.json), all three V2 transactions at slot 1,513,253 returned matching bytes with a V2 limit. All three lookups failed with a V1 limit. The separate display-signature test returned `WrongSize` three times with the V2 limit. These results cover one finalized block on the recorded network.
 
+### Check an older TxV2 confirmation
+
+Run `pnpm -s edgenet:current --compare-status-history` to compare two read-only `getSignatureStatuses` batches for the same three verified TxV2 IDs. The default probe skips both batches.
+
+On December 27, 2026, the default lookup returned three nulls for Edgenet slot 1513253. With `searchTransactionHistory: true`, all three returned finalized at the original slot without an execution error. A missing recent status alone cannot establish transaction failure. This [saved comparison](data/edgenet-status-history.json) measures historical retrieval on one endpoint. It says nothing about fresh confirmation latency. See `statusHistoryEvidence` in [the interop feed](https://solpq.xyz/interop.json).
+
 ### TxV2 RPC and indexer format matrix
 
 [`/txid-interop.json`](https://solpq.xyz/txid-interop.json) records an offline parser and storage matrix for the TxV2 RPC prototype at Agave commit `6f54b247` and its SDK transaction-ID implementation at `68650ae7`. It is not a deployed RPC contract, a validator result or a Solana standard.
