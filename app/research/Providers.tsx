@@ -57,6 +57,33 @@ function coverage(service: Service) {
         fmt(sample.stream.blocks + sample.constrained.blocks) +
         " fee replay blocks",
     };
+  if (service.coverage === "tokenCohorts")
+    return {
+      range: "Dec 26, 2026 UTC",
+      total:
+        fmt(sample.sample.sampledBlocks) +
+        " sampled blocks · " +
+        fmt(
+          sample.windows.early.rows.all.count +
+            sample.windows.late.rows.all.count,
+        ) +
+        " modeled transactions",
+    };
+  if (service.coverage === "peakPressure")
+    return {
+      range: sample.start.slice(0, 10) + " UTC",
+      total: fmt(sample.times.length) + " overlapping 15-minute windows",
+    };
+  if (service.coverage === "feeOrder")
+    return {
+      range:
+        "Slots " +
+        fmt(sample.reference.firstSlot) +
+        " – " +
+        fmt(sample.reference.lastSlot),
+      total:
+        fmt(sample.reference.selectedBlocks) + " selected blocks · 3 orderings",
+    };
   if (service.coverage === "feeStress")
     return {
       range: "Slots " + fmt(sample.firstSlot) + " – " + fmt(sample.lastSlot),

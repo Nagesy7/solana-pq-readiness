@@ -1,3 +1,4 @@
+import OrderSensitivity from "./OrderSensitivity";
 import data from "../../public/fee-stress.json";
 import TableScroll from "../TableScroll";
 import { ProviderByline } from "./ProviderCredits";
@@ -130,6 +131,7 @@ export default function FeeStress() {
           work or future leader revenue.
         </p>
       </details>
+      <OrderSensitivity />
     </section>
   );
 }

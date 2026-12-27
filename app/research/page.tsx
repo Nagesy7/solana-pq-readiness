@@ -1,3 +1,5 @@
+import TokenCohorts from "./TokenCohorts";
+import PeakPressure from "./PeakPressure";
 import ByteStudy from "./ByteStudy";
 import WirePressure from "./WirePressure";
 import FeeStress from "./FeeStress";
@@ -65,6 +67,8 @@ export default function Page() {
         }}
       />
       <LaserStream />
+      <TokenCohorts />
+      <PeakPressure />
       <ByteStudy />
       <WirePressure />
       <FeeStress />
