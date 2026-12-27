@@ -105,3 +105,7 @@ id_ed25519
 .pypirc
 cookies.txt
 *.jks
+
+# Local Infrastructure Lab captures and exporter input
+validator-io*.json
+validator-metrics*.json
