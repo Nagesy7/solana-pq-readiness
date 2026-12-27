@@ -300,6 +300,26 @@ To [compare the Allbridge decoders](https://solpq.xyz/interop/#allbridge-compari
 
 For an offline replay, install the dependencies first and save the [pinned reader](https://raw.githubusercontent.com/allbridge-io/allbridge-core-js-sdk/430762bfa18d748a9b61e2b0cf0bf04301b10c02/src/services/bridge/sol/jupiter-service.ts) locally. Run `node compat/apps/allbridge.mjs --source /path/to/jupiter-service.ts --json`. A missing file or SHA-256 mismatch stops the run. The default download retries temporary failures up to twice. With `--json`, stdout contains the reader revision, SDK version and per-transaction outcomes. Diagnostics go to stderr. Exit code 0 on replay means the outcomes match the snapshot, including any decode failures.
 
+### Squads smart account reader
+
+The [pinned core reader](https://github.com/Squads-Protocol/smart-account-program/blob/339f2e281b068afd6d93cb68930f746f8b0aa192/sdk/smart-account-core/src/fetch.ts#L133-L148) requests transactions through V1. All four saved V2 transactions exceed that request ceiling. The [reader experiment](data/squads-reader.json) checks what happens if the same bytes reach the decoders directly.
+
+| Kit build | Legacy, V0 and V1 decoded | V2 decoded |
+| --- | ---: | ---: |
+| 8.6.0 | 3/3 | 0/4 |
+| 8.7.0-experimental-20261222145545 | 3/3 | 4/4 |
+
+The experimental decoder reached the static account list on all seven fixtures. The RPC request still needs separate work. The probe verifies the upstream file hash and reproduces the two decoder calls locally. It never executes upstream source, contacts an RPC node or attempts account resolution. The result applies to the core Kit reader only. The repository’s web3.js lock belongs to a different SDK path.
+
+```sh
+npm ci --ignore-scripts --prefix compat/apps
+npm ci --ignore-scripts --prefix compat/js
+node --test compat/apps/squads.test.mjs
+node compat/apps/squads.mjs --compare --json
+```
+
+For offline use, add `--source /path/to/fetch.ts` with the pinned file. Compare the output with `data/squads-reader.json`.
+
 ### Replay downstream readers
 
 The [downstream matrix](https://solpq.xyz/interop/#downstream) separates byte forwarding, parsing, verification and serialization. Expand a row to see the outcome and date for each wire. The [daily workflow](.github/workflows/downstream.yml) also checks saved boundary and invalid cases where the probe supports them. Release dispatch runs the same pinned probes. To test a different dependency, update its pin in a reviewed change.
