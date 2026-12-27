@@ -17,6 +17,19 @@ const pct = (n: number, total: number) => {
 const pctOffset = (offset: number, span: number) => (100 * offset) / span + "%";
 const utc = (iso: string) => iso.slice(0, 19).replace("T", " ");
 const { day, week } = snapshot.windows;
+const sameWindow =
+  day.firstSlot === week.firstSlot &&
+  day.lastSlot === week.lastSlot &&
+  day.blocks === week.blocks;
+const elapsed = Math.floor(
+  (Date.parse(day.lastTime) - Date.parse(day.firstTime)) / 60000,
+);
+const windowLabel = (index: number) => {
+  const partial = index
+    ? week.observedMinutes < 10080
+    : day.observedMinutes < 1440;
+  return (index ? "7 days" : "24 hours") + (partial ? " · partial" : "");
+};
 
 function SlotChart() {
   const slots = [...snapshot.slots].sort((a, b) => a.slot - b.slot);
@@ -170,12 +183,14 @@ export default function LaserStream() {
         <h3>Sample coverage</h3>
         <p className="sim-sub">
           Both windows end at the latest sampled block.{" "}
-          {day.firstSlot === week.firstSlot && day.blocks === week.blocks
+          {sameWindow
             ? "The same sample currently appears in both windows."
             : ""}{" "}
           A minute counts if at least one block was observed in that 60-second
           interval, counting backward from the window end. Even a minute with
-          observations can have missing blocks. The 24-hour window spans{" "}
+          observations can have missing blocks. The day sample spans{" "}
+          {Math.floor(elapsed / 60)}h {elapsed % 60}m from first to last block.
+          Of {fmt(day.lastSlot - day.firstSlot + 1)} slot numbers, there were{" "}
           {fmt(day.unsampledSlotNumbers)} unobserved slot numbers between
           samples, including possible skipped slots. SolPQ exported these
           results on {utc(snapshot.generatedAt)} UTC.
@@ -223,8 +238,9 @@ export default function LaserStream() {
           <p className="replay-footnote">
             Mint marks sampled slots. The longest stretch covered{" "}
             {fmt(coverage.longestRun.blocks)} successive RPC results. Four block
-            summaries matched finalized RPC, including the peak compute block.
-            Both feeds come from Helius. Checked {utc(coverage.checkedAt)} UTC.
+            summaries matched finalized RPC, including the peak compute block in
+            that fixed range. Both feeds come from Helius. Checked{" "}
+            {utc(coverage.checkedAt)} UTC.
           </p>
         </figure>
         <TableScroll>
@@ -250,7 +266,7 @@ export default function LaserStream() {
             <tbody>
               {[day, week].map((w, i) => (
                 <tr key={i}>
-                  <th scope="row">{i ? "7 days" : "24 hours"}</th>
+                  <th scope="row">{windowLabel(i)}</th>
                   <td>
                     {fmt(w.observedMinutes)} / {fmt(i ? 10080 : 1440)}
                   </td>
@@ -271,7 +287,7 @@ export default function LaserStream() {
         <a href="#program-overflow">
           Compare program overflow and signer counts ↓
         </a>
-        <h3>Peak compute in the 24-hour sample</h3>
+        <h3>Peak compute in the current sample</h3>
         <p className="sim-sub">
           Slot {fmt(peak.slot)} had the highest recorded non-vote compute use at{" "}
           {fmt(peak.observedCu)} CU. The model tests a 100M CU budget and a 5
@@ -329,7 +345,7 @@ export default function LaserStream() {
           </table>
         </TableScroll>
         <p className="replay-footnote">
-          At full adoption across the 24-hour sample, the 12 KiB model skipped{" "}
+          At full adoption across the current sample, the 12 KiB model skipped{" "}
           {fmt(day.scenarios[3].byteLimited12)} otherwise eligible transactions
           for block space and {fmt(day.scenarios[3].cuLimited12)} for compute.
           We use observed execution CU as a proxy and omit extra verification
@@ -339,7 +355,7 @@ export default function LaserStream() {
           estimates use the same transactions before applying size caps, with 56
           bytes of entry overhead per transaction and 963 payload bytes per data
           shred. Actual entry boundaries and padding are unknown. Packing skips
-          transactions without compute data. The 24-hour sample had{" "}
+          transactions without compute data. The current sample had{" "}
           {fmt(day.missingCu)} such transactions.
         </p>
         <div className={s.links}>
@@ -357,8 +373,8 @@ export default function LaserStream() {
       <div className={`replay-section bench-section ${s.root}`}>
         <ProgramRanking
           samples={[
-            ...[day, week].map((w, i) => ({
-              label: i ? "Stream · 7 days" : "Stream · 24 hours",
+            ...(sameWindow ? [day] : [day, week]).map((w, i) => ({
+              label: "Stream · " + windowLabel(i),
               dataset: "/laserstream.json",
               first: utc(w.firstTime),
               last: utc(w.lastTime),
