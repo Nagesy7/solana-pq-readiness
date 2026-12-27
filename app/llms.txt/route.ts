@@ -70,6 +70,8 @@ In /interop.json, dependencies[].retest includes the next check, an application 
 
 ## Local review
 
+For bundled reports, use \`python3 solpq.py report --batch --json anza-xyz/agave anza-xyz/kit\`. These records are the pinned clone snapshot, so cite \`generated_at\` and refresh against \`/data.json\` when freshness matters. Unlisted repositories have no bundled report. Run \`check\` against their local checkout instead.
+
 Use the upstream owner/repository name, even in a fork. The command scans local files and uploads nothing.
 
 \`\`\`sh
