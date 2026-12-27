@@ -1,5 +1,6 @@
 import peaks from "../../data/token-peaks.json";
 import distribution from "../../data/token-slot-distribution.json";
+import TokenHoldout from "./TokenHoldout";
 import ProgramRanking from "./ProgramRanking";
 import study from "../../public/mainnet-week.json";
 import coverage from "../../public/stream-coverage.json";
@@ -487,6 +488,7 @@ export default function LaserStream() {
             },
           ]}
         />
+        <TokenHoldout />
         <TokenConcentration />
         {replay && replay.blocks > 0 ? (
           <section id="squads-signers" aria-labelledby="squads-title">
