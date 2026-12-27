@@ -99,6 +99,11 @@ jobs:
         run: node --test compat/apps/pinned-source.test.mjs
       - name: Compare the pinned Allbridge reader with the preview and V2 decoder
         run: node compat/apps/allbridge.mjs --compare
+      - name: Check the pinned Squads request ceiling and isolated Kit decoders
+        run: |
+          node --test compat/apps/squads.test.mjs
+          node compat/apps/squads.mjs --compare --json > "$RUNNER_TEMP/squads-reader.json"
+          diff -u data/squads-reader.json "$RUNNER_TEMP/squads-reader.json"
 
   site:
     runs-on: ubuntu-24.04
