@@ -38,8 +38,10 @@ export default function BlockCapacityInteractive({
   data: Record<CapacityScheme, CapacitySchemeData>;
 }) {
   const [leader, setLeader] = useState(leaders[0].id);
-  const [at, setAt] = useState<number | null>(null);
+  const [selectedAt, setSelectedAt] = useState(0);
+  const [hoverAt, setHoverAt] = useState<number | null>(null);
   const last = limits.length - 1;
+  const at = hoverAt ?? selectedAt;
   const x = (i: number) =>
     box.left + (i * (box.width - box.left - box.right)) / last;
   const y = (v: number) =>
@@ -50,7 +52,11 @@ export default function BlockCapacityInteractive({
     const area = event.currentTarget.getBoundingClientRect();
     const px = ((event.clientX - area.left) / area.width) * box.width;
     const step = (box.width - box.left - box.right) / last;
-    setAt(Math.min(last, Math.max(0, Math.round((px - box.left) / step))));
+    const index = Math.min(
+      last,
+      Math.max(0, Math.round((px - box.left) / step)),
+    );
+    return index;
   }
 
   return (
@@ -65,22 +71,45 @@ export default function BlockCapacityInteractive({
         value={leader}
         pick={setLeader}
       />
-      <ul className={styles.legend}>
-        {schemes.map(({ name, color, dash }) => (
-          <li key={name}>
-            <Key color={color} dash={dash} />
-            {name}
-          </li>
-        ))}
-      </ul>
+      <div className={styles.readout}>
+        <label>
+          Compute limit
+          <select
+            value={selectedAt}
+            onChange={(event) => {
+              setSelectedAt(Number(event.target.value));
+              setHoverAt(null);
+            }}
+          >
+            {limits.map((limit, index) => (
+              <option key={limit} value={index}>
+                {limit}M CU
+              </option>
+            ))}
+          </select>
+        </label>
+        <output aria-live="polite">
+          <strong>{limits[selectedAt]}M</strong>
+          {schemes.map(({ name, color, dash }) => (
+            <span key={name}>
+              <Key color={color} dash={dash} />
+              {name} {pct(data[name].kept[leader][selectedAt])}
+            </span>
+          ))}
+        </output>
+      </div>
       <div className={styles.plot}>
         <svg
           viewBox={`0 0 ${box.width} ${box.height}`}
           role="img"
           aria-label={`Throughput kept with the ${leaderLabel} block data limit, by compute limit. The table below lists every value.`}
-          onPointerMove={point}
-          onPointerDown={point}
-          onPointerLeave={(e) => e.pointerType !== "touch" && setAt(null)}
+          onPointerMove={(event) => setHoverAt(point(event))}
+          onPointerDown={(event) => {
+            const index = point(event);
+            setSelectedAt(index);
+            setHoverAt(index);
+          }}
+          onPointerLeave={() => setHoverAt(null)}
         >
           {[0, 25, 50, 75, 100].map((v) => (
             <g key={v}>
@@ -101,7 +130,7 @@ export default function BlockCapacityInteractive({
               {limit}M
             </text>
           ))}
-          {at !== null && (
+          {hoverAt !== null && (
             <line
               className={styles.cross}
               x1={x(at)}
@@ -137,8 +166,9 @@ export default function BlockCapacityInteractive({
             );
           })}
         </svg>
-        {at !== null && (
+        {hoverAt !== null && (
           <div
+            role="tooltip"
             className={styles.tip}
             style={
               at > last / 2

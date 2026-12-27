@@ -8,17 +8,6 @@
   font-size: var(--text-body);
   font-weight: 600;
 }
-.legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2) var(--space-5);
-  margin: 0 0 var(--space-2);
-  padding: 0;
-  list-style: none;
-  font-size: var(--text-data);
-  color: var(--soft);
-}
-.legend li,
 .tip div {
   display: flex;
   align-items: center;
@@ -28,6 +17,53 @@
   width: 24px;
   height: 4px;
   flex: none;
+}
+.readout {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-5);
+  max-width: 860px;
+  margin: var(--space-4) 0;
+}
+.readout label {
+  display: grid;
+  height: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  gap: var(--space-1);
+  color: var(--soft);
+  font-size: var(--text-data);
+}
+.readout select {
+  min-height: var(--target);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--control);
+  border-radius: var(--action-radius);
+  background: var(--panel);
+  color: var(--ink);
+  font: inherit;
+}
+.readout output {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  min-height: var(--target);
+  color: var(--soft);
+  font-size: var(--text-data);
+}
+.readout output strong {
+  color: var(--ink);
+  font: 520 var(--text-label) var(--mono-font);
+}
+.readout output span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
 }
 .plot {
   position: relative;
@@ -74,6 +110,31 @@
   font-size: var(--text-caption);
 }
 @media (max-width: 720px) {
+  .readout {
+    align-items: start;
+    gap: var(--space-2) var(--space-3);
+  }
+  .readout label,
+  .readout select,
+  .readout output {
+    min-width: 0;
+    width: 100%;
+  }
+  .readout label {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .readout select {
+    font-size: var(--text-body);
+  }
+  .readout output {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: baseline;
+    gap: var(--space-2) var(--space-4);
+  }
+  .readout output strong {
+    grid-row: span 3;
+  }
   .plot text {
     font-size: var(--text-subsection);
   }
