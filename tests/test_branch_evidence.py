@@ -191,3 +191,26 @@ class BranchEvidence(unittest.TestCase):
         for stderr in ("HTTP 429", b"HTTP 429"):
             error = subprocess.CalledProcessError(1, "git", stderr=stderr)
             self.assertEqual(b.reason(error), "rate limited")
+
+    def test_only_versioned_yarn_distribution_is_outside_source_scope(self):
+        tool = "yarn-4.1.0.cjs"
+        for name in ("client/.yarn/releases", "client/ordinary"):
+            folder = self.root / name
+            folder.mkdir(parents=True)
+            (folder / tool).write_text("class TransactionV2 {}")
+            (folder / "helper.ts").write_text("const a = 0;")
+        sha = self.commit()
+        first = b.refresh(self.rows, {}, self.end)
+        head = first["heads"][sha]
+        self.assertEqual(head["excluded_yarn_tools"], ["client/.yarn/releases/" + tool])
+        self.assertEqual(head["hits"]["source.v2"], ("client/ordinary/" + tool, 1))
+        self.assertEqual(head["source"], 4)
+        self.assertEqual(head["missing"], [])
+        self.assertIn("outside scope across distinct heads: 1", b.summary(first))
+        (self.root / "client/.yarn/releases" / tool).write_bytes(b"a" * (2**21 + 1))
+        sha = self.commit()
+        report = b.refresh(self.rows, first, self.end)
+        self.assertEqual(report["heads"][sha]["missing"], [])
+        with patch.object(b, "scan") as reader:
+            b.refresh(self.rows, report, self.end, reader=reader)
+            reader.assert_not_called()
