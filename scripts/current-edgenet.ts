@@ -75,7 +75,10 @@ function base64Wire(value: unknown, name: string) {
 
 type Lookup = "rejectedWrongSize" | "accepted" | "otherError";
 
-export async function checkCurrentEdgenet(rpc: Rpc) {
+export async function checkCurrentEdgenet(
+  rpc: Rpc,
+  { compareVersions = false } = {},
+) {
   const before = await rpc("getGenesisHash", []);
   assert.equal(before, CURRENT_GENESIS, "current Edgenet genesis changed");
   const slot = await rpc("getSlot", [{ commitment: "finalized" }]);
@@ -118,28 +121,44 @@ export async function checkCurrentEdgenet(rpc: Rpc) {
     const json = record(jsonItems[index].transaction, "JSON transaction");
     assert(Array.isArray(json.signatures), "JSON signatures");
     const verified = verifyCurrentWire(raw, json.signatures[0]);
-    const found = record(
-      await rpc("getTransaction", [
+    const lookup = (maxSupportedTransactionVersion: 1 | 2) =>
+      rpc("getTransaction", [
         verified.txid,
         {
           commitment: "finalized",
           encoding: "base64",
-          maxSupportedTransactionVersion: 2,
+          maxSupportedTransactionVersion,
         },
-      ]),
-      "transaction lookup by TxV2 ID",
-    );
-    assert.equal(found.slot, CURRENT_SLOT, "transaction slot");
-    assert.equal(found.transactionIndex, index, "transaction index");
-    assert.equal(found.version, 2, "transaction version");
-    const meta = record(found.meta, "transaction meta");
-    assert.equal(meta.err, blockMeta.err, "transaction execution");
-    assert.equal(meta.fee, blockMeta.fee, "transaction fee");
-    assert.equal(
-      base64Wire(found.transaction, "transaction wire"),
-      raw,
-      "transaction wire matches block",
-    );
+      ]);
+    function validateLookup(response: unknown) {
+      const found = record(response, "transaction lookup by TxV2 ID");
+      assert.equal(found.slot, CURRENT_SLOT, "transaction slot");
+      assert.equal(found.transactionIndex, index, "transaction index");
+      assert.equal(found.version, 2, "transaction version");
+      const meta = record(found.meta, "transaction meta");
+      assert.equal(meta.err, blockMeta.err, "transaction execution");
+      assert.equal(meta.fee, blockMeta.fee, "transaction fee");
+      assert.equal(
+        base64Wire(found.transaction, "transaction wire"),
+        raw,
+        "transaction wire matches block",
+      );
+    }
+    validateLookup(await lookup(2));
+    let max1: "returned" | "rejectedVersion" | "missing" | undefined;
+    if (compareVersions) {
+      try {
+        const response = await lookup(1);
+        if (response === null) max1 = "missing";
+        else {
+          validateLookup(response);
+          max1 = "returned";
+        }
+      } catch (error) {
+        if (!(error instanceof RpcError && error.code === -32015)) throw error;
+        max1 = "rejectedVersion";
+      }
+    }
     try {
       const displayed = record(
         await rpc("getTransaction", [
@@ -172,6 +191,7 @@ export async function checkCurrentEdgenet(rpc: Rpc) {
       bytes: verified.wire.length,
       validTypedSignatures: true,
       txidLookup: "returned",
+      ...(compareVersions && { versionCeiling: { max1, max2: "returned" } }),
     });
   }
   const after = await rpc("getGenesisHash", []);

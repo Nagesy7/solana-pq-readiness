@@ -102,3 +102,86 @@ test("current Edgenet wire checks reject a changed display signature", () => {
     "display signature matches wire",
   );
 });
+
+test("version comparison changes only the ceiling and stays opt-in", async () => {
+  const lower: unknown[] = [];
+  const original = replay();
+  const read: Rpc = async (method, params) => {
+    if (
+      method === "getTransaction" &&
+      (params[1] as { maxSupportedTransactionVersion: number })
+        .maxSupportedTransactionVersion === 1
+    ) {
+      lower.push(params);
+      if (lower.length === 1)
+        throw new RpcError(-32015, "unsupported transaction version");
+      if (lower.length === 2) return null;
+    }
+    return original(method, params);
+  };
+  const defaults = await checkCurrentEdgenet(read);
+  expect(lower).toHaveLength(0);
+  expect(defaults.transactions[0]).not.toHaveProperty("versionCeiling");
+  const report = await checkCurrentEdgenet(read, { compareVersions: true });
+  expect(lower).toEqual(
+    fixtures.map((f) => [
+      f.txid,
+      {
+        commitment: "finalized",
+        encoding: "base64",
+        maxSupportedTransactionVersion: 1,
+      },
+    ]),
+  );
+  expect(report.transactions.map((t) => t.versionCeiling)).toEqual(
+    ["rejectedVersion", "missing", "returned"].map((max1) => ({
+      max1,
+      max2: "returned",
+    })),
+  );
+});
+test("an unrelated error or mismatched receipt cannot count as version rejection", async () => {
+  for (const failure of ["rate limited", "transaction index"]) {
+    await expect(
+      checkCurrentEdgenet(
+        async (method, params) => {
+          if (
+            method === "getTransaction" &&
+            (params[1] as { maxSupportedTransactionVersion: number })
+              .maxSupportedTransactionVersion === 1
+          ) {
+            if (failure === "rate limited") throw new RpcError(-32005, failure);
+            return { slot: CURRENT_SLOT, transactionIndex: 99 };
+          }
+          return replay()(method, params);
+        },
+        { compareVersions: true },
+      ),
+    ).rejects.toThrow(failure);
+  }
+});
+
+test("neither version ceiling can return another transaction's bytes", async () => {
+  for (const ceiling of [1, 2]) {
+    const read = replay();
+    await expect(
+      checkCurrentEdgenet(
+        async (method, params) => {
+          const result = await read(method, params);
+          if (
+            method === "getTransaction" &&
+            params[0] === fixtures[0].txid &&
+            (params[1] as { maxSupportedTransactionVersion: number })
+              .maxSupportedTransactionVersion === ceiling
+          )
+            return {
+              ...(result as object),
+              transaction: [fixtures[1].base64, "base64"],
+            };
+          return result;
+        },
+        { compareVersions: true },
+      ),
+    ).rejects.toThrow("transaction wire matches block");
+  }
+});
