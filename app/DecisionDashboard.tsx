@@ -300,6 +300,8 @@ export default function DecisionDashboard() {
           <a href="/interop/#release-matrix">Compare releases</a>
         </p>
         <p>
+          Tests count for {model.provenance.freshness.maxAgeDays} days as of{" "}
+          {model.provenance.freshness.asOf?.slice(0, 10) ?? "an unknown date"}.
           Direct coverage {model.readers.coverage.display}. Verified share{" "}
           {model.readers.verified.display}. Success among tested rows{" "}
           {model.readers.success.display}.

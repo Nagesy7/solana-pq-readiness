@@ -83,6 +83,10 @@ Look for the scanned commit, published score and V2 status. If the status is `UN
 
 `readers.coverage` counts current direct tests among eligible readers. `success` divides passes by direct tests and `verified` divides passes by eligible readers. Empty denominators display “No data”. `withoutTest.members` includes transaction projects with no reader. `blocked.members` includes eligible direct failures and dependency blockers. A project can appear in both groups. Use [the retest queue](https://solpq.xyz/interop/#retest-queue) for exact versions and reproducible commands.
 
+For reader and software compatibility tests, the dashboard uses a 30-day window ending at the later of the index snapshot and the saved SDK channel observation. Both endpoints count. The export records the cutoff reference and window in `provenance.freshness`. Missing, invalid or future test dates give no current result. Older observations remain visible as stale. For a build with several fixtures, the oldest effective fixture date applies. A selective retest updates only the rows it replaces.
+
+Kit and web3.js releases also need a current matching registry tag. The web3.js 1.x SDK test must match the compatibility suite pin. Downstream 1.x readers must match their own project pins. Missing registry entries or expected tags make the affected results stale. Dependency versions describe the exact downstream lock, and source builds retain their own pins. These rules apply to the dashboard rates. Published scores and dated historical observations stay unchanged.
+
 The static build derives this summary from the existing snapshot, protocol observations and saved compatibility results. The [repository index](https://solpq.xyz/#repositories), [scoring rules](https://solpq.xyz/#scoring) and independent [Constellation index](https://solpq.xyz/constellation/) retain their original ordering and scoring.
 
 ## Contributing

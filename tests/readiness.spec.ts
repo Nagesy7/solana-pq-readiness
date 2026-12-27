@@ -2,7 +2,10 @@ import { execFileSync } from "node:child_process";
 import constellation from "../data/constellation.json";
 import statusHistory from "../data/edgenet-status-history.json";
 import wires from "../compat/wires.json";
-import { decisionTopics } from "../lib/readiness";
+import compat from "../compat/results.json";
+import boundaries from "../compat/boundaries.json";
+import { readerSource } from "../lib/readerSource";
+import rpc from "../data/edgenet-version-ceiling.json";
 import { retestQueue } from "../lib/retest-queue";
 
 import { expect, test } from "@playwright/test";
@@ -10,9 +13,12 @@ import snapshot from "../data/scoreboard.json";
 import channels from "../data/sdk-channels.json";
 import protocol from "../data/protocol-map.json";
 import clients from "../data/clients.json";
-import { matrix } from "../lib/interop-report";
+import { matrix, releaseMatrix } from "../lib/interop-report";
 import {
+  decisionTopics,
   deriveReadiness,
+  readerSummary,
+  type ReadinessSources,
   rate,
   readiness,
   readinessCopy,
@@ -28,10 +34,17 @@ test("zero denominators display No data", () => {
   expect(empty.readers.coverage.display).toBe("No data");
   expect(empty.readers.success.display).toBe("No data");
   expect(empty.readers.verified.display).toBe("No data");
+  expect(readerSummary(empty.readers.success)).toBe(
+    "Direct reader tests · No data",
+  );
+  expect(readinessCopy(empty)).not.toContain("0 of 0");
   expect(empty.software.stable.display).toBe(readiness.software.stable.display);
 });
 
 test("derives named reader rates from the frozen snapshot", () => {
+  const inputs = archivedInputs(baseline);
+  const snapshot = inputs.snapshot;
+  const readiness = deriveReadiness(inputs);
   expect(readiness.readers.eligible).toBe(
     snapshot.repos.filter((row) => !row.source_only && !row.no_reader).length,
   );
@@ -46,6 +59,7 @@ test("derives named reader rates from the frozen snapshot", () => {
 });
 
 test("keeps stable, preview and source-pinned results separate", () => {
+  const readiness = deriveReadiness(archivedInputs(baseline));
   expect(readiness.software.stable.display).toBe("0 of 3");
   expect(readiness.software.preview.display).toBe("2 of 2");
   const sourcePasses = readiness.readers.rows.filter(
@@ -148,8 +162,12 @@ test("leads the home page with the decision dashboard", async ({ page }) => {
     page.getByRole("heading", { name: "Solana PQ Readiness Index" }),
   ).toBeVisible();
   await expect(page.locator("#decision")).toContainText(readiness.lead);
-  await expect(page.locator("#decision")).toContainText("0 of 3");
-  await expect(page.locator("#software")).toContainText("2 of 2");
+  await expect(page.locator("#decision")).toContainText(
+    readiness.software.stable.display + " stable",
+  );
+  await expect(page.locator("#software")).toContainText(
+    readiness.software.preview.display + " preview",
+  );
   await expect(page.locator("#software")).toContainText(
     readiness.readers.noReader + " transaction rows have no reader",
   );
@@ -279,29 +297,51 @@ test("links report pages back to the same derived claims", async ({ page }) => {
   }
 });
 
-function historicalSnapshot(revision: string): typeof snapshot {
-  return JSON.parse(
-    execFileSync("git", ["show", revision + ":data/scoreboard.json"], {
-      encoding: "utf8",
-      maxBuffer: 16 * 1024 * 1024,
-    }),
+const baseline = "5d97407fbd6990bca68050bd3d28fdc18edbbd68";
+const beforeChannels = [
+  "b4c89356e149efb7c8de07834d358ccf9adb71c8",
+  "d5969f0db4718b42c3ba1812109cf1d48e562d30",
+];
+
+function archivedInputs(revision: string) {
+  function read<T>(path: string): T {
+    return JSON.parse(
+      execFileSync("git", ["show", revision + ":" + path], {
+        encoding: "utf8",
+        maxBuffer: 16 * 1024 * 1024,
+      }),
+    );
+  }
+  const compat = read<ReadinessSources["compat"]>("compat/results.json");
+  const wires = read<ReadinessSources["wires"]>("compat/wires.json");
+  const manifest = read<{ dependencies: Record<string, string> }>(
+    "compat/js/package.json",
   );
+  return {
+    snapshot: read<ReadinessSources["snapshot"]>("data/scoreboard.json"),
+    projects: read<ReadinessSources["projects"]>("compat/projects.json"),
+    // The first two archives predate the channel registry. Never backfill them.
+    channels: beforeChannels.includes(revision)
+      ? null
+      : read<typeof channels>("data/sdk-channels.json"),
+    legacyWeb3: manifest.dependencies["web3js-v1"] ?? null,
+    compat,
+    wires,
+    matrix: releaseMatrix(compat, wires, read("compat/boundaries.json")),
+  };
 }
 
 test("historical methodology change preserves reader identities and observations", () => {
-  const [before, after] = [
-    "b4c89356e149efb7c8de07834d358ccf9adb71c8",
-    "d5969f0db4718b42c3ba1812109cf1d48e562d30",
-  ].map((rev) =>
-    deriveReadiness({
-      snapshot: historicalSnapshot(rev),
-      projects: JSON.parse(
-        execFileSync("git", ["show", rev + ":compat/projects.json"], {
-          encoding: "utf8",
-        }),
-      ),
-    }),
+  const [before, after] = beforeChannels.map((rev) =>
+    deriveReadiness(archivedInputs(rev)),
   );
+  for (const model of [before, after]) {
+    expect(model.provenance.channelsObservedAt).toBeNull();
+    expect(model.software.stable.display).toBe("No data");
+    expect(
+      model.readers.rows.find((row) => row.repo === "anza-xyz/kit")?.kind,
+    ).toBe("stale");
+  }
   expect(
     [before, after].map((model) => [
       model.readers.eligible,
@@ -328,8 +368,9 @@ test("historical methodology change preserves reader identities and observations
 });
 
 test("the two 113-project cohorts overlap only on dependency evidence", () => {
-  const frozen = historicalSnapshot("5d97407fbd6990bca68050bd3d28fdc18edbbd68");
-  const { readers } = deriveReadiness({ snapshot: frozen });
+  const inputs = archivedInputs(baseline);
+  const frozen = inputs.snapshot;
+  const { readers } = deriveReadiness(inputs);
   const transactions = frozen.repos.filter((row) => !row.source_only);
   const dependency = transactions
     .filter((row) => row.library_test)
@@ -350,6 +391,31 @@ test("the two 113-project cohorts overlap only on dependency evidence", () => {
   expect(noTest.filter((id) => blocked.includes(id))).toEqual(dependency);
   expect(new Set([...noTest, ...blocked]).size).toBe(163);
   expect(readers.excluded).toHaveLength(135);
+
+  // Simulate a later refresh, with a matching new source pin but a changed Kit tag.
+  const next = structuredClone(inputs);
+  const pin = next.projects["solana-foundation/explorer"];
+  pin.commit = "12345678" + "a".repeat(32);
+  pin.version = "12345678";
+  next.snapshot.repos.find(
+    (row) => row.repo === "solana-foundation/explorer",
+  )!.runtime_evidence!.version = pin.version;
+  next.channels!.packages["@solana/kit"].latest = "9.0.0";
+  const updated = deriveReadiness(next);
+  expect(
+    updated.readers.rows.find(
+      (row) => row.repo === "solana-foundation/explorer",
+    )?.testedSha,
+  ).toBe(pin.commit);
+  expect(updated.readers.blocked.members).not.toContain("anza-xyz/kit");
+  expect(updated.readers.withoutTest.members).toContain("anza-xyz/kit");
+  const replayed = deriveReadiness(archivedInputs(baseline));
+  expect(replayed.readers).toEqual(readers);
+  expect(
+    replayed.readers.rows.find(
+      (row) => row.repo === "solana-foundation/explorer",
+    )?.testedSha,
+  ).toBe("c3a7400e0a9d3929380c357063af2f53411d805e");
 });
 
 test("missing and stale observations cannot earn direct coverage", () => {
@@ -482,5 +548,257 @@ test("disclosures and manual copy work with enlarged text on mobile", async ({
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth),
     ).toBeLessThanOrEqual(390);
+  }
+});
+
+test("the inclusive 30-day cutoff applies to readers, size probes and SDK releases", () => {
+  const inputs = archivedInputs(baseline);
+  const asOf = Date.parse(inputs.channels!.observedAt);
+  const start = asOf - 30 * 86400000;
+  const reader = inputs.snapshot.repos.find(
+    (row) => row.repo === "solana-foundation/explorer",
+  )!.runtime_evidence!;
+  const sdk = inputs.matrix.find(
+    (row) => row.sdk === "@solana/kit" && row.channel === "preview",
+  )!;
+  for (const [stamp, kind] of [
+    [new Date(start).toISOString(), "direct_pass"],
+    [new Date(asOf).toISOString(), "direct_pass"],
+    [new Date(start - 1).toISOString(), "stale"],
+    [new Date(asOf + 1).toISOString(), "untested"],
+    ["invalid", "untested"],
+    ["", "untested"],
+  ] as const) {
+    reader.tested_at = sdk.testedAt = stamp;
+    const model = deriveReadiness(inputs);
+    const exported = readinessExport(model);
+    expect(
+      exported.readers.rows.find(
+        (row) => row.repo === "solana-foundation/explorer",
+      )?.kind,
+    ).toBe(kind);
+    expect(
+      exported.software.sdk.find(
+        (row) => row.version === sdk.version && row.name === sdk.sdk,
+      )?.kind,
+    ).toBe(kind);
+    const valid = kind === "direct_pass";
+    expect(exported.readers.verified).toEqual(rate(valid ? 2 : 1, 115));
+    expect(exported.readers.coverage).toEqual(rate(valid ? 52 : 51, 115));
+    expect(exported.software.preview).toEqual(valid ? rate(2, 2) : rate(1, 1));
+    expect(exported.sizes.kib12.readers.numerator).toBe(valid ? 1 : 0);
+    expect(exported.copy).toContain(
+      "Verified share " + exported.readers.verified.display,
+    );
+    expect(decisionTopics(model).software.detail).toContain(
+      exported.software.preview.display + " preview",
+    );
+  }
+  reader.tested_at = new Date(asOf).toISOString();
+  reader.size_probes!.tested_at = new Date(start - 1).toISOString();
+  expect(deriveReadiness(inputs).sizes.kib12.readers.numerator).toBe(0);
+});
+
+test("missing registry, package or release tag cannot silently validate a build", () => {
+  const inputs = archivedInputs(baseline);
+  const registry = inputs.channels!;
+  for (const channels of [
+    null,
+    { ...registry, packages: {} },
+    { ...registry, packages: { "@solana/kit": {} } },
+    { ...registry, observedAt: "2000-01-01T00:00:00Z" },
+  ]) {
+    const model = deriveReadiness({ ...inputs, channels });
+    expect(
+      model.readers.rows.find((row) => row.repo === "anza-xyz/kit")?.kind,
+    ).toBe("stale");
+    expect(
+      model.software.sdk
+        .filter((row) => row.name === "@solana/kit")
+        .map((row) => row.kind),
+    ).toEqual(["stale", "stale"]);
+    expect(model.software.stable).toEqual(rate(0, 0));
+    expect(model.software.preview).toEqual(rate(0, 0));
+    expect(model.readers.verified).toEqual(rate(2, 115));
+    expect(model.readers.tested).toBe(49);
+    expect(
+      model.readers.rows
+        .filter((row) => row.kind === "stale")
+        .map((row) => row.repo)
+        .sort(),
+    ).toEqual([
+      "anza-xyz/kit",
+      "solana-foundation/solana-web3.js",
+      "solayer-labs/solayer-cli",
+    ]);
+    expect(
+      model.readers.excluded.every((row) => row.kind === "inapplicable"),
+    ).toBe(true);
+  }
+  const legacy = deriveReadiness({ ...inputs, legacyWeb3: null });
+  expect(
+    legacy.readers.rows.find((row) => row.repo === "solayer-labs/solayer-cli")
+      ?.kind,
+  ).toBe("direct_fail");
+  const projects = structuredClone(inputs.projects);
+  Reflect.deleteProperty(projects, "solayer-labs/solayer-cli");
+  expect(
+    deriveReadiness({ ...inputs, projects }).readers.rows.find(
+      (row) => row.repo === "solayer-labs/solayer-cli",
+    )?.kind,
+  ).toBe("stale");
+  expect(legacy.software.stable).toEqual(rate(0, 2));
+  expect(
+    legacy.software.sdk.find((row) => row.version === "1.99.0")?.kind,
+  ).toBe("stale");
+});
+
+test("selective dates belong only to replaced parser and wallet fixtures", () => {
+  const saved = structuredClone(compat);
+  saved.tested_at = "2000-01-01T00:00:00Z";
+  const stamp = snapshot.generated_at;
+  const parser = saved.tests.filter(
+    (row) => row.sdk === "agave-transaction-view",
+  );
+  const reads = saved.wallets.filter(
+    (row) =>
+      row.sdk === "@phantom/parsers" &&
+      row.check === "reads signed transaction",
+  );
+  for (const row of [...parser, ...reads])
+    Object.assign(row, { tested_at: stamp });
+  const result = readinessExport(deriveReadiness({ compat: saved }));
+  expect(
+    result.software.sdk.find((row) => row.name === "agave-transaction-view"),
+  ).toMatchObject({ testedAt: stamp, kind: "direct_fail" });
+  expect(
+    result.software.wallets.find(
+      (row) => row.name === "@phantom/parsers" && row.operation === "read V2",
+    ),
+  ).toMatchObject({ testedAt: stamp, kind: "direct_fail" });
+  expect(
+    result.software.wallets.find((row) => row.operation === "forwards bytes"),
+  ).toMatchObject({ testedAt: saved.tested_at, kind: "stale" });
+  Object.assign(
+    reads.find((row) => row.subject.startsWith("v2 "))!,
+    { tested_at: saved.tested_at },
+  );
+  expect(
+    deriveReadiness({ compat: saved }).software.wallets.find(
+      (row) => row.name === "@phantom/parsers" && row.operation === "read V2",
+    )?.kind,
+  ).toBe("stale");
+});
+
+test("overview, build dates and RPC evidence agree with the machine projection", async ({
+  page,
+  request,
+}) => {
+  const model = (await (
+    await request.get("/readiness.json")
+  ).json()) as ReturnType<typeof readinessExport>;
+  await page.goto("/");
+  await expect(page.locator(".hero")).toContainText(
+    readerSummary(model.readers.success),
+  );
+  await expect(page.locator("#software")).toContainText(
+    model.provenance.freshness.maxAgeDays + " days",
+  );
+  await page
+    .getByText("Inspect SDK, wallet, app and RPC results", { exact: true })
+    .click();
+  for (const build of [...model.software.sdk, ...model.software.wallets]) {
+    const row = page
+      .locator("#software tr")
+      .filter({
+        has: page.getByRole("link", {
+          name: build.name + " · " + build.version,
+          exact: true,
+        }),
+      })
+      .filter({
+        has: page.getByRole("cell", { name: build.operation, exact: true }),
+      });
+    await expect(row).toHaveCount(1);
+    await expect(row.locator("td:nth-child(3) div")).toHaveText(
+      build.testedAt?.slice(0, 10) ?? "No test",
+    );
+  }
+  const read = model.software.rpc.find((row) => row.operation === "read")!;
+  expect(read.href).toBe("/interop/#squads-reader");
+  const link = page.getByRole("link", {
+    name: /Edgenet RPC · maxSupportedTransactionVersion 2/,
+  });
+  await expect(link).toHaveAttribute("href", read.href);
+  await link.click();
+  await expect(page).toHaveURL(read.href);
+  const target = page.locator("#squads-reader");
+  await expect(target).toBeInViewport();
+  await expect(
+    target.getByRole("heading", { name: "Edgenet lookup check" }),
+  ).toBeVisible();
+  await expect(target).toContainText(rpc.slot.toLocaleString("en-US"));
+  await expect(target).toContainText(
+    read.passed + "/" + read.total + " with V2",
+  );
+});
+
+test("an absent or replaced pin cannot validate an old source pass", () => {
+  for (const name of [
+    "solana-foundation/explorer",
+    "apfitzge/agave",
+  ] as const) {
+    const inputs = archivedInputs(baseline);
+    Reflect.deleteProperty(inputs.projects, name);
+    const model = deriveReadiness(inputs);
+    expect(model.readers.rows.find((row) => row.repo === name)).toMatchObject({
+      kind: "stale",
+      testedSha: null,
+      testedRepo: null,
+    });
+    expect(model.readers.verified).toEqual(rate(1, 115));
+    expect(model.provenance.readerPins.map((row) => row.repo)).not.toContain(
+      name,
+    );
+    const original = inputs.snapshot.repos.find((row) => row.repo === name)!;
+    expect(() => readerSource(original, inputs.projects)).toThrow(
+      "Missing matching reader commit",
+    );
+  }
+  const drift = archivedInputs(baseline);
+  drift.projects["solana-foundation/explorer"].commit = "f".repeat(40);
+  expect(deriveReadiness(drift).readers.verified).toEqual(rate(1, 115));
+});
+
+test("one invalid SDK fixture cannot hide behind an older valid timestamp", () => {
+  for (const stamp of [
+    "invalid",
+    "2099-01-01T00:00:00Z",
+    "2000-01-01T00:00:00Z",
+    snapshot.generated_at,
+  ]) {
+    const saved = structuredClone(compat);
+    const fixture = saved.tests.find(
+      (row) =>
+        row.sdk === "@solana/kit" && row.version.includes("experimental"),
+    )!;
+    Object.assign(fixture, { tested_at: stamp });
+    const result = deriveReadiness({
+      compat: saved,
+      matrix: releaseMatrix(saved, wires, boundaries),
+    });
+    const kit = result.software.sdk.find(
+      (row) => row.name === fixture.sdk && row.version === fixture.version,
+    )!;
+    expect(kit.kind).toBe(
+      stamp === snapshot.generated_at
+        ? "direct_pass"
+        : stamp.startsWith("2000")
+          ? "stale"
+          : "untested",
+    );
+    expect(result.software.preview).toEqual(
+      stamp === snapshot.generated_at ? rate(2, 2) : rate(1, 1),
+    );
   }
 });

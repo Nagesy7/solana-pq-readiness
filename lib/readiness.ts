@@ -1,3 +1,4 @@
+import jsManifest from "../compat/js/package.json";
 import projects from "../compat/projects.json";
 import snapshotJson from "../data/scoreboard.json";
 import protocolJson from "../data/protocol-map.json";
@@ -12,9 +13,10 @@ import wiresJson from "../compat/wires.json";
 import { runtimeState, type Repository } from "./audit";
 import {
   matrix as defaultMatrix,
+  tracksRelease,
   replay as defaultReplay,
 } from "./interop-report";
-import { withReaderSource } from "./readerSource";
+import { matchReaderSource } from "./readerSource";
 import { retestQueue as defaultRetestQueue } from "./retest-queue";
 import { checked, gates, protections, upgrades } from "./roadmap";
 import { reportPath } from "./site";
@@ -51,6 +53,12 @@ export function rate(numerator: number, denominator: number): Rate {
     denominator,
     display: numerator + " of " + denominator,
   };
+}
+
+export function readerSummary(success: Rate) {
+  return success.denominator
+    ? success.display + " directly tested readers passed V2"
+    : "Direct reader tests · " + success.display;
 }
 
 export type Channel = "stable" | "preview" | "source";
@@ -136,7 +144,16 @@ export interface ReadinessSources {
   matrix: typeof defaultMatrix;
   replay: typeof defaultReplay;
   retestQueue: typeof defaultRetestQueue;
-  channels: typeof channelsJson;
+  channels: {
+    observedAt: string;
+    packages: Partial<
+      Record<
+        string,
+        { latest?: string; experimental?: string; canary?: string }
+      >
+    >;
+  } | null;
+  legacyWeb3: string | null;
   rpc: typeof rpcJson;
   statusHistory: typeof statusJson;
   payment: typeof paymentJson;
@@ -154,6 +171,7 @@ const defaultSources: ReadinessSources = {
   replay: defaultReplay,
   retestQueue: defaultRetestQueue,
   channels: channelsJson,
+  legacyWeb3: jsManifest.dependencies["web3js-v1"],
   rpc: rpcJson,
   statusHistory: statusJson,
   payment: paymentJson,
@@ -170,27 +188,62 @@ function channelOf(version: string, sourceBuilt = false): Channel {
   return /^\d+\.\d+\.\d+$/.test(version) ? "stable" : "preview";
 }
 
+const maxAgeDays = 30;
+const maxAgeMs = maxAgeDays * 86400000;
+
+// Treat an undated observation as unknown. Do not refresh dates at build time.
+function freshness(
+  date: string | null | undefined,
+  asOf: number,
+): "untested" | "stale" | null {
+  const stamp = Date.parse(date ?? "");
+  if (!Number.isFinite(stamp) || !Number.isFinite(asOf) || stamp > asOf)
+    return "untested";
+  return asOf - stamp > maxAgeMs ? "stale" : null;
+}
+
+// A selective retest updates only its own rows. A group is no newer than its
+// oldest fixture. An invalid explicit date cannot inherit the suite date.
+function buildDate(
+  rows: readonly { version: string; tested_at?: string }[],
+  fallback: string,
+  asOf: number,
+) {
+  const dates = rows.map((row) =>
+    row.tested_at === undefined ? fallback : row.tested_at,
+  );
+  if (dates.some((date) => freshness(date, asOf) === "untested")) return null;
+  return dates.sort((a, b) => Date.parse(a) - Date.parse(b))[0] ?? null;
+}
+
 function staleChannel(
   name: string,
   version: string,
   channel: Channel,
-  channels: ReadinessSources["channels"],
+  src: ReadinessSources,
+  asOf: number,
+  readerRepo?: string,
 ) {
-  const pack = channels.packages[name as keyof typeof channels.packages];
-  if (channel === "source") return false;
-  if (!pack) return true;
+  if (!tracksRelease(name) || channel === "source") return false;
+  const pack = src.channels?.packages?.[name];
+  if (!pack || freshness(src.channels?.observedAt, asOf)) return true;
   if (channel === "stable") {
+    if (!pack.latest) return true;
+    // A downstream app may lock a different 1.x build than the SDK suite.
+    if (readerRepo && name === "@solana/web3.js" && version.startsWith("1.")) {
+      const pin = src.projects[readerRepo as keyof typeof src.projects];
+      return !pin || pin.package !== name || pin.version !== version;
+    }
     if (pack.latest === version) return false;
-    // web3.js 1.x is an explicitly tested legacy line, separate from npm latest.
+    // The pinned 1.x compatibility line is independent of npm latest.
     return !(
       name === "@solana/web3.js" &&
       version.startsWith("1.") &&
-      !pack.latest.startsWith("1.")
+      !pack.latest.startsWith("1.") &&
+      src.legacyWeb3 === "npm:" + name + "@" + version
     );
   }
-  const preview = "experimental" in pack ? pack.experimental : undefined;
-  const canary = "canary" in pack ? pack.canary : undefined;
-  return version !== preview && version !== canary;
+  return !version || (version !== pack.experimental && version !== pack.canary);
 }
 
 function probeKind(
@@ -209,7 +262,8 @@ function readerKind(repo: Repository): ResultKind {
   const evidence = repo.runtime_evidence;
   if (
     !evidence?.fixtures ||
-    !Number.isFinite(Date.parse(evidence.tested_at)) ||
+    !evidence.version ||
+    !evidence.package ||
     evidence.outcomes?.length !== evidence.fixtures
   )
     return "untested";
@@ -238,34 +292,50 @@ function uniquePairs(rows: { repo: string; commit: string }[]): {
 
 export function deriveReadiness(overrides: Partial<ReadinessSources> = {}) {
   const src: ReadinessSources = { ...defaultSources, ...overrides };
-  const repos = src.snapshot.repos.map((row) =>
-    withReaderSource(asRepo(row), src.projects),
+  const observedAt = Date.parse(src.channels?.observedAt ?? "");
+  const snapshotAt = Date.parse(src.snapshot.generated_at);
+  const asOf = Math.max(
+    snapshotAt,
+    Number.isFinite(observedAt) ? observedAt : snapshotAt,
   );
+  const repos = src.snapshot.repos.map(asRepo);
   const scored = repos.filter((repo) => !repo.source_only && !repo.no_reader);
   const expected = v2Ids(src.wires);
   const readers = scored.map((repo): ReaderRow => {
     const evidence = repo.runtime_evidence;
+    const pin = matchReaderSource(repo, src.projects);
     const observed = readerKind(repo);
 
     const observedIds = new Set(
       evidence?.outcomes?.map((row) => row.transaction),
     );
+    const testedAt =
+      evidence?.tested_at ?? repo.library_test?.tested_at ?? null;
     const drift =
       evidence &&
-      (expected.size !== observedIds.size ||
+      (pin === null ||
+        expected.size !== observedIds.size ||
         [...expected].some((id) => !observedIds.has(id)) ||
-        (Object.hasOwn(src.channels.packages, evidence.package) &&
-          staleChannel(
-            evidence.package,
-            evidence.version,
-            channelOf(evidence.version, evidence.source_built),
-            src.channels,
-          )));
-    const kind = drift && observed.startsWith("direct_") ? "stale" : observed;
+        staleChannel(
+          evidence.package,
+          evidence.version,
+          channelOf(evidence.version, evidence.source_built),
+          src,
+          asOf,
+          repo.repo,
+        ));
+    const kind: ResultKind =
+      observed === "untested"
+        ? observed
+        : (freshness(testedAt, asOf) ?? (drift ? "stale" : observed));
     const boundary = (bytes: "8192" | "12288"): ResultKind => {
       if (kind === "stale") return kind;
       if (!kind.startsWith("direct_")) return "untested";
       const probe = evidence?.size_probes?.exact_at_limit[bytes];
+      if (probe && evidence?.size_probes) {
+        const age = freshness(evidence.size_probes.tested_at, asOf);
+        if (age) return age;
+      }
       const outcomes =
         evidence?.outcomes.filter((row) => row.bytes === Number(bytes)) ?? [];
       return probeKind(
@@ -284,17 +354,21 @@ export function deriveReadiness(overrides: Partial<ReadinessSources> = {}) {
       href: reportPath(repo.repo),
       kind,
       scannedSha: repo.head_sha,
-      testedAt: evidence?.tested_at ?? repo.library_test?.tested_at ?? null,
+      testedAt,
       operation: evidence?.entry ?? evidence?.decoder ?? "Read V2",
       reason:
         kind === "stale"
-          ? "The fixture set or package channel changed."
+          ? drift
+            ? "The fixture set, source pin or release channel changed or is unavailable."
+            : "The observation is outside the freshness window."
           : (repo.library_test?.uses ?? repo.untested_reason ?? null),
       fixtures: evidence?.fixtures ?? repo.library_test?.fixtures ?? null,
       passed: evidence?.passed ?? repo.library_test?.passed ?? null,
       testedRepo:
-        evidence?.tested_repo ?? (evidence?.source_built ? repo.repo : null),
-      testedSha: evidence?.tested_sha ?? null,
+        pin?.tested_repo ??
+        evidence?.tested_repo ??
+        (pin !== null && evidence?.source_built ? repo.repo : null),
+      testedSha: pin?.tested_sha ?? evidence?.tested_sha ?? null,
       packageName: evidence?.package ?? repo.library_test?.package ?? null,
       version: evidence?.version ?? repo.library_test?.version ?? null,
       channel: evidence
@@ -304,14 +378,15 @@ export function deriveReadiness(overrides: Partial<ReadinessSources> = {}) {
           : null,
       kib8: boundary("8192"),
       kib12: boundary("12288"),
-      signing:
-        kind === "stale"
-          ? kind
-          : probeKind(
-              evidence?.pq_runtime?.passed,
-              evidence?.pq_runtime?.tested,
-              "untested",
-            ),
+      signing: !kind.startsWith("direct_")
+        ? kind === "stale"
+          ? "stale"
+          : "untested"
+        : probeKind(
+            evidence?.pq_runtime?.passed,
+            evidence?.pq_runtime?.tested,
+            "untested",
+          ),
       score: repo.score,
     };
   });
@@ -339,20 +414,32 @@ export function deriveReadiness(overrides: Partial<ReadinessSources> = {}) {
     ...rate(members.length, total),
     members,
   });
+  const fixtures = Map.groupBy(
+    src.compat.tests,
+    (row) => row.sdk + "@" + row.version,
+  );
   const sdkRows: BuildRow[] = src.matrix.map((row) => {
+    // Validate every effective row date. A good minimum alone can conceal
+    // an invalid or future selective retest in the same build.
+    const group = fixtures.get(row.sdk + "@" + row.version) ?? [];
+    const testedAt = buildDate(group, src.compat.tested_at, asOf);
+
     const channel = row.channel as Channel;
     const stale =
-      staleChannel(row.sdk, row.version, channel, src.channels) ||
+      staleChannel(row.sdk, row.version, channel, src, asOf) ||
       (row.v2.complete && row.v2.total !== expected.size);
-    const passedAll =
-      row.v2.complete && row.v2.passed === row.v2.total && row.v2.total > 0;
-    const kind: ResultKind = stale
-      ? "stale"
-      : !row.v2.complete || !row.v2.total || !row.testedAt
+    const kind: ResultKind =
+      !row.v2.complete ||
+      !row.version ||
+      !row.v2.total ||
+      !testedAt ||
+      !tracksRelease(row.sdk)
         ? "untested"
-        : passedAll
-          ? "direct_pass"
-          : "direct_fail";
+        : (freshness(row.testedAt, asOf) ??
+          freshness(testedAt, asOf) ??
+          (stale
+            ? "stale"
+            : probeKind(row.v2.passed, row.v2.total, "untested")));
     return {
       role: "sdk",
       name: row.sdk,
@@ -362,16 +449,20 @@ export function deriveReadiness(overrides: Partial<ReadinessSources> = {}) {
       kind,
       passed: row.v2.passed,
       total: row.v2.total,
-      testedAt: row.testedAt,
+      testedAt:
+        testedAt && row.testedAt
+          ? Date.parse(testedAt) < Date.parse(row.testedAt)
+            ? testedAt
+            : row.testedAt
+          : null,
       cluster: null,
       href: "/interop/#release-matrix",
-      note: stale
-        ? "Last tested " +
-          row.version +
-          ". Current channel version differs, so this result is historical."
-        : row.channel === "preview"
-          ? "Preview build. A pass does not apply to the stable package."
-          : "Stable package. A source or preview pass does not apply here.",
+      note:
+        kind === "stale"
+          ? "This result is historical. Check the date, release channel and fixtures."
+          : row.channel === "preview"
+            ? "Preview build. A pass does not apply to the stable package."
+            : "Stable package. A source or preview pass does not apply here.",
     };
   });
 
@@ -399,16 +490,20 @@ export function deriveReadiness(overrides: Partial<ReadinessSources> = {}) {
     const complete =
       tests.length === expected.size &&
       new Set(tests.map((row) => row.transaction)).size === expected.size;
+    const testedAt = buildDate(tests, src.compat.tested_at, asOf);
     sdkRows.push({
       role: "sdk",
       name: tests[0].sdk,
       version,
       channel: channelOf(version),
       operation: "read V2",
-      kind: complete ? probeKind(passed, tests.length, "untested") : "untested",
+      kind: complete
+        ? (freshness(testedAt, asOf) ??
+          probeKind(passed, tests.length, "untested"))
+        : "untested",
       passed,
       total: tests.length,
-      testedAt: src.compat.tested_at,
+      testedAt,
       cluster: null,
       href: "/transactions/#sdk-tests",
       note: "Published parser. The Agave fork uses a separate source pin.",
@@ -426,16 +521,19 @@ export function deriveReadiness(overrides: Partial<ReadinessSources> = {}) {
       ["read", "unchanged", "derives"].includes(row.result),
     ).length;
     const token = check === "off-curve owner";
+    const testedAt = buildDate(group, src.compat.tested_at, asOf);
     return {
       role: token ? "sdk" : "wallet",
       name: sdk,
       version,
       channel: channelOf(version),
       operation: check.startsWith("reads") ? "read V2" : check,
-      kind: probeKind(passed, group.length, "untested"),
+      kind:
+        freshness(testedAt, asOf) ??
+        probeKind(passed, group.length, "untested"),
       passed,
       total: group.length,
-      testedAt: src.compat.tested_at,
+      testedAt,
       cluster: null,
       href: "/transactions/#code-matrix",
       note: token
@@ -482,7 +580,7 @@ export function deriveReadiness(overrides: Partial<ReadinessSources> = {}) {
       total: src.rpc.transactions.length,
       testedAt: src.rpc.checkedAt,
       cluster: "edgenet",
-      href: "/interop/#interop-checks",
+      href: "/interop/#squads-reader",
       note: "Read of saved finalized transactions. This is not a submission test.",
     },
     {
@@ -916,7 +1014,11 @@ export function deriveReadiness(overrides: Partial<ReadinessSources> = {}) {
     provenance: {
       refresh: "Existing daily rescan only",
       fixtures: [...expected],
-      channelsObservedAt: src.channels.observedAt,
+      channelsObservedAt: src.channels?.observedAt ?? null,
+      freshness: {
+        asOf: Number.isFinite(asOf) ? new Date(asOf).toISOString() : null,
+        maxAgeDays,
+      },
       rpcGenesis: src.rpc.genesis,
       statusGenesis: src.statusHistory.genesis,
       replayDigest: src.replay.receipt.wireSha256,

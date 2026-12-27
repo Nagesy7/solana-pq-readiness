@@ -3,7 +3,7 @@ import type { Summary } from "../lib/audit";
 import Methodology from "./Methodology";
 import Icon from "./Icon";
 import ReadinessMap from "./ReadinessMap";
-import { readiness } from "../lib/readiness";
+import { readerSummary, readiness } from "../lib/readiness";
 import styles from "./ReadinessMap.module.css";
 
 export default function Overview({
@@ -59,13 +59,13 @@ export default function Overview({
                   className={styles.evidence}
                   href="/?track=runtime&runtime=PASSED#repositories"
                 >
-                  {readers.passed} of {readers.tested} directly tested readers
-                </a>{" "}
-                passed V2. {readers.indirect} more have dependency evidence
-                only.{" "}
+                  {readerSummary(readers.success)}
+                </a>
+                . {readers.indirect} more have dependency evidence only.{" "}
                 {readiness.sizes.kib12.readers.numerator === 1
                   ? "One reads 12 KiB."
-                  : readiness.sizes.kib12.readers.numerator + " read 12 KiB."}{" "}
+                  : readiness.sizes.kib12.readers.numerator +
+                    " read 12 KiB."}{" "}
                 <a
                   className={styles.evidence}
                   href="/?track=source#repositories"
