@@ -192,13 +192,18 @@ class BranchEvidence(unittest.TestCase):
             error = subprocess.CalledProcessError(1, "git", stderr=stderr)
             self.assertEqual(b.reason(error), "rate limited")
 
-    def test_only_versioned_yarn_distribution_is_outside_source_scope(self):
+    def test_only_verified_yarn_distribution_is_outside_source_scope(self):
         tool = "yarn-4.1.0.cjs"
         for name in ("client/.yarn/releases", "client/ordinary"):
             folder = self.root / name
             folder.mkdir(parents=True)
             (folder / tool).write_text("class TransactionV2 {}")
             (folder / "helper.ts").write_text("const a = 0;")
+        path = self.root / "client/.yarn/releases" / tool
+        pin = self.git("hash-object", str(path))
+        known = patch.dict(b.YARN_DISTRIBUTIONS, {tool: pin})
+        known.start()
+        self.addCleanup(known.stop)
         sha = self.commit()
         first = b.refresh(self.rows, {}, self.end)
         head = first["heads"][sha]
@@ -207,10 +212,20 @@ class BranchEvidence(unittest.TestCase):
         self.assertEqual(head["source"], 4)
         self.assertEqual(head["missing"], [])
         self.assertIn("outside scope across distinct heads: 1", b.summary(first))
-        (self.root / "client/.yarn/releases" / tool).write_bytes(b"a" * (2**21 + 1))
+        path.write_bytes(b" " * (2**21 + 1) + b"\nclass TransactionV2 {}")
         sha = self.commit()
-        report = b.refresh(self.rows, first, self.end)
-        self.assertEqual(report["heads"][sha]["missing"], [])
+        with patch.object(b, "recover", return_value=set()):
+            partial = b.refresh(self.rows, first, self.end)
+        missed = partial["heads"][sha]
+        self.assertEqual(missed["excluded_yarn_tools"], [])
+        self.assertEqual(missed["missing"], ["client/.yarn/releases/" + tool])
+        report = b.refresh(self.rows, partial, self.end)
+        checked = report["heads"][sha]
+        self.assertEqual(checked["missing"], [])
+        self.assertEqual(checked["source"], 5)
+        self.assertEqual(
+            checked["hits"]["source.v2"], ("client/.yarn/releases/" + tool, 2)
+        )
         with patch.object(b, "scan") as reader:
             b.refresh(self.rows, report, self.end, reader=reader)
             reader.assert_not_called()
@@ -274,7 +289,10 @@ class BranchEvidence(unittest.TestCase):
                 set(),
             )
             fetch.assert_called_once()
-        with patch.object(
-            b.shutil, "disk_usage", return_value=unittest.mock.Mock(free=0)
-        ), self.assertRaises(TimeoutError):
+        with (
+            patch.object(
+                b.shutil, "disk_usage", return_value=unittest.mock.Mock(free=0)
+            ),
+            self.assertRaises(TimeoutError),
+        ):
             b.fetch(self.root, "org/project", {oid}, 60, objects=True)
