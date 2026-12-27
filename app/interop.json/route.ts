@@ -1,3 +1,5 @@
+import { squadsReader } from "../../lib/readerEvidence";
+import rpcEvidence from "../../data/edgenet-version-ceiling.json";
 import readerComparison from "../../data/allbridge-comparison.json";
 import { reviewedRetests, readerProbe } from "../../lib/reviewed";
 import {
@@ -19,6 +21,8 @@ export function GET() {
     matrix,
     reviewedRetests,
     readerProbe,
+    squadsReader,
+    rpcEvidence,
     readerComparison: {
       ...readerComparison,
       href: "/interop/#allbridge-comparison",

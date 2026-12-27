@@ -1,3 +1,4 @@
+import { readerCheck } from "./readerEvidence";
 import reader from "../data/allbridge-reader.json";
 import type { projectLocks } from "./retest-queue";
 import { officialOrigin, source, guideLink, reportPath } from "./site";
@@ -23,6 +24,7 @@ export function retestPlan(row: ProjectLock) {
         "Refresh the dependency evidence for this revision before testing.",
     } as Record<string, string>
   )[row.status];
+  const separate = readerCheck(row);
   const prompt = [
     "Review " +
       row.repo +
@@ -60,6 +62,7 @@ export function retestPlan(row: ProjectLock) {
             officialOrigin +
             href;
     }),
+    ...(separate ? [separate.next + " " + officialOrigin + separate.href] : []),
     ...(row.repo === reader.repo && row.commit === reader.commit
       ? [
           "The isolated Jupiter response reader has a separate replay at " +

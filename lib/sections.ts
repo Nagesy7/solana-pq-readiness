@@ -109,6 +109,7 @@ export const reportPages = {
     sections: {
       "payment-readers": "Payment readers",
       "upgrade-paths": "Upgrade paths",
+      "squads-reader": "Squads reader",
       "release-matrix": "Release matrix",
       "reviewed-retests": "Reviewed retests",
       "retest-queue": "Retest queue",
