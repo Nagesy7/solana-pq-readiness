@@ -174,13 +174,20 @@ if (
 )
   throw Error("Incomplete SDK snapshot");
 
+// Registry reports follow probe order. Keep the public view stable across refreshes.
+export function orderedFamilies(
+  packages: Record<string, Record<string, string>>,
+) {
+  return Object.keys(packages)
+    .sort()
+    .map((sdk) => family(sdk, packages[sdk]));
+}
+
 export const upgrades = {
   schemaVersion: 1,
   observedAt: registry.observedAt,
   source: "npm dist-tags",
   scope:
     "Indexed library-blocked projects only. Lockfiles do not establish production use. Comparisons substitute reviewed SDK fixture outcomes, not application builds. Test candidates in isolation before changing dependencies.",
-  families: Object.entries(registry.packages).map(([sdk, tags]) =>
-    family(sdk, tags),
-  ),
+  families: orderedFamilies(registry.packages),
 };

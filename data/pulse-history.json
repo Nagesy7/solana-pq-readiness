@@ -1165,6 +1165,319 @@
       "downstream": [],
       "evidenceFile": "reviewed-retests",
       "commit": "2a0a2cc38a6c0b1ca1176e0668901ca75de9fbfa"
+    },
+    {
+      "id": "https://solpq.xyz/pulse/#update-5476b8ac2056bcb5553e",
+      "subject": "0xNyk/solana-pq-readiness",
+      "title": "Replay all 17 locked SDK releases and connect evidence to application retests",
+      "at": "2026-12-26T17:41:55Z",
+      "category": "project",
+      "detail": "Merged into main at 2a0a2cc.",
+      "downstream": [],
+      "commit": "bebb7e3e7495675f212eec3def50a99567990f3c"
+    },
+    {
+      "id": "https://solpq.xyz/pulse/#update-55467cd0cc31fa4c915c",
+      "subject": "@solana/kit",
+      "title": "@solana/kit · SDK retest",
+      "at": "2026-12-26T17:34:51.075904+00:00",
+      "category": "interop",
+      "detail": "10 releases last tested in this run · 1/10 passed all V2 fixtures. Check the application separately.",
+      "downstream": [
+        "MetaMask/internal-snaps",
+        "Web3Auth/web3auth-web",
+        "lifinance/sdk",
+        "privy-io/node-sdk",
+        "solana-foundation/solana-developer-platform",
+        "solflare-wallet/solflare-sdk"
+      ],
+      "evidenceFile": "reviewed-retests",
+      "retests": [
+        {
+          "alias": "update-1f863c614e05f6869c89",
+          "version": "2.3.0",
+          "href": "/interop/#reviewed-kit-2.3.0",
+          "controls": "2/3",
+          "v2": "0/4",
+          "resultHash": "d3b1a10ee11961cad7b8f33303f77a72ff10b1f72301de91b787a72bf7ab154f",
+          "projects": [
+            "solana-foundation/solana-developer-platform"
+          ]
+        },
+        {
+          "alias": "update-897625c1575359d9e883",
+          "version": "5.4.0",
+          "href": "/interop/#reviewed-kit-5.4.0",
+          "controls": "2/3",
+          "v2": "0/4",
+          "resultHash": "d3b1a10ee11961cad7b8f33303f77a72ff10b1f72301de91b787a72bf7ab154f",
+          "projects": [
+            "privy-io/node-sdk"
+          ]
+        },
+        {
+          "alias": "update-7985893e2e75f57be07a",
+          "version": "5.5.1",
+          "href": "/interop/#reviewed-kit-5.5.1",
+          "controls": "2/3",
+          "v2": "0/4",
+          "resultHash": "d3b1a10ee11961cad7b8f33303f77a72ff10b1f72301de91b787a72bf7ab154f",
+          "projects": [
+            "Web3Auth/web3auth-web"
+          ]
+        },
+        {
+          "alias": "update-a6a741ec8d1a40c7ebeb",
+          "version": "6.10.0",
+          "href": "/interop/#reviewed-kit-6.10.0",
+          "controls": "3/3",
+          "v2": "0/4",
+          "resultHash": "8c9b90eba878b4e791429dd1ebb9bee782f411dce4e826faa554426e6041d546",
+          "projects": [
+            "solana-foundation/solana-developer-platform"
+          ]
+        },
+        {
+          "alias": "update-de2739e45b173c2dbdb9",
+          "version": "7.0.0",
+          "href": "/interop/#reviewed-kit-7.0.0",
+          "controls": "3/3",
+          "v2": "0/4",
+          "resultHash": "8c9b90eba878b4e791429dd1ebb9bee782f411dce4e826faa554426e6041d546",
+          "projects": [
+            "solana-foundation/solana-developer-platform"
+          ]
+        },
+        {
+          "alias": "update-e25d8d7f4cb67275bc6e",
+          "version": "7.1.1",
+          "href": "/interop/#reviewed-kit-7.1.1",
+          "controls": "3/3",
+          "v2": "0/4",
+          "resultHash": "8c9b90eba878b4e791429dd1ebb9bee782f411dce4e826faa554426e6041d546",
+          "projects": [
+            "solana-foundation/solana-developer-platform"
+          ]
+        },
+        {
+          "alias": "update-070e3d3859a8acfe18ca",
+          "version": "8.3.0",
+          "href": "/interop/#reviewed-kit-8.3.0",
+          "controls": "3/3",
+          "v2": "0/4",
+          "resultHash": "8c9b90eba878b4e791429dd1ebb9bee782f411dce4e826faa554426e6041d546",
+          "projects": [
+            "MetaMask/internal-snaps",
+            "solflare-wallet/solflare-sdk"
+          ]
+        },
+        {
+          "alias": "update-936b7db55e6f0a50453b",
+          "version": "8.6.0",
+          "href": "/interop/#reviewed-kit-8.6.0",
+          "controls": "3/3",
+          "v2": "0/4",
+          "resultHash": "8c9b90eba878b4e791429dd1ebb9bee782f411dce4e826faa554426e6041d546",
+          "projects": [
+            "lifinance/sdk",
+            "Web3Auth/web3auth-web"
+          ]
+        },
+        {
+          "alias": "update-23e6090947eba90b1704",
+          "version": "8.7.0",
+          "href": "/interop/#reviewed-kit-8.7.0",
+          "controls": "3/3",
+          "v2": "0/4",
+          "resultHash": "8c9b90eba878b4e791429dd1ebb9bee782f411dce4e826faa554426e6041d546",
+          "projects": []
+        },
+        {
+          "alias": "update-862b6d96c9e4f5096eff",
+          "version": "8.7.0-experimental-20261222145545",
+          "href": "/interop/#reviewed-kit-8.7.0-experimental-20261222145545",
+          "controls": "3/3",
+          "v2": "4/4",
+          "resultHash": "e41b8287a83b62d29506ad1ecbb5833b1ebfaff331895a8cbd8d2277abb7714b",
+          "projects": []
+        }
+      ],
+      "commit": "bebb7e3e7495675f212eec3def50a99567990f3c"
+    },
+    {
+      "id": "https://solpq.xyz/pulse/#update-1e39a0a18047edf011c5",
+      "subject": "@solana/web3.js",
+      "title": "@solana/web3.js · SDK retest",
+      "at": "2026-12-26T17:34:51.075904+00:00",
+      "category": "interop",
+      "detail": "11 releases last tested in this run · 1/11 passed all V2 fixtures. Check the application separately.",
+      "downstream": [
+        "Crossmint/crossmint-sdk",
+        "LedgerHQ/device-sdk-ts",
+        "Lightprotocol/light-protocol",
+        "OneKeyHQ/app-monorepo",
+        "Squads-Protocol/public-v4-client",
+        "Squads-Protocol/smart-account-program",
+        "WalletConnect/walletconnect-solana-adapter",
+        "allbridge-io/allbridge-core-js-sdk",
+        "blockworks-foundation/mango-v4",
+        "debridge-finance/solana-tx-parser-public",
+        "jup-ag/jupusd-program",
+        "jup-ag/plugin",
+        "lazor-kit/lazor-kit",
+        "reown-com/appkit",
+        "tkhq/sdk"
+      ],
+      "evidenceFile": "reviewed-retests",
+      "retests": [
+        {
+          "alias": "update-87b5a374aff4afd3f24c",
+          "version": "1.70.3",
+          "href": "/interop/#reviewed-web3.js-1.70.3",
+          "controls": "2/3",
+          "v2": "0/4",
+          "resultHash": "d3b1a10ee11961cad7b8f33303f77a72ff10b1f72301de91b787a72bf7ab154f",
+          "projects": [
+            "Squads-Protocol/smart-account-program"
+          ]
+        },
+        {
+          "alias": "update-6640d772de80353314b9",
+          "version": "1.87.6",
+          "href": "/interop/#reviewed-web3.js-1.87.6",
+          "controls": "2/3",
+          "v2": "0/4",
+          "resultHash": "d3b1a10ee11961cad7b8f33303f77a72ff10b1f72301de91b787a72bf7ab154f",
+          "projects": [
+            "jup-ag/plugin"
+          ]
+        },
+        {
+          "alias": "update-0982ebc9ad90c7a8905f",
+          "version": "1.95.2",
+          "href": "/interop/#reviewed-web3.js-1.95.2",
+          "controls": "2/3",
+          "v2": "0/4",
+          "resultHash": "d3b1a10ee11961cad7b8f33303f77a72ff10b1f72301de91b787a72bf7ab154f",
+          "projects": [
+            "blockworks-foundation/mango-v4"
+          ]
+        },
+        {
+          "alias": "update-bd2269ae5fba38b19a91",
+          "version": "1.95.8",
+          "href": "/interop/#reviewed-web3.js-1.95.8",
+          "controls": "2/3",
+          "v2": "0/4",
+          "resultHash": "d3b1a10ee11961cad7b8f33303f77a72ff10b1f72301de91b787a72bf7ab154f",
+          "projects": [
+            "tkhq/sdk"
+          ]
+        },
+        {
+          "alias": "update-0f5d03c8ebe2a6a90aa6",
+          "version": "1.98.0",
+          "href": "/interop/#reviewed-web3.js-1.98.0",
+          "controls": "2/3",
+          "v2": "0/4",
+          "resultHash": "d3b1a10ee11961cad7b8f33303f77a72ff10b1f72301de91b787a72bf7ab154f",
+          "projects": [
+            "WalletConnect/walletconnect-solana-adapter"
+          ]
+        },
+        {
+          "alias": "update-99f47179a22f20781d76",
+          "version": "1.98.1",
+          "href": "/interop/#reviewed-web3.js-1.98.1",
+          "controls": "2/3",
+          "v2": "0/4",
+          "resultHash": "d3b1a10ee11961cad7b8f33303f77a72ff10b1f72301de91b787a72bf7ab154f",
+          "projects": [
+            "Crossmint/crossmint-sdk"
+          ]
+        },
+        {
+          "alias": "update-2d26095851b4418413ba",
+          "version": "1.98.2",
+          "href": "/interop/#reviewed-web3.js-1.98.2",
+          "controls": "2/3",
+          "v2": "0/4",
+          "resultHash": "d3b1a10ee11961cad7b8f33303f77a72ff10b1f72301de91b787a72bf7ab154f",
+          "projects": [
+            "LedgerHQ/device-sdk-ts",
+            "OneKeyHQ/app-monorepo"
+          ]
+        },
+        {
+          "alias": "update-a1033f1e08f4a776285c",
+          "version": "1.98.4",
+          "href": "/interop/#reviewed-web3.js-1.98.4",
+          "controls": "2/3",
+          "v2": "0/4",
+          "resultHash": "d3b1a10ee11961cad7b8f33303f77a72ff10b1f72301de91b787a72bf7ab154f",
+          "projects": [
+            "allbridge-io/allbridge-core-js-sdk",
+            "jup-ag/jupusd-program",
+            "lazor-kit/lazor-kit",
+            "Lightprotocol/light-protocol",
+            "reown-com/appkit",
+            "tkhq/sdk",
+            "WalletConnect/walletconnect-solana-adapter"
+          ]
+        },
+        {
+          "alias": "update-a5c69b4963dbd7f7bbdf",
+          "version": "1.99.0",
+          "href": "/interop/#reviewed-web3.js-1.99.0",
+          "controls": "2/3",
+          "v2": "0/4",
+          "resultHash": "d3b1a10ee11961cad7b8f33303f77a72ff10b1f72301de91b787a72bf7ab154f",
+          "projects": [
+            "debridge-finance/solana-tx-parser-public",
+            "lazor-kit/lazor-kit",
+            "Squads-Protocol/public-v4-client"
+          ]
+        },
+        {
+          "alias": "update-6c13f80f83c61f67ece7",
+          "version": "3.2.1",
+          "href": "/interop/#reviewed-web3.js-3.2.1",
+          "controls": "3/3",
+          "v2": "0/4",
+          "resultHash": "8c9b90eba878b4e791429dd1ebb9bee782f411dce4e826faa554426e6041d546",
+          "projects": []
+        },
+        {
+          "alias": "update-f12aae18b0882eaf30fc",
+          "version": "4.0.0-experimental-20261223183733",
+          "href": "/interop/#reviewed-web3.js-4.0.0-experimental-20261223183733",
+          "controls": "3/3",
+          "v2": "4/4",
+          "resultHash": "e41b8287a83b62d29506ad1ecbb5833b1ebfaff331895a8cbd8d2277abb7714b",
+          "projects": []
+        }
+      ],
+      "commit": "bebb7e3e7495675f212eec3def50a99567990f3c"
+    },
+    {
+      "id": "https://solpq.xyz/pulse/#update-103212c4e6d0f028c608",
+      "subject": "0xNyk/solana-pq-readiness",
+      "title": "Make Allbridge replay resilient to temporary download failures and usable offline",
+      "at": "2026-12-26T17:25:33Z",
+      "category": "project",
+      "detail": "Merged into main at 7539753.",
+      "downstream": [],
+      "commit": "bebb7e3e7495675f212eec3def50a99567990f3c"
+    },
+    {
+      "id": "https://solpq.xyz/pulse/#update-a67ecb41044888dfe6b5",
+      "subject": "0xNyk/solana-pq-readiness",
+      "title": "Collect merged SolPQ updates in the daily Pulse review",
+      "at": "2026-12-26T16:59:06Z",
+      "category": "project",
+      "detail": "Merged into main at b9aec6f.",
+      "downstream": [],
+      "commit": "bebb7e3e7495675f212eec3def50a99567990f3c"
     }
   ]
 }
