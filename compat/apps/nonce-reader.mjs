@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { nonceFixtures } from "../../node_modules/.cache/nonce-reader/replay/nonce-buffer.js";
-import { walletNonceFixture } from "../../node_modules/.cache/nonce-reader/replay/nonce-wallet.js";
+import {
+  walletNonceFixture,
+  walletNonceCoSigningFixture,
+} from "../../node_modules/.cache/nonce-reader/replay/nonce-wallet.js";
 import { parseArgs } from "node:util";
 import { experimentalReader, sourceFiles, repo, commit } from "./lifi.mjs";
 
@@ -32,23 +35,34 @@ const shapes = outcomes.map((row, i) => {
     hexadecimal64: row.lookupKey.hexadecimal64,
   };
 });
-const walletFixture = await walletNonceFixture();
-const walletReader = await experimentalReader([
-  {
-    ...walletFixture,
-    format: "v2",
-    wire: Buffer.from(walletFixture.wire).toString("base64"),
-  },
-]);
-const [walletOutcome] = walletReader.outcomes;
-assert(walletOutcome, "wallet reader result");
-assert.equal(walletOutcome.lifetime, "nonce");
-assert.equal(walletOutcome.wireRoundTrip, true);
-assert.equal(walletOutcome.lookupKey.hexadecimal64, true);
-assert.equal(walletOutcome.lookupKey.length, 64);
-assert.equal(walletOutcome.result, "decoded");
-assert.equal(walletOutcome.format, "v2");
-assert.equal(walletOutcome.advertisedByAdapter, false);
+async function checkWallet(walletFixture) {
+  assert.match(walletFixture.walletTxidHex, /^[0-9a-f]{64}$/);
+  const walletReader = await experimentalReader([
+    {
+      ...walletFixture,
+      format: "v2",
+      wire: Buffer.from(walletFixture.wire).toString("base64"),
+    },
+  ]);
+  const [walletOutcome] = walletReader.outcomes;
+  assert(walletOutcome, "wallet reader result");
+  assert.equal(walletOutcome.lifetime, "nonce");
+  assert.equal(walletOutcome.wireRoundTrip, true);
+  assert.equal(walletOutcome.lookupKey.hexadecimal64, true);
+  assert.equal(walletOutcome.lookupKey.length, 64);
+  assert.equal(walletOutcome.result, "decoded");
+  assert.equal(walletOutcome.format, "v2");
+  assert.equal(walletOutcome.advertisedByAdapter, false);
+  return {
+    bytes: walletFixture.bytes,
+    lookupIdMatches: true,
+    lifetime: walletOutcome.lifetime,
+    wireRoundTrip: walletOutcome.wireRoundTrip,
+    hexadecimal64: walletOutcome.lookupKey.hexadecimal64,
+    signaturesVerified: walletFixture.signaturesVerified,
+  };
+}
+const pair = await walletNonceCoSigningFixture();
 const report = {
   schemaVersion: 1,
   repo,
@@ -56,15 +70,13 @@ const report = {
   sdk: "@solana/kit",
   version,
   scope:
-    "Selected Kit calls from the pinned LI.FI reader on synthetic TxV2 messages, including one signing path through SolPQ’s in-memory reference wallet. No validator, nonce account or RPC was used.",
+    "Selected Kit calls from the pinned LI.FI reader on synthetic TxV2 messages, including single and sequential signing through SolPQ’s in-memory reference wallets. No validator, nonce account or RPC was used.",
   shapes,
-  wallet: {
-    bytes: walletFixture.bytes,
-    lookupIdMatches: true,
-    lifetime: walletOutcome.lifetime,
-    wireRoundTrip: walletOutcome.wireRoundTrip,
-    hexadecimal64: walletOutcome.lookupKey.hexadecimal64,
-    signaturesVerified: walletFixture.signaturesVerified,
+  wallet: await checkWallet(await walletNonceFixture()),
+  coSigning: {
+    ...(await checkWallet(pair)),
+    firstSignaturePreserved: pair.firstSignaturePreserved,
+    partialVerified: false,
   },
 };
 if (values.check) {
