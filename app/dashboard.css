@@ -48,7 +48,7 @@ select {
 button,
 select,
 label {
-  border-radius: 8px;
+  border-radius: var(--action-radius);
   border: 1px solid var(--control);
   padding: 0 var(--space-4);
   background: var(--panel);
@@ -58,10 +58,10 @@ label {
 }
 
 button {
-  min-height: 38px;
+  min-height: var(--target);
 }
 label, select {
-  height: 38px;
+  height: var(--target);
 }
 
 button:hover,
@@ -915,7 +915,7 @@ option {
   margin: 0 0 var(--space-4);
   padding: var(--space-2) var(--space-3);
   border: 1px solid rgba(255, 255, 255, 0.154);
-  border-radius: 10px;
+  border-radius: var(--panel-radius);
   background: rgba(255, 255, 255, 0.042);
   color: var(--soft);
   font-size: var(--text-data);
@@ -1492,7 +1492,7 @@ input.sim-num:focus {
 .sim-gauge-wrap {
   background: var(--canvas);
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: var(--panel-radius);
   padding: var(--space-4) var(--space-4);
 }
 
@@ -1585,7 +1585,7 @@ input.sim-num:focus {
 
 .sim-impact {
   padding: var(--space-3) var(--space-4);
-  border-radius: 10px;
+  border-radius: var(--panel-radius);
   background: var(--canvas);
   border: 1px solid var(--line);
   font-size: var(--text-data);
@@ -1629,7 +1629,7 @@ input.sim-num:focus {
 .sim-code-card {
   background: var(--canvas);
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: var(--panel-radius);
   overflow: hidden;
 }
 
@@ -1736,7 +1736,7 @@ input.sim-num:focus {
   overflow-wrap: anywhere;
   background: var(--canvas);
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: var(--panel-radius);
   padding: var(--space-4) var(--space-5);
 }
 
@@ -1793,7 +1793,7 @@ input.sim-num:focus {
   margin: var(--space-6) 0 0;
   background: var(--canvas);
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--panel-radius);
   padding: var(--space-4);
 }
 
@@ -1834,7 +1834,7 @@ input.sim-num:focus {
   overflow-x: auto;
   background: var(--canvas);
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: var(--panel-radius);
   -webkit-overflow-scrolling: touch;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.02);
   overscroll-behavior-inline: contain;
@@ -1861,7 +1861,7 @@ input.sim-num:focus {
   gap: var(--space-2);
   height: 42px;
   padding: 0 var(--space-5);
-  border-radius: 9px;
+  border-radius: var(--action-radius);
   background: var(--ink);
   color: var(--canvas);
   font-weight: 700;
@@ -1890,7 +1890,7 @@ input.sim-num:focus {
   flex-direction: column;
   gap: var(--space-2);
   padding: var(--space-4) var(--space-4);
-  border-radius: 10px;
+  border-radius: var(--panel-radius);
   border: 1px solid var(--line);
   background: var(--canvas);
   color: var(--ink);
@@ -1980,7 +1980,7 @@ input.sim-num:focus {
 }
 .qd-card {
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--panel-radius);
   padding: var(--space-5);
   background: rgba(255, 255, 255, 0.02);
   min-width: 0;
@@ -2316,7 +2316,7 @@ input.sim-num:focus {
   gap: var(--space-3);
   min-width: 0;
   padding: var(--space-5);
-  border-radius: 12px;
+  border-radius: var(--panel-radius);
   border: 1px solid var(--line);
   background: var(--canvas);
   transition:
@@ -2693,7 +2693,7 @@ input.sim-num:focus {
 .bench-caveat {
   background: var(--panel);
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--panel-radius);
   padding: var(--space-3) var(--space-4);
 }
 
@@ -2958,7 +2958,7 @@ select,
 }
 .audit-report .details {
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--panel-radius);
 }
 .audit-report a {
   color: var(--ink);
@@ -3090,7 +3090,7 @@ select,
   padding: var(--space-4) var(--space-4);
   background: var(--canvas);
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: var(--panel-radius);
 }
 .pq-score-bar {
   display: flex;
@@ -3169,7 +3169,7 @@ select,
   padding: var(--space-4) var(--space-5);
   background: var(--canvas);
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: var(--panel-radius);
 }
 .pq-track2-box .pq-track-heading {
   margin-top: 0;
@@ -3316,7 +3316,7 @@ select,
   padding: var(--space-4) var(--space-5);
   background: var(--canvas);
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: var(--panel-radius);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -3351,7 +3351,7 @@ select,
   padding: var(--space-4) var(--space-5);
   background: var(--canvas);
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: var(--panel-radius);
 }
 
 .ratum-pqc-head {
@@ -3471,10 +3471,14 @@ select,
 }
 .report-intro h1 {
   margin: 0 0 var(--space-4);
-  max-width: 23ch;
+  max-width: 100%;
   font-size: var(--text-display);
   line-height: 1.04;
   text-wrap: balance;
+}
+.report-intro h1 span {
+  display: inline-block;
+  max-width: 100%;
 }
 .report-intro p {
   max-width: 62ch;
@@ -3542,8 +3546,9 @@ select,
 }
 .summary-bar {
   background: var(--raised);
-  height: 12px;
-  mask-image: var(--tile-mask);
+  height: var(--space-2);
+  border-radius: 2px;
+  overflow: hidden;
 }
 .summary-share {
   font: 400 var(--text-caption) var(--mono-font);
@@ -3603,12 +3608,10 @@ select,
     font-size: var(--text-body);
   }
   .summary-row {
-    font-size: var(--text-caption);
+    font-size: var(--text-data);
     padding-block: var(--space-2);
   }
-  .summary-bar {
-    height: 9px;
-  }
+
 }
 .findings {
   display: grid;
@@ -3836,6 +3839,16 @@ select,
 }
 .report-rail[data-overflow="true"] nav {
   margin-inline: var(--space-2);
+}
+.report-rail[data-overflow="true"] nav:not(:focus-within) {
+  mask-image: linear-gradient(to right, var(--start, black), black 20px,
+    black calc(100% - 20px), var(--end, black));
+}
+.report-rail button:enabled + nav {
+  --start: transparent;
+}
+.report-rail nav:has(+ button:enabled) {
+  --end: transparent;
 }
 .report-rail nav a[aria-current] {
   border-bottom-color: var(--ink);
@@ -4510,41 +4523,70 @@ section#kpi-strip {
 
 /* Task shortcuts share the same reading order as the report navigation. */
 .task-links {
-  display:flex;
-  align-items:center;
-  gap:var(--space-1) var(--space-5);
-  flex-wrap:wrap;
-  margin-top:var(--space-5);
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-6);
 }
 .task-links a {
- display:inline-flex;
- align-items:center;
- gap:var(--space-2);
- min-height:var(--target);
- font-size:var(--text-label);
- font-weight:520;
- text-decoration:none;
- color:var(--soft);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--target);
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--action-radius);
+  font-size: var(--text-label);
+  font-weight: 540;
+  color: var(--soft);
+  text-decoration: none;
 }
 .task-links a:first-child {
- background:var(--ink);
- color:var(--canvas);
- border-radius:var(--action-radius);
- padding:0 var(--space-4);
+  background: var(--ink);
+  color: var(--canvas);
 }
-.task-links a:hover {color:var(--mint)}
-.task-links a:first-child:hover {background:var(--mint);color:var(--canvas)}
+.task-links a:nth-child(2) {
+  border: 1px solid var(--control);
+  background: var(--panel);
+  color: var(--ink);
+}
+.task-links a:hover {
+  background: var(--raised);
+  color: var(--ink);
+}
+.task-links a:first-child:hover {
+  background: var(--soft);
+  color: var(--canvas);
+}
 .report-intro .summary-title {
- background:linear-gradient(110deg,transparent 35%,color-mix(in srgb,var(--mint) 5%,transparent)),repeating-linear-gradient(115deg,transparent 0 8px,#ffffff05 8px 9px);
- border-radius:var(--panel-radius) var(--panel-radius) 0 0;
+  background: var(--panel);
+  border-radius: var(--panel-radius) var(--panel-radius) 0 0;
 }
-.report-intro .summary-title span {font-size:var(--text-lead);letter-spacing:-.04em}
-.report-intro .summary-row b {font-variant-numeric:tabular-nums}
+.report-intro .summary-title span {
+  font-size: var(--text-title);
+  letter-spacing: -0.04em;
+}
 .report-jumps a[href*="#agent-setup"] {color:var(--mint)}
-@media(max-width:550px){
-.task-links {margin-top:var(--space-4);gap:2px var(--space-4)}
-.task-links a {font-size:var(--text-data)}
-.task-links a:first-child{width:100%;justify-content:space-between}
+@media (max-width: 550px) {
+  .task-links {
+    margin-top: var(--space-4);
+  }
+  .task-links a {
+    flex: 1 1 auto;
+    font-size: var(--text-data);
+    padding-inline: var(--space-2);
+  }
+  .task-links a:first-child {
+    flex-basis: 100%;
+    padding-inline: var(--space-4);
+    justify-content: space-between;
+  }
+}
+@media (max-width: 48rem), (pointer: coarse) {
+  main:is(.long-report, .audit-report) :is(input, select, textarea):not([type="range"]) {
+    font-size: var(--text-body);
+  }
 }
 
 /* The viewport breakpoints above assume default text size. */

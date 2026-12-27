@@ -318,7 +318,7 @@
 .guide .command {
   background: var(--panel);
   border-color: var(--control);
-  border-radius: 12px;
+  border-radius: var(--panel-radius);
 }
 @media (max-width: 850px) {
   .start {

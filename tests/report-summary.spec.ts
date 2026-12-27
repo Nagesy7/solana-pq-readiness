@@ -40,6 +40,31 @@ for (const path of routes) {
 
         const actions = page.locator(".task-links a");
         await expect(actions).toHaveCount(3);
+        const sizes = await actions.evaluateAll((links) =>
+          links.map((link) => link.getBoundingClientRect().height),
+        );
+        expect(Math.min(...sizes)).toBeGreaterThanOrEqual(44);
+        if (viewport.width === 320) {
+          const context = page.locator("header [data-index] > span");
+          await expect(context).toBeVisible();
+          expect(
+            await context.evaluate(
+              (node) => node.scrollWidth <= node.clientWidth,
+            ),
+          ).toBe(true);
+          const undersized = await page
+            .locator(
+              'main select:visible, main input:is([type="search"], [type="text"], [type="number"], :not([type])):visible, main textarea:visible',
+            )
+            .evaluateAll((fields) =>
+              fields
+                .filter(
+                  (field) => parseFloat(getComputedStyle(field).fontSize) < 16,
+                )
+                .map((field) => field.outerHTML.slice(0, 100)),
+            );
+          expect(undersized).toEqual([]);
+        }
         for (const target of await actions.evaluateAll((links) =>
           links.map((a) => a.getAttribute("href")),
         )) {

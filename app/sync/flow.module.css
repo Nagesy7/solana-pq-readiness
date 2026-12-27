@@ -87,7 +87,7 @@
   height: 64px;
   background: var(--panel);
   border-color: var(--control);
-  border-radius: 12px;
+  border-radius: var(--panel-radius);
   text-align: left;
   color: var(--tone);
   transition:

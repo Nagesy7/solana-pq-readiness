@@ -81,7 +81,13 @@ export default function ReportPage({
       <main id="content" className="long-report" tabIndex={-1}>
         <div className="report-intro">
           <div>
-            <h1>{title}</h1>
+            <h1>
+              {title
+                .split(/(post-quantum)/i)
+                .map((part, index) =>
+                  index % 2 ? <span key={index}>{part}</span> : part,
+                )}
+            </h1>
             <p>{description}</p>
             <div className="task-links">
               <a href={destination}>

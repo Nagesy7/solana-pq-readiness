@@ -118,7 +118,7 @@
   background: var(--panel);
   border: 1px solid var(--control);
   padding: 0 var(--space-4);
-  border-radius: 9px;
+  border-radius: var(--action-radius);
 }
 .tools input {
   min-width: 0;
@@ -420,7 +420,7 @@
 .chips button,
 .actions button {
   height: auto;
-  min-height: 40px;
+  min-height: var(--target);
   padding: var(--space-2) var(--space-3);
   font-size: var(--text-data);
 }
