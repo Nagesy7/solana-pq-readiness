@@ -72,7 +72,15 @@ The subscriber streams finalized blocks from Frankfurt by default. Set `LASERSTR
 
 The RPC check compares the first, middle, last and peak compute slots against finalized `getBlock` data. For short spans it counts missing produced blocks via `getBlocks`. Both sources use the same local transaction model. A matching result checks transport and reconstruction consistency.
 
-Run `npm run snapshot` offline, including while collection is running, for an atomic export to `out/laserstream.json`. Both rolling windows end at the latest observed block time and exclude the lower boundary. The export includes the latest 1,000 slot summaries. Check the observed span and gaps before comparing windows. Publishing to the static site requires reviewing the public JSON and rebuilding.
+Run `npm run snapshot` offline, including while collection is running, for an atomic export to `out/laserstream.json`. By default both rolling windows end at the latest observed block time and exclude the lower boundary. The export includes the latest 1,000 slot summaries. Check the observed span and gaps before comparing windows. Publishing to the static site requires reviewing the public JSON and rebuilding.
+
+To compare exports while the journal grows, fix the end time to a whole UTC second. From `replay/laserstream`, run the following against a local journal that covers the cutoff.
+
+```sh
+npm run snapshot -- out/fixed.json --journal out/mainnet.sqlite --end 2026-12-27T07:30:00.000Z
+```
+
+The upper bound is inclusive. Blocks exactly 24 hours or seven days before it are excluded from their respective windows. The generation time changes on each run. Late arrivals and journal retention can change the sample even at a fixed cutoff. Preserve the reviewed JSON and check its slot bounds before comparing results. After replacing the public snapshot, run `pnpm disclosures --write` from the repository root and review the attribution.
 
 ### Check rolling coverage before publishing
 
