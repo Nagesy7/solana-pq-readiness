@@ -339,3 +339,9 @@ replay and the rolling windows use different block populations.
 ### Token-2022 overflow distribution
 
 From the repository root, run `python3 scripts/token_slot_distribution.py replay/laserstream/out/mainnet.sqlite` against a journal containing the fixed sample at commit `22e6c9e`. Compare the output with `data/token-slot-distribution.json`. The [distribution](https://solpq.xyz/token-slot-distribution.json) includes blocks with zero matches. Each transaction counts once if it has a direct Token-2022 instruction and its modeled wire exceeds 12,288 bytes. Other programs can appear in the same transaction. The top shares round the number of blocks up and rank them by matching transaction count.
+
+### Replay the ten highest Token-2022 overflow counts
+
+From `replay/laserstream`, run `node --import tsx src/token-peaks.ts --fetch` to read ten finalized blocks from the public Solana mainnet RPC. For offline use, replace `--fetch` with a directory of saved getBlock results named `<slot>.json` without RPC envelopes. Compare stdout with `../../data/token-peaks.json`.
+
+Helius LaserStream supplied the fixed slot ranking. The replay checks each blockhash, direct Token-2022 count and modeled overflow count against the pinned sample. It counts only the first direct Token-2022 instruction tag per matching transaction. Reported successes and failures describe original execution. These deliberately selected blocks do not estimate network-wide prevalence.

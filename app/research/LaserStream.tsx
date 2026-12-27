@@ -1,3 +1,4 @@
+import peaks from "../../data/token-peaks.json";
 import distribution from "../../data/token-slot-distribution.json";
 import ProgramRanking from "./ProgramRanking";
 import study from "../../public/mainnet-week.json";
@@ -35,15 +36,17 @@ const windowLabel = (index: number) => {
 function TokenConcentration() {
   const { blocks, tokenOver12288, over12288, blocksByOverflowCount } =
     distribution;
+  const twelve = peaks.signerCounts.find((r) => r.signers === 12)!;
+  const signatureBound = peaks.signerCounts
+    .filter((r) => r.signers * peaks.signerBytes > peaks.wireLimit)
+    .reduce((sum, r) => sum + r.count, 0);
   const ranked = [...blocksByOverflowCount].reverse();
   const affected = blocks - (ranked.find(([count]) => count === 0)?.[1] ?? 0);
   return (
     <figure id="token-slot-distribution" className={s.chart}>
       <figcaption>
         <strong>Token-2022 · Where do 12 KiB overflows cluster?</strong>
-        <a href="/token-slot-distribution.json">
-          Download distribution (JSON) ↗
-        </a>
+        <a href="/token-slot-distribution.json">Distribution JSON ↗</a>
       </figcaption>
       <div className={s.credit}>
         <ProviderByline dataset="/laserstream.json" />
@@ -90,6 +93,38 @@ function TokenConcentration() {
         {fmt(distribution.lastSlot)}. A transaction can call several programs.
         The counts cannot identify which instruction pushed it over the limit.
       </p>
+      <details className={s.peakDetails}>
+        <summary>
+          Why signer count matters in the top {peaks.slots.length} blocks
+        </summary>
+        <p>
+          We replayed the {peaks.slots.length} blocks with the most Token-2022
+          overflows using finalized Solana public RPC data. These blocks
+          represent an extreme case.
+        </p>
+        <div className={s.range}>
+          <span>12 signers</span>
+          <strong>
+            {fmt(twelve.count)} of {fmt(peaks.over12288)} ·{" "}
+            {pct(twelve.count, peaks.over12288)}
+          </strong>
+        </div>
+        <div className={s.track} aria-hidden="true">
+          <i style={{ left: 0, width: pct(twelve.count, peaks.over12288) }} />
+        </div>
+        <p>
+          At {fmt(peaks.signerBytes)} bytes per ML-DSA-44 signer, signature
+          slots alone exceed 12 KiB for {fmt(signatureBound)} of these{" "}
+          {fmt(peaks.over12288)} transactions. Shortening the message alone
+          would leave them over the limit.
+        </p>
+        <p>
+          Among the 12-signer transactions, {fmt(twelve.successful)} originally
+          succeeded and {fmt(twelve.count - twelve.successful)} failed. Those
+          outcomes predate the size simulation.
+        </p>
+        <a href="/token-peaks.json">Peak block data ↗</a>
+      </details>
     </figure>
   );
 }
