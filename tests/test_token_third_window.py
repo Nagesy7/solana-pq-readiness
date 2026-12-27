@@ -1,3 +1,4 @@
+import hashlib
 import importlib.util
 import json
 import tempfile
@@ -19,7 +20,7 @@ class ThirdWindowTests(unittest.TestCase):
             rows = [{"signers": 4, "version": 0, "oneOffSigners": 0, "unfundedSigners": 3, "messageBytes": 900, "altAddressesInlined": 0, "succeeded": True, "programs": ["Token-2022"], "tags": [[1, 8]], "bytes": 15762}]
             artifact = json.dumps({"slot": slot, "hash": f"hash-{slot}", "rows": rows})
             (root / f"{slot}.json").write_text(artifact)
-            manifest.append([slot, __import__("hashlib").sha256(artifact.encode()).hexdigest()])
+            manifest.append([slot, hashlib.sha256(artifact.encode()).hexdigest()])
         path = root / "manifest.json"
         path.write_text(json.dumps(manifest))
         return path
@@ -37,7 +38,7 @@ class ThirdWindowTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             manifest = self.make_input(root)
-            digest = __import__("hashlib").sha256(manifest.read_bytes()).hexdigest()
+            digest = hashlib.sha256(manifest.read_bytes()).hexdigest()
             with patch.object(third, "MANIFEST_SHA256", digest):
                 report = third.summary(manifest, root)
             self.assertEqual(report["fourSignerFirstBurn"]["measured"], 100)

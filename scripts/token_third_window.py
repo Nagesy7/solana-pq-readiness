@@ -7,7 +7,11 @@ import json
 from collections import Counter
 from pathlib import Path
 
-TOKEN = "Token-2022"
+if __name__ == "__main__":
+    from token_cohorts import TOKEN, checked_row
+else:
+    from scripts.token_cohorts import TOKEN, checked_row
+
 SLOT_BYTES = 3734
 CAP = 12288
 FIRST_SLOT, LAST_SLOT = 486382482, 486387485
@@ -37,11 +41,7 @@ def load(manifest_path, input_dir):
         if not isinstance(payload.get("rows"), list):
             raise ValueError("rows missing")
         for row in payload["rows"]:
-            required = {"signers", "version", "oneOffSigners", "unfundedSigners", "messageBytes", "altAddressesInlined", "succeeded", "programs", "tags", "bytes"}
-            if set(row) != required or type(row["signers"]) is not int or type(row["bytes"]) is not int:
-                raise ValueError("invalid row")
-            if row["tags"] and TOKEN not in row["programs"]:
-                raise ValueError("Token-2022 tag without direct invocation")
+            checked_row(row)
             row = dict(row, slot=slot)
             rows.append(row)
             if row["tags"] and row["tags"][0][1] == 8 and row["signers"] == 4:
@@ -86,8 +86,9 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     manifest = Path(__file__).resolve().parents[1] / "replay/laserstream/fixtures/token-third-slots.json"
+    result = summary(manifest, args.input_dir)
     with args.output.open("x") as output:
-        json.dump(summary(manifest, args.input_dir), output, indent=2, sort_keys=True)
+        json.dump(result, output, indent=2, sort_keys=True)
         output.write("\n")
 
 

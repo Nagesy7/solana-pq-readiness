@@ -29,7 +29,7 @@ It is not a full instruction parser and does not assign signer ownership to an
 instruction. The sample was selected after the earlier result, so it cannot
 establish a stable rate, a program regression or a causal explanation.
 
-To reproduce, retain the derived artifacts locally and run the offline report.
+Run from the LaserStream harness directory. The first command reserves up to 100 RPC targets under the configured budget. The second reads only local derived files and writes a new aggregate report.
 
 ```sh
 node --import tsx src/token-sample.ts --third --fetch
