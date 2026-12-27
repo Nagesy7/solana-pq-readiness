@@ -8,22 +8,43 @@ import { authorize } from "./budget.ts";
 import { measureTx, PROGRAMS } from "./model.ts";
 import { decodeWireTransaction, eq } from "./wire.ts";
 import { rpcCall, transactionInput, type RpcTransaction } from "./rpc.ts";
-if (process.argv[2] !== "--fetch")
-  throw Error("Use --fetch to reserve and fetch the frozen sample");
-const dir = "out/token-study/";
+const args = process.argv.slice(2);
+const paired = args.length === 1 && args[0] === "--fetch";
+const third =
+  args.length === 2 && args[0] === "--third" && args[1] === "--fetch";
+if (!paired && !third)
+  throw Error("Use --fetch, optionally preceded by --third");
+const study = third ? "third" : "paired";
+const dir = study === "third" ? "out/token-third-study/" : "out/token-study/";
 mkdirSync(dir, { recursive: true, mode: 0o700 });
 const sha = (s: string) => createHash("sha256").update(s).digest("hex");
 const tok = b58decode(PROGRAMS["Token-2022"][0]);
+const PAIRED_MANIFEST_SHA256 =
+  "06b0fdbbc876d2fb26fe9d9e2dc9cd5af9f0f86fccbdab7a3bd0477476a64a02";
+const THIRD_MANIFEST_SHA256 =
+  "f1f5b1719f03abf25cbc7fb87526a9da4dceb0387c2323ccf0b976b44dec2138";
 
 const expected: [number, string][] = JSON.parse(
   readFileSync(
-    new URL("../fixtures/token-slots.json", import.meta.url),
+    new URL(
+      study === "third"
+        ? "../fixtures/token-third-slots.json"
+        : "../fixtures/token-slots.json",
+      import.meta.url,
+    ),
     "utf8",
+  ),
+);
+assert.equal(expected.length, study === "third" ? 100 : 200);
+assert(
+  expected.every(
+    ([slot, digest]) =>
+      Number.isSafeInteger(slot) && /^[a-f0-9]{64}$/.test(digest),
   ),
 );
 assert.equal(
   sha(JSON.stringify(expected)),
-  "06b0fdbbc876d2fb26fe9d9e2dc9cd5af9f0f86fccbdab7a3bd0477476a64a02",
+  study === "third" ? THIRD_MANIFEST_SHA256 : PAIRED_MANIFEST_SHA256,
 );
 
 const samples = expected.map(([s]) => s);
