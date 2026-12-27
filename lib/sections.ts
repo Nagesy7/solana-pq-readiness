@@ -108,6 +108,7 @@ export const reportPages = {
       "Replay an Edgenet payment across three readers, compare stable and preview builds, and trace a dependency change to the projects that need a retest.",
     sections: {
       "payment-readers": "Payment readers",
+      "upgrade-paths": "Upgrade paths",
       "release-matrix": "Release matrix",
       "reviewed-retests": "Reviewed retests",
       "retest-queue": "Retest queue",

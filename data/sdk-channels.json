@@ -1,0 +1,14 @@
+{
+  "observedAt": "2026-12-27T01:29:57+00:00",
+  "packages": {
+    "@solana/kit": {
+      "latest": "8.7.0",
+      "experimental": "8.7.0-experimental-20261222145545",
+      "canary": "8.8.0-canary-20261223171427"
+    },
+    "@solana/web3.js": {
+      "latest": "3.2.1",
+      "experimental": "4.0.0-experimental-20261223183733"
+    }
+  }
+}
