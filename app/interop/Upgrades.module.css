@@ -103,7 +103,12 @@
 .result {
   margin-top: var(--space-3);
 }
-.body > a {
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-4);
+}
+.actions a {
   display: inline-flex;
   align-items: center;
   min-height: var(--target);

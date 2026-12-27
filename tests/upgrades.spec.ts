@@ -106,3 +106,59 @@ test("collector order cannot change the default upgrade tab", () => {
   expect(orderedFamilies(reversed)).toEqual(upgrades.families);
   expect(upgrades.families[0].sdk).toBe("@solana/kit");
 });
+
+test("every comparison has a unique retest backlink", async ({ request }) => {
+  const report = await (await request.get("/interop.json")).json();
+  const plans = upgrades.families.flatMap((f) => f.plans);
+  expect(new Set(plans.map((p) => p.upgradeHref)).size).toBe(plans.length);
+  for (const d of report.dependencies) {
+    const plan = plans.find((p) => p.repo === d.repo);
+    expect(d.retest.links.upgrade).toBe(plan?.upgradeHref ?? null);
+    if (plan) expect(d.retest.prompt).toContain(plan.upgradeHref);
+  }
+});
+test("upgrade links restore on mobile independently of dependency filters", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 820 });
+  const target = upgrades.families
+    .flatMap((f) => f.plans)
+    .find((p) => p.repo === "MetaMask/internal-snaps")!;
+  await page.goto(
+    target.upgradeHref.replace("?", "?utm_source=guide&repo=lifinance%2Fsdk&"),
+  );
+  const pane = page.locator("#upgrade-paths");
+  const chooser = pane.getByRole("combobox");
+  await expect(chooser).toHaveValue(target.repo);
+  await expect(pane.getByText("Comparison permalink")).toHaveAttribute(
+    "href",
+    target.upgradeHref,
+  );
+  await pane.getByRole("button", { name: "@solana/web3.js" }).click();
+  const params = new URL(page.url()).searchParams;
+  expect(params.has("upgradeRepo")).toBe(false);
+  expect(params.get("repo")).toBe("lifinance/sdk");
+  expect(params.get("utm_source")).toBe("guide");
+  await chooser.selectOption("allbridge-io/allbridge-core-js-sdk");
+  await page.reload();
+  await expect(chooser).toHaveValue("allbridge-io/allbridge-core-js-sdk");
+  await page.goBack();
+  await page.goBack();
+  await expect(chooser).toHaveValue(target.repo);
+  await page.goForward();
+  await expect(
+    pane.getByRole("button", { name: "@solana/web3.js" }),
+  ).toHaveAttribute("aria-pressed", "true");
+  await page.goBack();
+  await pane.getByRole("link", { name: /Open the project/ }).click();
+  await page
+    .locator("#retest-plan")
+    .getByRole("link", { name: /Compare SDK upgrades/ })
+    .click();
+  await expect(chooser).toHaveValue(target.repo);
+  await page.goto("/interop/?upgradeSdk=bogus&upgradeRepo=bogus#upgrade-paths");
+  await expect(pane.getByRole("status")).toContainText("unavailable");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    320,
+  );
+});

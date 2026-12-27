@@ -8,6 +8,11 @@ import { evidenceLabels } from "./evidence-labels";
 
 export const wireSource =
   source + "/blob/6f93001b00cf3540e218a9d0ab0bcc897613c295/compat/wires.json";
+export function upgradeHref(sdk: string, repo: string) {
+  const params = new URLSearchParams({ upgradeSdk: sdk, upgradeRepo: repo });
+  return "/interop/?" + params + "#upgrade-paths";
+}
+
 export const resolutionHref = (repo: string) =>
   "/interop/?repo=" + encodeURIComponent(repo) + "#retest-plan";
 export type ProjectLock = (typeof projectLocks)[number];
@@ -26,6 +31,9 @@ export function retestPlan(row: ProjectLock) {
     } as Record<string, string>
   )[row.status];
   const separate = readerCheck(row);
+  const upgrade = ["@solana/kit", "@solana/web3.js"].includes(row.package)
+    ? upgradeHref(row.package, row.repo)
+    : null;
   const prompt = [
     "Review " +
       row.repo +
@@ -86,6 +94,9 @@ export function retestPlan(row: ProjectLock) {
       wireSource +
       " in a local test of the actual application reader. Keep legacy, V0 and V1 controls separate from V2. For writers, also compare serialized bytes. Do not send transactions or use wallet keys.",
     "Report the resolved version, command, fixture sizes, first failing step and any untested cases. If a failure reproduces, propose a minimal fix and a regression test. Keep library and application results separate.",
+    ...(upgrade
+      ? ["Compare reviewed SDK fixture changes at " + officialOrigin + upgrade]
+      : []),
     "Evidence: " + officialOrigin + resolutionHref(row.repo),
   ].join("\n\n");
   return {
@@ -93,6 +104,7 @@ export function retestPlan(row: ProjectLock) {
     releases,
     prompt,
     links: {
+      upgrade,
       evidence: resolutionHref(row.repo),
       report: reportPath(row.repo),
       agent: guideLink(row.repo, "agent-setup"),

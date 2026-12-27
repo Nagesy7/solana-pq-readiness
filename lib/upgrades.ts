@@ -5,7 +5,7 @@ import probe from "../data/allbridge-comparison.json";
 import { reviewedRetests } from "./reviewed";
 import { projectLocks } from "./retest-queue";
 import { snapComparison } from "./snapReader";
-import { resolutionHref } from "./retest";
+import { resolutionHref, upgradeHref } from "./retest";
 
 type Review = (typeof reviewedRetests)[number];
 export function compareFixtures(before: Review, after: Review) {
@@ -165,6 +165,7 @@ function family(sdk: string, tags: Record<string, string>) {
       action,
       candidate: action === "simulate-reader" ? candidate?.version : null,
       comparisons,
+      upgradeHref: upgradeHref(sdk, project.repo),
       href: resolutionHref(project.repo),
     };
   });
