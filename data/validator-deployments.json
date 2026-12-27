@@ -36,9 +36,9 @@
       "Proposal status, implementation evidence, feature observations and deployment records are retained as separate evidence types."
     ],
     "schema_version": 1,
-    "generated_at": "2026-12-26T18:14:22Z",
-    "protocol_snapshot_generated_at": "2026-12-26T16:18:54+00:00",
-    "release_registry_generated_at": "2026-12-26T05:25:49Z",
+    "generated_at": "2026-12-27T06:13:44Z",
+    "protocol_snapshot_generated_at": "2026-12-27T06:13:43+00:00",
+    "release_registry_generated_at": "2026-12-27T06:13:35Z",
     "source_snapshot_generated_at": "2026-12-26T10:20:25Z",
     "activations": [
       {

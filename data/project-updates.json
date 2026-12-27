@@ -1,5 +1,644 @@
 [
   {
+    "pr": 268,
+    "mergedAt": "2026-12-27T06:07:55Z",
+    "title": "Measure shared writable accounts and burn mint references across batches",
+    "detail": "Merged into main at 144900b.",
+    "href": "/pulse/?category=project",
+    "action": "All project updates",
+    "commit": "144900b2610f89150aea3eff70ab82cf5333c9cf"
+  },
+  {
+    "pr": 267,
+    "mergedAt": "2026-12-27T06:07:46Z",
+    "title": "Measure signature-only lower bounds for ordered transaction batches",
+    "detail": "Merged into main at 64520ca.",
+    "href": "/pulse/?category=project",
+    "action": "All project updates",
+    "commit": "64520ca06c10506d26b872d971bfa39e6f86eeb3"
+  },
+  {
+    "pr": 265,
+    "mergedAt": "2026-12-27T06:07:36Z",
+    "title": "Measure signer placement and mixed PQ capacity in forty finalized blocks",
+    "detail": "Merged into main at c116b37.",
+    "href": "/pulse/?category=project",
+    "action": "All project updates",
+    "commit": "c116b372b2814ea39e31ca3ecce063d178268c95"
+  },
+  {
+    "pr": 264,
+    "mergedAt": "2026-12-27T06:07:27Z",
+    "title": "Check whether seven-signer Token-2022 overflows recur across forty finalized blocks",
+    "detail": "Merged into main at bea17c3.",
+    "href": "/pulse/?category=project",
+    "action": "All project updates",
+    "commit": "bea17c31455a739effa1261aebc50351badf80b8"
+  },
+  {
+    "pr": 262,
+    "mergedAt": "2026-12-27T06:07:19Z",
+    "title": "Replay all twenty Token-2022 volume-study blocks by signer count",
+    "detail": "Merged into main at 9b9808c.",
+    "href": "/pulse/?category=project",
+    "action": "All project updates",
+    "commit": "9b9808cba30aa755f8955b619eaca7cfdd771f86"
+  },
+  {
+    "pr": 266,
+    "mergedAt": "2026-12-27T06:07:11Z",
+    "title": "Verify mixed Ed25519 and ML-DSA-44 wallet signing in either order",
+    "detail": "Merged into main at 429c385.",
+    "href": "/pulse/?category=project",
+    "action": "All project updates",
+    "commit": "429c3855114719e319459bfbe9b729600f662fac"
+  },
+  {
+    "pr": 269,
+    "mergedAt": "2026-12-27T06:07:01Z",
+    "title": "Check LaserStream rolling coverage against frozen slot boundaries",
+    "detail": "Merged into main at a093f75.",
+    "href": "/pulse/?category=project",
+    "action": "All project updates",
+    "commit": "a093f7552e0b4110df7c37018373956c2f7e1ec4"
+  },
+  {
+    "pr": 271,
+    "mergedAt": "2026-12-27T06:06:51Z",
+    "title": "Reproduce rolling and disjoint packing results in one journal read",
+    "detail": "Merged into main at 087eedc.",
+    "href": "/pulse/?category=project",
+    "action": "All project updates",
+    "commit": "087eedcc5267822b4f491a00b9f7784c9300c291"
+  },
+  {
+    "pr": 270,
+    "mergedAt": "2026-12-27T06:06:25Z",
+    "title": "Replicate the packing study over the next four hours of finalized blocks",
+    "detail": "Merged into main at 93873a7.",
+    "href": "/pulse/?category=project",
+    "action": "All project updates",
+    "commit": "93873a71ec132ad9acb88a78969df050da2e64ba"
+  },
+  {
+    "pr": 272,
+    "mergedAt": "2026-12-27T06:06:09Z",
+    "title": "Install missing replay test dependencies in scheduled rescans",
+    "detail": "Merged into main at 249ddba.",
+    "href": "/pulse/?category=project",
+    "action": "All project updates",
+    "commit": "249ddba7f8be338a3181f1f744378b89f03450a5"
+  },
+  {
+    "pr": 258,
+    "mergedAt": "2026-12-27T03:44:30Z",
+    "title": "Replay ten peak Token-2022 blocks and quantify signer overhead",
+    "detail": "Merged into main at d4daba8.",
+    "href": "/pulse/?category=project",
+    "action": "All project updates",
+    "commit": "d4daba8e8304515b3914f77537b6753072439210"
+  },
+  {
+    "pr": 257,
+    "mergedAt": "2026-12-27T03:44:27Z",
+    "title": "Verify sequential nonce co-signing with two offline reference wallets",
+    "detail": "Merged into main at 6fc8598.",
+    "href": "/pulse/?category=project",
+    "action": "All project updates",
+    "commit": "6fc859851629918701b76627dadce407180184ad"
+  },
+  {
+    "pr": 256,
+    "mergedAt": "2026-12-27T03:44:23Z",
+    "title": "Show wallet and RPC evidence together on the Interop page",
+    "detail": "Merged into main at 8a18637.",
+    "href": "/pulse/?category=project",
+    "action": "All project updates",
+    "commit": "8a1863785f2e761f43717905c71b9a494bd1bbe8"
+  },
+  {
+    "pr": 255,
+    "mergedAt": "2026-12-27T03:30:43Z",
+    "title": "Show where Token-2022 overflows cluster across the Helius sample",
+    "detail": "Merged into main at 83880c8.",
+    "href": "/pulse/?category=project",
+    "action": "All project updates",
+    "commit": "83880c8b2b78f3b33789c906572f8c4307f885de"
+  },
+  {
+    "pr": 254,
+    "mergedAt": "2026-12-27T03:30:39Z",
+    "title": "Verify reference wallet nonce signing through the experimental Kit reader",
+    "detail": "Merged into main at 49621da.",
+    "href": "/pulse/?category=project",
+    "action": "All project updates",
+    "commit": "49621da01c261ee88465f9b159f616668d336f61"
+  },
+  {
+    "pr": 253,
+    "mergedAt": "2026-12-27T03:30:34Z",
+    "title": "Compare Kit single-ID status reads with verified Edgenet batches",
+    "detail": "Merged into main at d17ae3b.",
+    "href": "/pulse/?category=project",
+    "action": "All project updates",
+    "commit": "d17ae3b3d57c884c26a307c0db65e4df1b7ecdae"
+  },
+  {
+    "pr": 251,
+    "mergedAt": "2026-12-27T03:16:53Z",
+    "title": "Expand Helius research to 122,430 blocks and label partial windows",
+    "detail": "Merged into main at 22e6c9e.",
+    "href": "/pulse/?category=project",
+    "action": "All project updates",
+    "commit": "22e6c9ef2d6e4f0f077d244849cf20a39de0fee1"
+  },
+  {
+    "pr": 250,
+    "mergedAt": "2026-12-27T03:16:49Z",
+    "title": "Compare pinned priority fee arithmetic with eight unsigned mainnet quotes",
+    "detail": "Merged into main at 3863fea.",
+    "href": "/pulse/?category=project",
+    "action": "All project updates",
+    "commit": "3863fea6ba40638156bd203bdcb4ef95442dadc9"
+  },
+  {
+    "pr": 249,
+    "mergedAt": "2026-12-27T03:16:46Z",
+    "title": "Check durable nonce recovery through the experimental Kit reader",
+    "detail": "Merged into main at f9aa5e7.",
+    "href": "/pulse/?category=project",
+    "action": "All project updates",
+    "commit": "f9aa5e7a454c9102f76eace4da185497d85c054d"
+  },
+  {
+    "pr": 252,
+    "mergedAt": "2026-12-27T03:16:42Z",
+    "title": "Prevent default project links from activating before URL restoration",
+    "detail": "Merged into main at b698f7a.",
+    "href": "/pulse/?category=project",
+    "action": "All project updates",
+    "commit": "b698f7a6c1bec07c5f6f46ec627c81c11dca5cb4"
+  },
+  {
+    "pr": 248,
+    "mergedAt": "2026-12-27T03:01:07Z",
+    "title": "Replay LI.FI Solana reader operations across two Kit builds",
+    "detail": "Merged into main at f9c21e8.",
+    "href": "/pulse/?category=project",
+    "action": "All project updates",
+    "commit": "f9c21e82ac3c71b6bcdfcdd5dadfb6ece8c6f0f8"
+  },
+  {
+    "pr": 247,
+    "mergedAt": "2026-12-27T03:01:03Z",
+    "title": "Compare recent and historical Edgenet status lookups for verified TxV2 IDs",
+    "detail": "Merged into main at 5fde7dd.",
+    "href": "/pulse/?category=project",
+    "action": "All project updates",
+    "commit": "5fde7dd9e3d06d93b0200977d7db86e57865aa36"
+  },
+  {
+    "pr": 246,
+    "mergedAt": "2026-12-27T03:00:59Z",
+    "title": "Link directly to each SDK upgrade comparison from retest plans",
+    "detail": "Merged into main at 0b49156.",
+    "href": "/pulse/?category=project",
+    "action": "All project updates",
+    "commit": "0b4915664eb87127af250aa8f4f64c235815ed89"
+  },
+  {
+    "pr": 245,
+    "mergedAt": "2026-12-27T02:50:13Z",
+    "title": "Check MetaMask fee normalization before suggesting a Kit upgrade",
+    "detail": "Merged into main at dc92b47.",
+    "href": "/pulse/?category=project",
+    "action": "All project updates",
+    "commit": "dc92b4735cc015d3bc06ead6bbd404875a677a17"
+  },
+  {
+    "pr": 244,
+    "mergedAt": "2026-12-27T02:50:08Z",
+    "title": "Connect Squads reader and Edgenet evidence to upgrade guidance",
+    "detail": "Merged into main at 919ea5e.",
+    "href": "/pulse/?category=project",
+    "action": "All project updates",
+    "commit": "919ea5e2bb064a6de38973806f8982e48ce1225c"
+  },
+  {
+    "pr": 243,
+    "mergedAt": "2026-12-27T02:18:45Z",
+    "title": "Compare V1 and V2 transaction lookups on finalized Edgenet receipts",
+    "detail": "Merged into main at 3088184.",
+    "href": "/pulse/?category=project",
+    "action": "All project updates",
+    "commit": "3088184ca757031363ceef3ce4455936de208490"
+  },
+  {
+    "pr": 242,
+    "mergedAt": "2026-12-27T02:18:40Z",
+    "title": "Separate the Squads V1 RPC ceiling from Kit decoder compatibility",
+    "detail": "Merged into main at cf750eb.",
+    "href": "/pulse/?category=project",
+    "action": "All project updates",
+    "commit": "cf750eb95ec9eed5f6b7d832288d698d1eb4f1d6"
+  },
+  {
+    "pr": 241,
+    "mergedAt": "2026-12-27T02:18:36Z",
+    "title": "Record the Kit canary replay and stabilize upgrade navigation",
+    "detail": "Merged into main at 680044d.",
+    "href": "/pulse/?category=project",
+    "action": "All project updates",
+    "commit": "680044d4201347a43fd8a34c59529e1ff2a73c59"
+  },
+  {
+    "pr": 240,
+    "mergedAt": "2026-12-27T01:55:22Z",
+    "title": "Discover SDK release channels and prioritize downstream lock retests",
+    "detail": "Merged into main at bebb7e3.",
+    "href": "/pulse/?category=project",
+    "action": "All project updates",
+    "commit": "bebb7e3e7495675f212eec3def50a99567990f3c"
+  },
+  {
+    "pr": 239,
+    "mergedAt": "2026-12-27T01:55:18Z",
+    "title": "Group Pulse SDK replays and archive unchanged observations",
+    "detail": "Merged into main at 60ad1fb.",
+    "href": "/pulse/?category=project",
+    "action": "All project updates",
+    "commit": "60ad1fbddf50543dab7f0cb173fbc2c64c6ad2a6"
+  },
+  {
+    "pr": 238,
+    "mergedAt": "2026-12-27T01:55:14Z",
+    "title": "Compare SDK release channels and model downstream upgrade paths",
+    "detail": "Merged into main at 64545b7.",
+    "href": "/pulse/?category=project",
+    "action": "All project updates",
+    "commit": "64545b71bbccf090bbf1c0e0405afed163a25e9d"
+  },
+  {
+    "pr": 236,
+    "mergedAt": "2026-12-27T01:18:49Z",
+    "title": "Compare block capacity by keyboard, mouse or touch",
+    "detail": "Merged into main at b66b1a6.",
+    "href": "/pulse/?category=project",
+    "action": "All project updates",
+    "commit": "b66b1a67bf3c469ddf01dc03ab5c7da987099cc4"
+  },
+  {
+    "pr": 235,
+    "mergedAt": "2026-12-27T01:18:45Z",
+    "title": "Unify report actions, chart scales and mobile controls across SolPQ",
+    "detail": "Merged into main at 127ffb4.",
+    "href": "/pulse/?category=project",
+    "action": "All project updates",
+    "commit": "127ffb493bb7533b4170cbc5679d2908cc6df609"
+  },
+  {
+    "pr": 232,
+    "mergedAt": "2026-12-27T00:41:19Z",
+    "title": "Align SolPQ navigation and footer with Vardek’s product identity",
+    "detail": "Merged into main at 1538b7d.",
+    "href": "/pulse/?category=project",
+    "action": "All project updates",
+    "commit": "1538b7d881937ba7aade6cef120a2431dfd56460"
+  },
+  {
+    "pr": 231,
+    "mergedAt": "2026-12-27T00:41:08Z",
+    "title": "Measure how individual blocks change Token-2022 overflow rates",
+    "detail": "Merged into main at ddc1f18.",
+    "href": "/pulse/?category=project",
+    "action": "All project updates",
+    "commit": "ddc1f18efbfa6d2e4dcadf6db9e47b4aa674a20b"
+  },
+  {
+    "pr": 230,
+    "mergedAt": "2026-12-27T00:40:55Z",
+    "title": "Measure how often the 12 KiB model packs fewer transactions per block",
+    "detail": "Merged into main at 016e509.",
+    "href": "/pulse/?category=project",
+    "action": "All project updates",
+    "commit": "016e509c5c1174abdd1d42ab3e4ed32125f4cf93"
+  },
+  {
+    "pr": 229,
+    "mergedAt": "2026-12-27T00:23:18Z",
+    "title": "Recheck four-signer Token-2022 patterns in the next 100 sampled blocks",
+    "detail": "Merged into main at 5461a5f.",
+    "href": "/pulse/?category=project",
+    "action": "All project updates",
+    "commit": "5461a5f220bba6aae521a9b5a4b2f060f62bec09"
+  },
+  {
+    "pr": 228,
+    "mergedAt": "2026-12-27T00:23:07Z",
+    "title": "Explore transaction mix, pressure windows and fee ordering on the research page",
+    "detail": "Merged into main at 0e23876.",
+    "href": "/pulse/?category=project",
+    "action": "All project updates",
+    "commit": "0e238765a2b1d7bcedc7813fbe72e168e757f930"
+  },
+  {
+    "pr": 227,
+    "mergedAt": "2026-12-27T00:04:40Z",
+    "title": "Measure sustained modeled byte pressure across 226 windows",
+    "detail": "Merged into main at af73f03.",
+    "href": "/pulse/?category=project",
+    "action": "All project updates",
+    "commit": "af73f031e56a32bf1fd33c0fa9a8c981ff65f5bc"
+  },
+  {
+    "pr": 226,
+    "mergedAt": "2026-12-27T00:04:28Z",
+    "title": "Compare Token-2022 overflow by signer count and direct instruction",
+    "detail": "Merged into main at f16229e.",
+    "href": "/pulse/?category=project",
+    "action": "All project updates",
+    "commit": "f16229eb1dadda2a5ce46a8c334c299852ab670a"
+  },
+  {
+    "pr": 225,
+    "mergedAt": "2026-12-26T23:52:44Z",
+    "title": "Verify three current Edgenet TxV2 receipts independently of historical fixtures",
+    "detail": "Merged into main at c54f538.",
+    "href": "/pulse/?category=project",
+    "action": "All project updates",
+    "commit": "c54f538cd248909e3ec595b4ec90bd21f7ff0d95"
+  },
+  {
+    "pr": 224,
+    "mergedAt": "2026-12-26T23:52:33Z",
+    "title": "Measure block packing sensitivity to transaction order",
+    "detail": "Merged into main at 42cac50.",
+    "href": "/pulse/?category=project",
+    "action": "All project updates",
+    "commit": "42cac50b34c2ccb6b8ee09f2a31ac85ee3913444"
+  },
+  {
+    "pr": 214,
+    "mergedAt": "2026-12-26T23:44:36Z",
+    "title": "Model offline PQ registration campaign capacity",
+    "detail": "Merged into main at 1661743.",
+    "href": "/pulse/?category=project",
+    "action": "All project updates",
+    "commit": "1661743d3d14236d8ce78ed0d5bcc4508d2098a6"
+  },
+  {
+    "pr": 220,
+    "mergedAt": "2026-12-26T23:44:25Z",
+    "title": "Run independent payment evidence installs concurrently",
+    "detail": "Merged into main at 10bb986.",
+    "href": "/pulse/?category=project",
+    "action": "All project updates",
+    "commit": "10bb986b3cb0997aa977aeb69027f6a30ccef20c"
+  },
+  {
+    "pr": 217,
+    "mergedAt": "2026-12-26T23:44:14Z",
+    "title": "Replay fees across 113 byte-constrained blocks within 37,000 finalized results",
+    "detail": "Merged into main at 47152a5.",
+    "href": "/pulse/?category=project",
+    "action": "All project updates",
+    "commit": "47152a5de4a1927720f97801ac76e735f768f88e"
+  },
+  {
+    "pr": 209,
+    "mergedAt": "2026-12-26T23:44:04Z",
+    "title": "Reduce publication guard scan CPU with exact prefilters",
+    "detail": "Merged into main at a648165.",
+    "href": "/pulse/?category=project",
+    "action": "All project updates",
+    "commit": "a648165554f482cb4d62d0f19efd435d83168680"
+  },
+  {
+    "pr": 218,
+    "mergedAt": "2026-12-26T23:35:01Z",
+    "title": "Measure synthetic durable-nonce TxV2 wire buffers",
+    "detail": "Merged into main at f310603.",
+    "href": "/pulse/?category=project",
+    "action": "All project updates",
+    "commit": "f310603ed7765fd095a68ea3a0d387fef205d0ee"
+  },
+  {
+    "pr": 216,
+    "mergedAt": "2026-12-26T23:34:50Z",
+    "title": "Publish byte-only signature-slot lower bounds for 12 KiB overflows",
+    "detail": "Merged into main at 42821dc.",
+    "href": "/pulse/?category=project",
+    "action": "All project updates",
+    "commit": "42821dc5ac0e72d2ba7cb94136b666d99d9f073b"
+  },
+  {
+    "pr": 215,
+    "mergedAt": "2026-12-26T23:34:40Z",
+    "title": "Add offline TxV2 RPC and indexer format matrix",
+    "detail": "Merged into main at 8c0f4c1.",
+    "href": "/pulse/?category=project",
+    "action": "All project updates",
+    "commit": "8c0f4c1ea0841281195fc1e9b46060877120bc8f"
+  },
+  {
+    "pr": 213,
+    "mergedAt": "2026-12-26T23:34:30Z",
+    "title": "Reconcile 40,000 LaserStream samples against finalized RPC coverage",
+    "detail": "Merged into main at e34ca9e.",
+    "href": "/pulse/?category=project",
+    "action": "All project updates",
+    "commit": "e34ca9eebec32ec09ff639377aefe092f0bc7956"
+  },
+  {
+    "pr": 222,
+    "mergedAt": "2026-12-26T23:34:19Z",
+    "title": "Restore Edgenet CLI compilation and preserve receipt checks",
+    "detail": "Merged into main at 2c9811e.",
+    "href": "/pulse/?category=project",
+    "action": "All project updates",
+    "commit": "2c9811e574dd018586e9ddeb44e13087b3ac89b9"
+  },
+  {
+    "pr": 219,
+    "mergedAt": "2026-12-26T23:34:08Z",
+    "title": "Speed compatibility parser tests without losing CLI coverage",
+    "detail": "Merged into main at 7fc5d1a.",
+    "href": "/pulse/?category=project",
+    "action": "All project updates",
+    "commit": "7fc5d1a4d5484f53f70d4ee36484e2d40726d9be"
+  },
+  {
+    "pr": 223,
+    "mergedAt": "2026-12-26T23:33:58Z",
+    "title": "Preserve the visible section when opening the navigation menu",
+    "detail": "Merged into main at 1010aa9.",
+    "href": "/pulse/?category=project",
+    "action": "All project updates",
+    "commit": "1010aa9d266a0aee718292193395965f6ad017dd"
+  },
+  {
+    "pr": 212,
+    "mergedAt": "2026-12-26T23:33:47Z",
+    "title": "Serve a compact index for Quick Search",
+    "detail": "Merged into main at efeae40.",
+    "href": "/pulse/?category=project",
+    "action": "All project updates",
+    "commit": "efeae4003cde5a7c5a254d12f2a8bcc90e17cc2f"
+  },
+  {
+    "pr": 211,
+    "mergedAt": "2026-12-26T23:33:36Z",
+    "title": "Keep readiness snapshot out of dashboard bundles",
+    "detail": "Merged into main at e12fe90.",
+    "href": "/pulse/?category=project",
+    "action": "All project updates",
+    "commit": "e12fe902375ec2951f567877912082be1d4ecfa4"
+  },
+  {
+    "pr": 210,
+    "mergedAt": "2026-12-26T23:33:26Z",
+    "title": "Batch bundled SolPQ CLI reports for agent workflows",
+    "detail": "Merged into main at bfd7a3b.",
+    "href": "/pulse/?category=project",
+    "action": "All project updates",
+    "commit": "bfd7a3b7be1dca89182696906718acacf4462b01"
+  },
+  {
+    "pr": 208,
+    "mergedAt": "2026-12-26T21:06:28Z",
+    "title": "Measure two-signer wire bytes and update the finalized LaserStream sample",
+    "detail": "Merged into main at 3f8c0b5.",
+    "href": "/pulse/?category=project",
+    "action": "All project updates",
+    "commit": "3f8c0b5f4ce912bf1bdf1bafab5955e345bdea03"
+  },
+  {
+    "pr": 207,
+    "mergedAt": "2026-12-26T20:42:04Z",
+    "title": "Compare modeled two-signer overflow by address lookup use",
+    "detail": "Merged into main at 0c29bf4.",
+    "href": "/pulse/?category=project",
+    "action": "All project updates",
+    "commit": "0c29bf4eba2e6d447de03151dbfbde13440eb88b"
+  },
+  {
+    "pr": 206,
+    "mergedAt": "2026-12-26T20:35:07Z",
+    "title": "Show the interactive map first on mobile for both readiness indexes",
+    "detail": "Merged into main at 78d3eb0.",
+    "href": "/pulse/?category=project",
+    "action": "All project updates",
+    "commit": "78d3eb07d92945c80330be4186393ae5ac96da6f"
+  },
+  {
+    "pr": 205,
+    "mergedAt": "2026-12-26T20:29:32Z",
+    "title": "Simplify SolPQ navigation and make report search keyboard accessible",
+    "detail": "Merged into main at a2936fc.",
+    "href": "/pulse/?category=project",
+    "action": "All project updates",
+    "commit": "a2936fc8c9f9e304a4d6e73d45e54e3b887217be"
+  },
+  {
+    "pr": 204,
+    "mergedAt": "2026-12-26T20:18:01Z",
+    "title": "Trace weekly 12 KiB overflows and compare leader fees per byte and CU",
+    "detail": "Merged into main at 64a438d.",
+    "href": "/pulse/?category=project",
+    "action": "All project updates",
+    "commit": "64a438d02b72912501153c775ad43ab03ef33e9a"
+  },
+  {
+    "pr": 203,
+    "mergedAt": "2026-12-26T20:00:13Z",
+    "title": "Compare program overflow across samples and verify Squads v4 signer counts",
+    "detail": "Merged into main at 4313c94.",
+    "href": "/pulse/?category=project",
+    "action": "All project updates",
+    "commit": "4313c947488f80cc4816243127314ffa88bac605"
+  },
+  {
+    "pr": 202,
+    "mergedAt": "2026-12-26T19:50:48Z",
+    "title": "Compare 8 and 12 KiB block packing and expand the finalized LaserStream sample",
+    "detail": "Merged into main at 34c94b6.",
+    "href": "/pulse/?category=project",
+    "action": "All project updates",
+    "commit": "34c94b6c159280599f19d837b1d68b64198e7c35"
+  },
+  {
+    "pr": 201,
+    "mergedAt": "2026-12-26T19:37:55Z",
+    "title": "Check publication inputs and keep local benchmark settings private",
+    "detail": "Merged into main at 9826947.",
+    "href": "/pulse/?category=project",
+    "action": "All project updates",
+    "commit": "982694798b7be2cbf78d20a9e66049c9f444c566"
+  },
+  {
+    "pr": 200,
+    "mergedAt": "2026-12-26T19:25:17Z",
+    "title": "Preserve support history and retire provider branding when agreements end",
+    "detail": "Merged into main at 7f1c342.",
+    "href": "/pulse/?category=project",
+    "action": "All project updates",
+    "commit": "7f1c342b23eeaef434f258a199132e8cea222a3c"
+  },
+  {
+    "pr": 199,
+    "mergedAt": "2026-12-26T19:13:32Z",
+    "title": "Disclose provider support per dataset across research, charts and downloads",
+    "detail": "Merged into main at 7cb202b.",
+    "href": "/pulse/?category=project",
+    "action": "All project updates",
+    "commit": "7cb202be9438122595724b074b8e90e8ddc7d6db"
+  },
+  {
+    "pr": 198,
+    "mergedAt": "2026-12-26T19:05:12Z",
+    "title": "Compare modeled mainnet wire limits across a week of Helius RPC samples and two LaserStream runs",
+    "detail": "Merged into main at 26b3f23.",
+    "href": "/pulse/?category=project",
+    "action": "All project updates",
+    "commit": "26b3f2320641e437a5e0af75a0ad7f4d07360e4b"
+  },
+  {
+    "pr": 197,
+    "mergedAt": "2026-12-26T18:46:40Z",
+    "title": "Publish a 1,000-block Helius LaserStream pilot for TxV2 capacity",
+    "detail": "Merged into main at 91ea214.",
+    "href": "/pulse/?category=project",
+    "action": "All project updates",
+    "commit": "91ea214410bfb07c3f173805229de3c3d3b2b0db"
+  },
+  {
+    "pr": 196,
+    "mergedAt": "2026-12-26T18:29:31Z",
+    "title": "Compare Allbridge reader behavior before and after V2 decoder routing",
+    "detail": "Merged into main at a4475d7.",
+    "href": "/pulse/?category=project",
+    "action": "All project updates",
+    "commit": "a4475d7a87302fb0342d092c7ad79d55dff5c9cd"
+  },
+  {
+    "pr": 195,
+    "mergedAt": "2026-12-26T18:21:19Z",
+    "title": "Show direct V2 coverage and distinguish proposal merges from activation",
+    "detail": "Merged into main at 38b2132.",
+    "href": "/pulse/?category=project",
+    "action": "All project updates",
+    "commit": "38b2132c39d1fe32efaa3a49c525c6bd92b158d7"
+  },
+  {
+    "pr": 194,
+    "mergedAt": "2026-12-26T17:54:54Z",
+    "title": "Retest new SDK locks daily and distinguish lost passes from reference gaps",
+    "detail": "Merged into main at 0c6e698.",
+    "href": "/pulse/?category=project",
+    "action": "All project updates",
+    "commit": "0c6e698d057186364fe2c4a35948fdcc33bf960c"
+  },
+  {
     "pr": 193,
     "mergedAt": "2026-12-26T17:41:55Z",
     "title": "Replay all 17 locked SDK releases and connect evidence to application retests",
