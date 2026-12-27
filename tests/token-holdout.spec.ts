@@ -31,3 +31,41 @@ test("volume-selected holdout reconciles the complete window and both groups", a
     true,
   );
 });
+
+test("hydration preserves a holdout disclosure press that began on the server-rendered page", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 820 });
+  let resume!: () => void;
+  const scripts = new Promise<void>((resolve) => {
+    resume = resolve;
+  });
+  await page.route("**/_next/static/**/*.js", async (route) => {
+    await scripts;
+    await route.continue();
+  });
+  const panel = page.locator("#token-holdout");
+  const summary = panel.locator("summary");
+  const details = panel.locator("details");
+  const current = page.locator('.report-rail a[aria-current="location"]');
+  try {
+    await page.goto("/research/#token-holdout", { waitUntil: "commit" });
+    await expect(summary).toBeVisible();
+    await page.evaluate(() => document.fonts.ready);
+    await summary.hover();
+    await expect(summary).toBeInViewport();
+    await expect(current).toHaveCount(0);
+    await page.mouse.down();
+    await expect(summary).toBeFocused();
+  } finally {
+    resume();
+  }
+
+  await expect(current).toHaveAttribute("href", "#helius-mainnet");
+  await expect(page.locator(".table-controls").first()).toBeVisible();
+  await page.mouse.up();
+  await expect(details).toHaveJSProperty("open", true);
+  await expect(panel.getByText("168+ direct · 0 blocks")).toBeVisible();
+  await expect(summary).toBeInViewport();
+  await expect(page).toHaveURL("/research/#token-holdout");
+});

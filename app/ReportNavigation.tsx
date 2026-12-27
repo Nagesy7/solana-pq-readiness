@@ -88,7 +88,15 @@ export default function ReportNavigation({
     const navigation = performance.getEntriesByType("navigation")[0] as
       PerformanceNavigationTiming | undefined;
     const cancel = new AbortController();
-    if (target && navigation?.type !== "back_forward") {
+    // A native disclosure can already be pressed when this effect mounts.
+    // Its pointerdown predates our listeners. Moving the page before pointerup
+    // would send the click to a different element.
+    if (
+      target &&
+      navigation?.type !== "back_forward" &&
+      !navigator.userActivation?.hasBeenActive &&
+      !target.matches(":active")
+    ) {
       const stop = () => cancel.abort();
       for (const type of [
         "pointerdown",
