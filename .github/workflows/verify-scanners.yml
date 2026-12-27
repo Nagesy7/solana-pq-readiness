@@ -104,6 +104,11 @@ jobs:
           node --test compat/apps/squads.test.mjs
           node compat/apps/squads.mjs --compare --json > "$RUNNER_TEMP/squads-reader.json"
           diff -u data/squads-reader.json "$RUNNER_TEMP/squads-reader.json"
+      - name: Compare pinned LI.FI reader operations across Kit builds
+        run: |
+          node --test compat/apps/lifi.test.mjs
+          node compat/apps/lifi.mjs --compare --json > "$RUNNER_TEMP/lifi-reader.json"
+          diff -u data/lifi-reader.json "$RUNNER_TEMP/lifi-reader.json"
 
   site:
     runs-on: ubuntu-24.04

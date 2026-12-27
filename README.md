@@ -335,6 +335,18 @@ node compat/apps/snap.mjs --compare --json
 
 For offline use, add `--source-dir` followed by the directory containing the three pinned TypeScript files listed in `paths`. Agents can read `snapReader` in `/interop.json` and the matching comparison in `/upgrades.json`.
 
+### Replay the LI.FI Solana reader
+
+```sh
+npm ci --ignore-scripts --prefix compat/apps
+npm ci --ignore-scripts --prefix compat/js
+node compat/apps/lifi.mjs --compare --json
+```
+
+The replay checks five source files at [lifinance/sdk 5c3823b](https://github.com/lifinance/sdk/tree/5c3823be2ad349f27dc52d501e05dab63f835a2f) against pinned hashes. To run offline after installation, pass `--source-dir` pointing to a directory with those five files under their original basenames. Only the selected Kit operations run locally.
+
+Both builds round-trip legacy, V0 and V1. Kit 8.6.0 fails decoding all four saved V2 wires. Kit 8.7.0-experimental-20261222145545 round-trips all four through 8,192 bytes, recovers blockhash lifetimes and produces 64-character hexadecimal lookup keys. The adapter advertises legacy and V0 only. This experiment leaves wallet selection, signing, submission and confirmation untested. See the [saved results](data/lifi-reader.json) or `lifiReader` in [the interop feed](https://solpq.xyz/interop.json).
+
 ### Replay downstream readers
 
 The [downstream matrix](https://solpq.xyz/interop/#downstream) separates byte forwarding, parsing, verification and serialization. Expand a row to see the outcome and date for each wire. The [daily workflow](.github/workflows/downstream.yml) also checks saved boundary and invalid cases where the probe supports them. Release dispatch runs the same pinned probes. To test a different dependency, update its pin in a reviewed change.
