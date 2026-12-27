@@ -422,6 +422,10 @@ pnpm -s edgenet:current
 
 It checks the network identity before and after the read, the finalized block hash, all three V2 wire round trips and typed-signature verification, the computed TxV2 ID lookup, and whether the display signature is accepted as a lookup key. Its JSON report contains counts and outcomes only. It does not save transaction wires or display signatures, and it does not send a transaction. This narrow base64 comparison does not test block ID-only responses or parsed JSON formats. Those remain the historical probe's scope.
 
+Run `pnpm -s edgenet:current --compare-versions` to repeat each verified transaction ID lookup with `maxSupportedTransactionVersion` set to 1. This adds three read-only requests. The ID, finalized commitment and base64 encoding stay the same. A null result is recorded as `missing`. Only RPC error `-32015` counts as `rejectedVersion`. Other errors or inconsistent receipts fail the comparison.
+
+In the [December 27 Edgenet observation](data/edgenet-version-ceiling.json), all three V2 transactions at slot 1,513,253 returned matching bytes with a V2 limit. All three lookups failed with a V1 limit. The separate display-signature test returned `WrongSize` three times with the V2 limit. These results cover one finalized block on the recorded network.
+
 ### TxV2 RPC and indexer format matrix
 
 [`/txid-interop.json`](https://solpq.xyz/txid-interop.json) records an offline parser and storage matrix for the TxV2 RPC prototype at Agave commit `6f54b247` and its SDK transaction-ID implementation at `68650ae7`. It is not a deployed RPC contract, a validator result or a Solana standard.

@@ -1,3 +1,4 @@
+import { parseArgs } from "node:util";
 import { strict as assert } from "node:assert";
 import { checkCurrentEdgenet, RpcError, type Rpc } from "./current-edgenet";
 
@@ -44,7 +45,10 @@ const read: Rpc = async (method, params) => {
   return value.result;
 };
 
-checkCurrentEdgenet(read)
+const { values } = parseArgs({
+  options: { "compare-versions": { type: "boolean" } },
+});
+checkCurrentEdgenet(read, { compareVersions: values["compare-versions"] })
   .then((report) =>
     console.log(JSON.stringify({ endpoint, ...report }, null, 2)),
   )
