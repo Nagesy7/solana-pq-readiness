@@ -27,6 +27,9 @@ DEFAULT_FIXTURES = (
     ROOT / "replay/laserstream/fixtures/packing-distribution.json",
     ROOT / "replay/laserstream/fixtures/packing-followup.json",
 )
+FOLLOWUP_FIXTURE = ROOT / "replay/laserstream/fixtures/validator-followup.json"
+FOLLOWUP_START = "2026-12-27T03:53:00Z"
+FOLLOWUP_WINDOWS = 12
 
 
 def _integer(value: Any, name: str) -> int:
@@ -63,8 +66,22 @@ def load_fixture_intervals(
         if not isinstance(rows, list):
             raise TypeError("frozen packing fixture has no intervals")
         intervals.extend(rows)
-    if len(intervals) != 32:
-        raise ValueError("expected exactly 32 frozen packing intervals")
+    return _validate_intervals(intervals, expected_count=32)
+
+
+def _validate_intervals(
+    intervals: list[Any],
+    *,
+    expected_count: int,
+    expected_start: str | None = None,
+    require_bytes: bool = False,
+) -> list[dict[str, Any]]:
+    if len(intervals) != expected_count:
+        raise ValueError(f"expected exactly {expected_count} frozen packing intervals")
+    if expected_start is not None and (
+        not intervals or intervals[0].get("start") != expected_start
+    ):
+        raise ValueError("temporal replication must begin at the original sample end")
     previous_end: int | None = None
     for interval in intervals:
         if not isinstance(interval, dict):
@@ -91,7 +108,29 @@ def load_fixture_intervals(
             if not isinstance(value, dict):
                 raise TypeError("invalid frozen packing scenario")
             _integer(value.get("packedDelta"), "fixture packed delta")
-    return intervals
+            if require_bytes:
+                _integer(value.get("packedBytes8"), "fixture packed bytes at 8 KiB")
+                _integer(value.get("packedBytes12"), "fixture packed bytes at 12 KiB")
+    return intervals  # type: ignore[return-value]
+
+
+def load_followup_intervals(path: Path = FOLLOWUP_FIXTURE) -> list[dict[str, Any]]:
+    """Load the fixed, adjacent 12x15-minute temporal replication windows."""
+    try:
+        document = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as error:
+        raise ValueError(
+            "unable to read frozen temporal replication fixture"
+        ) from error
+    intervals = document.get("intervals") if isinstance(document, dict) else None
+    if not isinstance(intervals, list):
+        raise TypeError("frozen temporal replication fixture has no intervals")
+    return _validate_intervals(
+        intervals,
+        expected_count=FOLLOWUP_WINDOWS,
+        expected_start=FOLLOWUP_START,
+        require_bytes=True,
+    )
 
 
 def _journal_row(slot: Any, timestamp: Any, raw: Any) -> dict[str, Any]:
@@ -191,6 +230,8 @@ def aggregate(
     fixtures: list[dict[str, Any]],
     *,
     minimum_blocks: int = MINIMUM_OBSERVED_BLOCKS,
+    require_occupied_minutes: bool = False,
+    require_reference_bytes: bool = False,
 ) -> dict[str, Any]:
     """Validate the frozen sample and return a public, aggregate-only artifact."""
     if minimum_blocks < 1:
@@ -211,6 +252,13 @@ def aggregate(
             )
         if len(block_rows) < minimum_blocks:
             raise ValueError("frozen interval has insufficient observed blocks")
+        if (
+            require_occupied_minutes
+            and len({row["time"] // 60 for row in block_rows}) != 15
+        ):
+            raise ValueError(
+                "temporal replication interval lacks all 15 occupied minutes"
+            )
         for field, fixture_field in (
             ("measured", "transactions"),
             ("observedCu", "observedExecutionCu"),
@@ -230,16 +278,24 @@ def aggregate(
                 raise ValueError(
                     "journal packed counts do not match frozen packing fixture"
                 )
+            packed8 = sum(
+                row["scenarios"][adoption]["packedBytes8"] for row in block_rows
+            )
+            packed12 = sum(
+                row["scenarios"][adoption]["packedBytes12"] for row in block_rows
+            )
+            if require_reference_bytes and (
+                packed8 != fixture["scenarios"][str(adoption)]["packedBytes8"]
+                or packed12 != fixture["scenarios"][str(adoption)]["packedBytes12"]
+            ):
+                raise ValueError(
+                    "journal packed bytes do not match temporal replication fixture"
+                )
             scenarios.append(
                 {
                     "adoption": adoption,
-                    "eight": sum(
-                        row["scenarios"][adoption]["packedBytes8"] for row in block_rows
-                    ),
-                    "twelve": sum(
-                        row["scenarios"][adoption]["packedBytes12"]
-                        for row in block_rows
-                    ),
+                    "eight": packed8,
+                    "twelve": packed12,
                 }
             )
         output_intervals.append(
@@ -296,11 +352,34 @@ def generate(
     )
 
 
+def generate_followup(
+    db_path: Path, fixture_path: Path = FOLLOWUP_FIXTURE
+) -> dict[str, Any]:
+    """Generate the fixed temporal replication without arbitrary time arguments."""
+    fixtures = load_followup_intervals(fixture_path)
+    return aggregate(
+        load_journal(
+            db_path, _timestamp(fixtures[0]["start"]), _timestamp(fixtures[-1]["end"])
+        ),
+        fixtures,
+        require_occupied_minutes=True,
+        require_reference_bytes=True,
+    )
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("journal", type=Path, help="local LaserStream SQLite journal")
+    parser.add_argument(
+        "--followup",
+        action="store_true",
+        help="generate the fixed 2026-12-27 temporal replication",
+    )
     args = parser.parse_args()
-    print(json.dumps(generate(args.journal), separators=(",", ":"), sort_keys=True))
+    report = (
+        generate_followup(args.journal) if args.followup else generate(args.journal)
+    )
+    print(json.dumps(report, separators=(",", ":"), sort_keys=True))
 
 
 if __name__ == "__main__":
