@@ -83,7 +83,7 @@ async function lifetimeKind(kit, transaction) {
 export async function replay(wires, kit) {
   const codec = kit.getTransactionCodec();
   return Promise.all(
-    wires.map(async ({ transaction, format, wire, bytes }) => {
+    wires.map(async ({ transaction, format, wire, bytes, walletTxidHex }) => {
       const input = Buffer.from(wire, "base64");
       assert.equal(input.length, bytes);
       const expected = versions[format];
@@ -128,6 +128,12 @@ export async function replay(wires, kit) {
       } catch {
         return { ...row, result: "failed", stage: "lookup_key" };
       }
+      if (walletTxidHex !== undefined)
+        assert.equal(
+          signature,
+          walletTxidHex,
+          "Kit lookup ID matches wallet transaction ID",
+        );
       return {
         ...row,
         result: "decoded",
