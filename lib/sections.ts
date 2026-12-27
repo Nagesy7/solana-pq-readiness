@@ -158,6 +158,11 @@ export const movedSections: Record<string, string> = {
 /** In-page destinations shared by the section menu and keyboard search. */
 export const indexSections = {
   "/": {
+    Decisions: "#decision",
+    Network: "#network",
+    Software: "#software",
+    Journeys: "#journeys",
+    Adoption: "#adoption",
     Repositories: "#repositories",
     "Scoring rules": "#scoring",
     "Mainnet programs": "#mainnet-elf-layer",

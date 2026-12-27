@@ -1,0 +1,486 @@
+import { execFileSync } from "node:child_process";
+import constellation from "../data/constellation.json";
+import statusHistory from "../data/edgenet-status-history.json";
+import wires from "../compat/wires.json";
+import { decisionTopics } from "../lib/readiness";
+import { retestQueue } from "../lib/retest-queue";
+
+import { expect, test } from "@playwright/test";
+import snapshot from "../data/scoreboard.json";
+import channels from "../data/sdk-channels.json";
+import protocol from "../data/protocol-map.json";
+import clients from "../data/clients.json";
+import { matrix } from "../lib/interop-report";
+import {
+  deriveReadiness,
+  rate,
+  readiness,
+  readinessCopy,
+  readinessExport,
+} from "../lib/readiness";
+
+test("zero denominators display No data", () => {
+  expect(rate(0, 0).display).toBe("No data");
+  expect(rate(2, 0).display).toBe("No data");
+  const empty = deriveReadiness({
+    snapshot: { ...snapshot, repos: [] },
+  });
+  expect(empty.readers.coverage.display).toBe("No data");
+  expect(empty.readers.success.display).toBe("No data");
+  expect(empty.readers.verified.display).toBe("No data");
+  expect(empty.software.stable.display).toBe(readiness.software.stable.display);
+});
+
+test("derives named reader rates from the frozen snapshot", () => {
+  expect(readiness.readers.eligible).toBe(
+    snapshot.repos.filter((row) => !row.source_only && !row.no_reader).length,
+  );
+  expect(readiness.readers.passed).toBe(snapshot.runtime_counts.PASSED);
+  expect(readiness.readers.failed).toBe(snapshot.runtime_counts.FAILED);
+  expect(readiness.readers.coverage.display).toBe(
+    readiness.readers.tested + " of " + readiness.readers.eligible,
+  );
+  expect(readiness.readers.verified.numerator).toBe(readiness.readers.passed);
+  expect(readiness.scoring.track1).toBe("50/20/10/20");
+  expect(readiness.scoring.average).toBe(snapshot.avg_score);
+});
+
+test("keeps stable, preview and source-pinned results separate", () => {
+  expect(readiness.software.stable.display).toBe("0 of 3");
+  expect(readiness.software.preview.display).toBe("2 of 2");
+  const sourcePasses = readiness.readers.rows.filter(
+    (row) => row.kind === "direct_pass",
+  );
+  expect(sourcePasses).toHaveLength(2);
+  expect(sourcePasses.every((row) => row.channel === "source")).toBeTruthy();
+  expect(
+    sourcePasses.find((row) => row.repo === "apfitzge/agave")?.testedRepo,
+  ).toBe("blueshift-gg/agave-sdk");
+  expect(
+    readiness.software.sdk.find(
+      (row) =>
+        row.name === "agave-transaction-view" && row.version === "10.1.0",
+    )?.kind,
+  ).toBe("direct_fail");
+  expect(
+    readiness.software.sdk.find(
+      (row) => row.name === "@solana/web3.js" && row.version === "1.99.0",
+    )?.kind,
+  ).toBe("direct_fail");
+  expect(readiness.readers.noReader).toBe(50);
+});
+
+test("marks a drifted channel version as stale", () => {
+  const drifted = deriveReadiness({
+    channels: {
+      ...channels,
+      packages: {
+        ...channels.packages,
+        "@solana/kit": {
+          ...channels.packages["@solana/kit"],
+          latest: "8.7.1",
+        },
+      },
+    },
+  });
+  const stable = drifted.software.sdk.find(
+    (row) => row.name === "@solana/kit" && row.channel === "stable",
+  );
+  expect(stable?.kind).toBe("stale");
+  expect(stable?.note).toContain("historical");
+});
+
+test("treats a missing protocol map as unknown activation", () => {
+  const missing = deriveReadiness({
+    protocol: { ...protocol, proposals: [] },
+  });
+  expect(missing.network.capabilities).toEqual([]);
+  expect(missing.adoption.measured[0]?.value).toBe("Unknown");
+});
+
+test("deduplicates retest reach by repository revision", () => {
+  expect(readiness.blockers.memberships).toBeGreaterThan(
+    readiness.blockers.revisions,
+  );
+  expect(readiness.blockers.revisions).toBeGreaterThan(0);
+});
+
+test("keeps 8 KiB, 12 KiB, signing, submission and confirmation separate", () => {
+  expect(readiness.sizes.kib8.readers.denominator).toBe(
+    readiness.readers.eligible,
+  );
+  expect(readiness.sizes.kib12.readers.numerator).toBe(1);
+  expect(readiness.sizes.signing.numerator).toBe(0);
+  expect(readiness.sizes.submission.kind).toBe("untested");
+  expect(readiness.sizes.confirmation.defaultLookup.display).not.toBe(
+    readiness.sizes.confirmation.historicalLookup.display,
+  );
+  expect(readiness.journeys[0]?.verified).toBeFalsy();
+  expect(
+    readiness.journeys[0].steps.find((step) => step.name === "Confirm")?.kind,
+  ).toBe("untested");
+  expect(readiness.journeys[1]?.firstBlocker).toContain("signing");
+});
+
+test("publishes the same claims in the versioned export", async ({
+  request,
+}) => {
+  const response = await request.get("/readiness.json");
+  expect(response.ok()).toBeTruthy();
+  const body = await response.json();
+  const expected = readinessExport();
+  expect(body.schemaVersion).toBe(1);
+  expect(body.lead).toBe(expected.lead);
+  expect(body.copy).toBe(readinessCopy());
+  expect(body.software.stable).toEqual(expected.software.stable);
+  expect(body.readers.verified).toEqual(expected.readers.verified);
+  expect(body.adoption.unknown).toContain(
+    "Mainnet post-quantum transaction share",
+  );
+});
+
+test("leads the home page with the decision dashboard", async ({ page }) => {
+  await page.goto("/");
+  await expect(
+    page.getByRole("heading", { name: "Choose a tested release", level: 1 }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Solana PQ Readiness Index" }),
+  ).toBeVisible();
+  await expect(page.locator("#decision")).toContainText(readiness.lead);
+  await expect(page.locator("#decision")).toContainText("0 of 3");
+  await expect(page.locator("#software")).toContainText("2 of 2");
+  await expect(page.locator("#software")).toContainText(
+    readiness.readers.noReader + " transaction rows have no reader",
+  );
+  await expect(page.locator("#journeys")).toContainText("Wallet signing");
+  const saved = page.locator("#journeys details").first();
+  await saved.locator("summary").click();
+  const confirm = saved.getByRole("row", { name: /^Confirm / });
+  await expect(confirm).toContainText("No direct test");
+  await expect(confirm).toContainText("A new confirmation was not requested");
+  await expect(page.locator("#adoption")).toContainText("Unknown");
+  await expect(page.getByRole("heading", { name: /grade/i })).toHaveCount(0);
+});
+
+test("copies the same decision summary the export publishes", async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.goto("/");
+  await page.getByRole("button", { name: "Copy decision summary" }).click();
+  await expect(page.locator("#decision").getByRole("status")).toHaveText(
+    "Summary copied",
+  );
+  const copied = await page.evaluate(() => navigator.clipboard.readText());
+  expect(copied).toBe(readinessCopy());
+});
+
+test("keeps the decision dashboard usable on a narrow viewport", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 720 });
+  await page.goto("/");
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(320);
+  await expect(page.locator("#network")).toBeVisible();
+  await page.getByRole("link", { name: "See software results" }).focus();
+  await expect(
+    page.getByRole("link", { name: "See software results" }),
+  ).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#software")).toBeInViewport();
+});
+
+test("keeps passing reader pins separate from scanned revisions", () => {
+  const explorer = readiness.readers.rows.find(
+    (row) => row.repo === "solana-foundation/explorer",
+  );
+  const agave = readiness.readers.rows.find(
+    (row) => row.repo === "apfitzge/agave",
+  );
+  expect(explorer?.testedSha).toBeTruthy();
+  expect(agave?.testedRepo).toBe("blueshift-gg/agave-sdk");
+  expect(agave?.testedSha).not.toBe(agave?.scannedSha);
+  expect(explorer?.channel).toBe("source");
+  expect(agave?.channel).toBe("source");
+});
+
+test("does not count dependency-only rows as direct tests", () => {
+  expect(readiness.readers.tested).toBe(
+    readiness.readers.passed + readiness.readers.failed,
+  );
+  expect(readiness.readers.indirect).toBeGreaterThan(0);
+  expect(
+    readiness.readers.rows.filter((row) => row.kind === "indirect").length,
+  ).toBe(readiness.readers.indirect);
+  expect(readiness.readers.coverage.numerator).toBe(readiness.readers.tested);
+  expect(readiness.readers.verified.numerator).toBe(readiness.readers.passed);
+});
+
+test("treats missing software and client inputs as unknown or empty", () => {
+  const missing = deriveReadiness({
+    matrix: [] as typeof matrix,
+    clients: {
+      ...clients,
+      clients: [],
+      other: [],
+      indexed_stake_pct: 0,
+    },
+  });
+  expect(missing.software.stable.display).toBe("No data");
+  expect(missing.software.preview.display).toBe("No data");
+  expect(missing.network.validators.clients).toEqual([]);
+  expect(missing.network.validators.versionsVerified).toBeFalsy();
+});
+
+test("keeps a partial wallet journey unverified", () => {
+  const wallet = readiness.journeys.find((row) => row.id === "wallet-transfer");
+  expect(wallet?.verified).toBeFalsy();
+  expect(wallet?.steps.some((step) => step.kind === "untested")).toBeTruthy();
+  expect(
+    readiness.software.rpc.find((row) => row.operation === "submission")?.kind,
+  ).toBe("untested");
+});
+
+test("keeps frozen project scores on the published snapshot", async ({
+  request,
+}) => {
+  const feed = await (await request.get("/data.json")).json();
+  expect(feed.avg_score).toBe(snapshot.avg_score);
+  expect(feed.repos.map((row: { score: number }) => row.score)).toEqual(
+    snapshot.repos.map((row) => row.score),
+  );
+  expect(feed.repos.map((row: { repo: string }) => row.repo)).toEqual(
+    snapshot.repos.map((row) => row.repo),
+  );
+  const exported = await (await request.get("/readiness.json")).json();
+  expect(exported.generatedAt).toBe(snapshot.generated_at);
+  expect(exported.scoring.track1).toBe("50/20/10/20");
+  expect(exported.provenance.refresh).toBe("Existing daily rescan only");
+});
+
+test("links report pages back to the same derived claims", async ({ page }) => {
+  for (const path of [
+    "/roadmap/",
+    "/ecosystem/",
+    "/transactions/",
+    "/interop/",
+    "/sync/",
+    "/research/",
+    "/developers/",
+  ]) {
+    await page.goto(path);
+    await expect(
+      page.getByRole("link", { name: "Open the decision dashboard" }),
+    ).toBeVisible();
+  }
+});
+
+function historicalSnapshot(revision: string): typeof snapshot {
+  return JSON.parse(
+    execFileSync("git", ["show", revision + ":data/scoreboard.json"], {
+      encoding: "utf8",
+      maxBuffer: 16 * 1024 * 1024,
+    }),
+  );
+}
+
+test("historical methodology change preserves reader identities and observations", () => {
+  const [before, after] = [
+    "b4c89356e149efb7c8de07834d358ccf9adb71c8",
+    "d5969f0db4718b42c3ba1812109cf1d48e562d30",
+  ].map((rev) =>
+    deriveReadiness({
+      snapshot: historicalSnapshot(rev),
+      projects: JSON.parse(
+        execFileSync("git", ["show", rev + ":compat/projects.json"], {
+          encoding: "utf8",
+        }),
+      ),
+    }),
+  );
+  expect(
+    [before, after].map((model) => [
+      model.readers.eligible,
+      model.scoring.average,
+      model.readers.rows.reduce((sum, row) => sum + row.score, 0),
+    ]),
+  ).toEqual([
+    [115, 28.3, 3260],
+    [115, 28.5, 3280],
+  ]);
+  const prior = new Map(before.readers.rows.map((row) => [row.repo, row]));
+  const movements = after.readers.rows.filter(
+    (row) => row.score !== prior.get(row.repo)?.score,
+  );
+  expect(movements).toHaveLength(4);
+  expect(prior.get("solana-foundation/explorer")?.testedSha).toBe(
+    "0af6482b7c70defde8d6a2aca190ccc4def98731",
+  );
+  for (const row of after.readers.rows) {
+    const original = prior.get(row.repo)!;
+    expect(row).toEqual({ ...original, score: row.score });
+    expect([0, 5]).toContain(row.score - original.score);
+  }
+});
+
+test("the two 113-project cohorts overlap only on dependency evidence", () => {
+  const frozen = historicalSnapshot("5d97407fbd6990bca68050bd3d28fdc18edbbd68");
+  const { readers } = deriveReadiness({ snapshot: frozen });
+  const transactions = frozen.repos.filter((row) => !row.source_only);
+  const dependency = transactions
+    .filter((row) => row.library_test)
+    .map((row) => row.repo);
+  const noTest = transactions
+    .filter((row) => row.runtime_status === "UNTESTED")
+    .map((row) => row.repo);
+  const blocked = transactions
+    .filter(
+      (row) =>
+        !row.no_reader && (row.runtime_status === "FAILED" || row.library_test),
+    )
+    .map((row) => row.repo);
+  expect(readers.withoutTest.members).toEqual(noTest);
+  expect(readers.blocked.members).toEqual(blocked);
+  expect(readers.withoutTest.display).toBe("113 of 165");
+  expect(readers.blocked.display).toBe("113 of 115");
+  expect(noTest.filter((id) => blocked.includes(id))).toEqual(dependency);
+  expect(new Set([...noTest, ...blocked]).size).toBe(163);
+  expect(readers.excluded).toHaveLength(135);
+});
+
+test("missing and stale observations cannot earn direct coverage", () => {
+  const missing = structuredClone(snapshot);
+  const first = missing.repos.find((row) => row.runtime_status === "PASSED")!;
+  delete first.runtime_evidence;
+  const result = deriveReadiness({ snapshot: missing });
+  expect(result.readers.tested).toBe(readiness.readers.tested - 1);
+  expect(result.readers.rows.find((row) => row.repo === first.repo)?.kind).toBe(
+    "untested",
+  );
+  const stale = deriveReadiness({
+    wires: wires.filter((row) => row.format !== "v2"),
+  });
+  expect(stale.readers.stale).toBe(readiness.readers.tested);
+  expect(stale.readers.success.display).toBe("No data");
+  expect(stale.readers.rows[0].testedAt).toBe(
+    readiness.readers.rows[0].testedAt,
+  );
+  const drift = structuredClone(channels);
+  drift.packages["@solana/kit"].latest = "9.0.0";
+  const changed = deriveReadiness({ channels: drift });
+  expect(changed.software.stable.denominator).toBe(
+    readiness.software.stable.denominator - 1,
+  );
+  expect(changed.software.preview).toEqual(readiness.software.preview);
+  expect(
+    changed.readers.rows.find((row) => row.repo === "anza-xyz/kit")?.kind,
+  ).toBe("stale");
+  expect(
+    deriveReadiness({
+      matrix: matrix.map((row) => ({
+        ...row,
+        v2: { ...row.v2, complete: false },
+      })),
+    }).software.stable.display,
+  ).toBe("No data");
+});
+
+test("a missing lookup is neither a failed transfer nor a fresh confirmation", () => {
+  const empty = structuredClone(statusHistory);
+  empty.statusHistory.default = [];
+  const model = deriveReadiness({ statusHistory: empty });
+  expect(model.sizes.confirmation.defaultLookup.display).toBe("No data");
+  for (const operation of ["confirmation", "default lookup", "submission"])
+    expect(
+      model.software.rpc.find((row) => row.operation === operation)?.kind,
+    ).toBe("untested");
+  empty.genesis = "other";
+  expect(
+    deriveReadiness({ statusHistory: empty }).software.rpc.find(
+      (row) => row.operation === "historical lookup",
+    )?.kind,
+  ).toBe("stale");
+  expect(
+    readiness.readers.rows.find((row) => row.repo === "apfitzge/agave")?.kib12,
+  ).toBe("untested");
+  expect(readiness.sizes.signing.denominator).toBe(readiness.readers.eligible);
+  const duplicate = structuredClone(retestQueue);
+  duplicate[0].projects.push(duplicate[0].projects[0]);
+  expect(deriveReadiness({ retestQueue: duplicate }).blockers).toEqual(
+    readiness.blockers,
+  );
+});
+
+test("both published indexes preserve score, grade, revision and canonical position", async ({
+  request,
+}) => {
+  for (const [path, source] of [
+    ["/data.json", snapshot],
+    ["/constellation.json", constellation],
+  ] as const) {
+    const feed = await (await request.get(path)).json();
+    const identity = ({
+      repo,
+      score,
+      grade,
+      head_sha,
+    }: {
+      repo: string;
+      score: number;
+      grade: string;
+      head_sha: string;
+    }) => [repo, score, grade, head_sha];
+    expect(feed.repos.map(identity)).toEqual(source.repos.map(identity));
+    expect(feed.avg_score).toEqual(source.avg_score);
+  }
+  expect(await (await request.get("/readiness.json")).json()).toEqual(
+    JSON.parse(JSON.stringify(readinessExport())),
+  );
+});
+
+test("keyboard search presents each linked decision and restores its destination", async ({
+  page,
+}) => {
+  await page.goto("/?from=search");
+  for (const [section, topic] of Object.entries(decisionTopics())) {
+    await page.getByRole("button", { name: "Search SolPQ" }).click();
+    const input = page.getByRole("combobox", { name: "Search SolPQ" });
+    await input.fill(topic.title);
+    const option = page.getByRole("option").filter({ hasText: topic.title });
+    await expect(option).toContainText(topic.detail);
+    await input.press("Enter");
+    await expect(page).toHaveURL("/?from=search#" + section);
+    await expect(page.locator("#" + section)).toBeFocused();
+    await expect(page.locator("#" + section)).toBeInViewport();
+  }
+});
+
+test("disclosures and manual copy work with enlarged text on mobile", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 850 });
+  await page.addInitScript(() =>
+    Object.defineProperty(navigator, "clipboard", { value: undefined }),
+  );
+  await page.goto("/");
+  await page.addStyleTag({ content: "html {font-size:200%}" });
+  await page.getByRole("button", { name: "Copy decision summary" }).click();
+  const field = page.getByRole("textbox", {
+    name: "Select and copy the decision summary",
+  });
+  await expect(field).toBeFocused();
+  await expect(field).toHaveValue(readinessCopy());
+  await page.getByRole("button", { name: "Close summary" }).click();
+  for (const summary of await page.locator("#decision summary").all()) {
+    await summary.focus();
+    await page.keyboard.press("Enter");
+    await expect(summary.locator("..")).toHaveAttribute("open", "");
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(390);
+  }
+});

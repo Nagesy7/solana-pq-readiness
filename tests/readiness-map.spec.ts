@@ -219,7 +219,7 @@ test.describe("readiness map hero layout", () => {
             mapConfig.id === "pq-map"
               ? "Solana PQ Readiness Index"
               : "Constellation Readiness",
-          level: 1,
+          level: mapConfig.id === "pq-map" ? 2 : 1,
         });
         const slider = map.getByRole("slider", { name: "Repository" });
         const legend = map.locator("dl");

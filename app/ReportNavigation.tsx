@@ -103,24 +103,25 @@ export default function ReportNavigation({
           signal: cancel.signal,
         });
       }
-      void document.fonts.ready.then(() =>
-        requestAnimationFrame(() =>
-          requestAnimationFrame(() => {
-            if (cancel.signal.aborted) return;
-            stop();
-            const distance =
-              target.getBoundingClientRect().top -
-              bar.getBoundingClientRect().bottom;
-            if (
-              location.hash === fragment &&
-              ((distance < 0 && distance > -innerHeight / 2) ||
-                (target.closest("details") &&
-                  (distance < 0 || distance > innerHeight / 2)))
-            )
-              target.scrollIntoView();
-          }),
-        ),
-      );
+      // Each hydrated table can insert a row of controls above the fragment.
+      // Keep the original target anchored through layout changes until input,
+      // including when the user arrives before the first font measurement.
+      const align = () => {
+        if (cancel.signal.aborted || location.hash !== fragment) return;
+        const top = target.getBoundingClientRect().top;
+        const inset = parseFloat(
+          getComputedStyle(document.documentElement).scrollPaddingTop,
+        );
+        if (Math.abs(top - inset) > 2)
+          target.scrollIntoView({ block: "start", behavior: "instant" });
+        schedule();
+      };
+      const layout = new ResizeObserver(align);
+      layout.observe(document.body);
+      cancel.signal.addEventListener("abort", () => layout.disconnect(), {
+        once: true,
+      });
+      void document.fonts.ready.then(align);
     }
     observer.observe(document.body);
     nav.addEventListener("scroll", measure, { passive: true });

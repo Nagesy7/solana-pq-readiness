@@ -10,6 +10,7 @@ import SdkTests from "../reports/SdkTests";
 import InvalidTests from "../reports/InvalidTests";
 import ProviderTests from "../reports/ProviderTests";
 import Simulator from "../Simulator";
+import ReadinessStrip from "../ReadinessStrip";
 
 const versions = study.groups["All non-vote transactions"].versions;
 const path = "/transactions/";
@@ -34,6 +35,7 @@ export default function Page() {
         ),
       }}
     >
+      <ReadinessStrip focus="software" />
       <ReplayTools
         sample={study.groups["Jupiter v6"].examples.rescued.signature}
       />

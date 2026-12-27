@@ -12,6 +12,7 @@ import manifest from "../../data/benchmarks.json";
 import { reportPages } from "../../lib/sections";
 import { pageMetadata } from "../../lib/site";
 import ReportPage from "../ReportPage";
+import ReadinessStrip from "../ReadinessStrip";
 import BenchmarkIndex from "../reports/BenchmarkIndex";
 import Benchmarks from "../reports/Benchmarks";
 import BeyondSignatures from "../reports/BeyondSignatures";
@@ -41,6 +42,7 @@ export default function Page() {
         ],
       }}
     >
+      <ReadinessStrip focus="adoption" />
       <p className="subtitle">
         <a href="/research/infrastructure/">Infrastructure Lab →</a> Compare
         modeled ledger demand and inspect a local validator I/O report.

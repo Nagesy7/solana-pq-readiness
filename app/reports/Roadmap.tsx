@@ -1,4 +1,3 @@
-import snapshot from "../../data/scoreboard.json";
 import {
   checked,
   gates,
@@ -12,9 +11,10 @@ import {
 } from "../../lib/roadmap";
 import TableScroll from "../TableScroll";
 import styles from "./Roadmap.module.css";
+import { readiness } from "../../lib/readiness";
 
-const { PASSED, PARTIAL, FAILED } = snapshot.runtime_counts;
-const tested = PASSED + PARTIAL + FAILED;
+const tested = readiness.readers.tested;
+const passed = readiness.readers.passed;
 const tag = { done: "tag-mint", partial: "tag-gold", none: "tag-muted" };
 
 function Timeline({ items, live }: { items: Milestone[]; live?: boolean }) {
@@ -75,11 +75,11 @@ export default function Roadmap() {
         <p className="qd-note">
           Some vaults already check post-quantum signatures inside a program.
           Each transaction to them still needs an Ed25519 signature to pay its
-          fee. We also tested {tested} projects that read transactions, and{" "}
-          <a href="/#repositories">
-            {PASSED} of them can read V2, the post-quantum format
+          fee. Direct reader tests cover {tested} scored readers, and{" "}
+          <a href="/#software">
+            {passed} of them passed V2
           </a>
-          .
+          . {readiness.readers.indirect} more have dependency evidence only.
         </p>
       </section>
 

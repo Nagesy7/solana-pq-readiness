@@ -2,7 +2,7 @@
 
 [![Verify scanner decisions](https://github.com/0xNyk/solana-pq-readiness/actions/workflows/verify-scanners.yml/badge.svg?branch=main)](https://github.com/0xNyk/solana-pq-readiness/actions/workflows/verify-scanners.yml)
 
-[Dashboard](https://solpq.xyz/) · [Interop](https://solpq.xyz/interop/) · [Roadmap](https://solpq.xyz/roadmap/) · [Developer guide](https://solpq.xyz/developers/) · [JSON feed](https://solpq.xyz/data.json) · [Audit summary](AUDIT_SUMMARY.md) · [Contributing](#contributing)
+[Dashboard](https://solpq.xyz/) · [Interop](https://solpq.xyz/interop/) · [Roadmap](https://solpq.xyz/roadmap/) · [Developer guide](https://solpq.xyz/developers/) · [JSON feed](https://solpq.xyz/data.json) · [Decision summary](https://solpq.xyz/readiness.json) · [Audit summary](AUDIT_SUMMARY.md) · [Contributing](#contributing)
 
 SolPQ helps Solana maintainers find code that may need to change for post-quantum transactions. It covers validators, RPC and data services, wallets, SDKs and programs. Each report links source findings to a Git commit and lists any V2 parser tests by package version. The scanner uses Solana Edgenet `5.0.0-alpha.2` as its baseline.
 
@@ -12,7 +12,7 @@ SolPQ helps Solana maintainers find code that may need to change for post-quantu
 
 | Page | What it answers |
 | --- | --- |
-| [Index](https://solpq.xyz/) | Which projects read V2 transactions, handle 8 and 12 KiB, and what each one still has to change |
+| [Index](https://solpq.xyz/) | Which release to use, which capability is active, what still blocks a flow, and which projects read V2 |
 | [Roadmap](https://solpq.xyz/roadmap/) | Which upgrades are live, which are planned, and what users, wallets, programs and validators should do |
 | [Transactions](https://solpq.xyz/transactions/) | How large a mainnet transaction becomes as V2, and which SDK releases can read it |
 | [Ecosystem](https://solpq.xyz/ecosystem/) | How far validator clients, wallets and custody providers are, and which mainnet programs are exposed |
@@ -76,6 +76,14 @@ Look for the scanned commit, published score and V2 status. If the status is `UN
 | Check the 12 KiB target | [Signed SDK probes](#test-the-12-kib-target) and [size simulator](https://solpq.xyz/transactions/#simulator) |
 | Inspect transaction measurements | [Transaction tests](https://solpq.xyz/transactions/) and [data sources](#data-and-reports) |
 | Integrate the CLI into CI | [Agent and maintainer guide](AGENTS.md) |
+
+## Reading the decision dashboard
+
+[Readiness JSON](https://solpq.xyz/readiness.json) uses `schemaVersion: 1`. Its snapshot date identifies the repository index. Check each observation date and cluster before using a result. A reader row identifies the scanned revision and, where available, the tested build. An offline reader pass covers the named fixtures only. A missing recent RPC status leaves fresh confirmation unknown.
+
+`readers.coverage` counts current direct tests among eligible readers. `success` divides passes by direct tests and `verified` divides passes by eligible readers. Empty denominators display “No data”. `withoutTest.members` includes transaction projects with no reader. `blocked.members` includes eligible direct failures and dependency blockers. A project can appear in both groups. Use [the retest queue](https://solpq.xyz/interop/#retest-queue) for exact versions and reproducible commands.
+
+The static build derives this summary from the existing snapshot, protocol observations and saved compatibility results. The [repository index](https://solpq.xyz/#repositories), [scoring rules](https://solpq.xyz/#scoring) and independent [Constellation index](https://solpq.xyz/constellation/) retain their original ordering and scoring.
 
 ## Contributing
 

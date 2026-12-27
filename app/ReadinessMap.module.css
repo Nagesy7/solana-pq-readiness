@@ -5,7 +5,8 @@
   gap: clamp(var(--space-8), 4vw, var(--space-16));
   padding-block: var(--space-1) var(--space-4);
 }
-.intro h1 {
+.intro h1,
+.intro h2 {
   font-size: clamp(2.625rem, 5.2vw, 4.875rem);
   line-height: 0.99;
   margin-bottom: var(--space-5);
@@ -367,7 +368,8 @@
   .mode > span {
     display: inline;
   }
-  .intro h1 {
+  .intro h1,
+  .intro h2 {
     font-size: clamp(2.25rem, 7vw, 3.5rem);
     margin-bottom: var(--space-4);
   }
@@ -432,7 +434,8 @@
   .resources button[id] {
     font-size: var(--text-caption);
   }
-  .intro h1 {
+  .intro h1,
+  .intro h2 {
     font-size: clamp(2.1875rem, 10.4vw, 3rem);
   }
 }

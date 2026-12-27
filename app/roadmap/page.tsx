@@ -3,6 +3,7 @@ import { reportPages } from "../../lib/sections";
 import { pageMetadata } from "../../lib/site";
 import ReportPage from "../ReportPage";
 import Roadmap from "../reports/Roadmap";
+import ReadinessStrip from "../ReadinessStrip";
 
 const milestones = [...past, ...planned];
 const path = "/roadmap/";
@@ -22,6 +23,7 @@ export default function Page() {
         ]),
       }}
     >
+      <ReadinessStrip focus="network" />
       <Roadmap />
     </ReportPage>
   );

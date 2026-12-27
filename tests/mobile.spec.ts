@@ -96,3 +96,16 @@ for (const path of reportPaths) {
     expect(problems).toEqual([]);
   });
 }
+
+test("/research/ keeps closed disclosure tables out of the scroll group", async ({
+  page,
+}) => {
+  await page.goto("/research/");
+  const hidden = page.locator("details:not([open]) .replay-table-wrap").first();
+  await expect(hidden).toBeAttached();
+  await expect(hidden).not.toHaveAttribute("role", "group");
+  await expect(hidden).not.toHaveAttribute("tabindex", "0");
+  await expect(
+    page.locator('.replay-table-wrap[role="group"]').first(),
+  ).toBeVisible();
+});

@@ -11,7 +11,7 @@ type Row = {
 
 // Run only during export. The checkout SHA identifies the scanned project,
 // while the test may compile a different repository selected by Cargo.lock.
-export function readerSource(row: Row) {
+export function readerSource(row: Row, pins = projects) {
   const test = row.runtime_evidence;
   if (!test?.source_built) return;
   if (
@@ -19,7 +19,7 @@ export function readerSource(row: Row) {
     row.repo !== "apfitzge/agave"
   )
     return;
-  const pin = projects[row.repo];
+  const pin = pins[row.repo];
   if (test.package !== pin.package || test.version !== pin.version)
     throw new Error("Reader test and source pin disagree for " + row.repo);
   if ("commit" in pin) {
@@ -38,8 +38,8 @@ export function readerSource(row: Row) {
   throw new Error("Missing matching reader commit for " + row.repo);
 }
 
-export function withReaderSource<T extends Row>(row: T) {
-  const source = readerSource(row);
+export function withReaderSource<T extends Row>(row: T, pins = projects) {
+  const source = readerSource(row, pins);
   return source
     ? { ...row, runtime_evidence: { ...row.runtime_evidence, ...source } }
     : row;

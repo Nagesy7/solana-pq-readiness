@@ -136,7 +136,7 @@ export default function ReportPage({
                         style: "percent",
                         maximumFractionDigits: 1,
                       })
-                    : "—"}
+                    : "No data"}
                 </span>
               </span>
             ))}

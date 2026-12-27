@@ -8,6 +8,7 @@ import Exposure from "../reports/Exposure";
 import Suite from "../reports/Suite";
 import UpstreamBlockers from "../reports/UpstreamBlockers";
 import ValidatorClients from "../reports/ValidatorClients";
+import ReadinessStrip from "../ReadinessStrip";
 
 const path = "/ecosystem/";
 const { title, description } = reportPages[path];
@@ -26,6 +27,7 @@ export default function Page() {
         ],
       }}
     >
+      <ReadinessStrip focus="software" />
       <UpstreamBlockers />
       <ValidatorClients />
       <WalletCustody />

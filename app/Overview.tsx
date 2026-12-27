@@ -3,6 +3,7 @@ import type { Summary } from "../lib/audit";
 import Methodology from "./Methodology";
 import Icon from "./Icon";
 import ReadinessMap from "./ReadinessMap";
+import { readiness } from "../lib/readiness";
 import styles from "./ReadinessMap.module.css";
 
 export default function Overview({
@@ -17,9 +18,8 @@ export default function Overview({
   paper?: string;
 }) {
   const kind = paper ? "constellation" : "pq";
-  const passed = rows.filter((r) => r.runtime_status === "PASSED").length;
-  const large = rows.filter((r) => r.support?.kib12 === "YES").length;
   const sourceOnlyRows = rows.filter((r) => r.source_only);
+  const readers = readiness.readers;
 
   return (
     <div className="hero">
@@ -33,16 +33,14 @@ export default function Overview({
             )}
             <span id="date">Scanned {date}</span>
           </div>
-          <h1>
-            {paper ? (
-              "Constellation Readiness"
-            ) : (
-              <>
-                Solana PQ <br />
-                Readiness Index
-              </>
-            )}
-          </h1>
+          {paper ? (
+            <h1>Constellation Readiness</h1>
+          ) : (
+            <h2 id="repository-index">
+              Solana PQ <br />
+              Readiness Index
+            </h2>
+          )}
           {!paper && (
             <div className={styles.dek}>
               Check post-quantum support across {rows.length} Solana
@@ -61,11 +59,13 @@ export default function Overview({
                   className={styles.evidence}
                   href="/?track=runtime&runtime=PASSED#repositories"
                 >
-                  {passed} of {rows.length - sourceOnlyRows.length} transaction
-                  projects
+                  {readers.passed} of {readers.tested} directly tested readers
                 </a>{" "}
-                passed the V2 tests through 8 KiB.{" "}
-                {large === 1 ? "One reads 12 KiB." : large + " read 12 KiB."}{" "}
+                passed V2. {readers.indirect} more have dependency evidence
+                only.{" "}
+                {readiness.sizes.kib12.readers.numerator === 1
+                  ? "One reads 12 KiB."
+                  : readiness.sizes.kib12.readers.numerator + " read 12 KiB."}{" "}
                 <a
                   className={styles.evidence}
                   href="/?track=source#repositories"

@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import snapshot from "../data/scoreboard.json";
+import { readiness } from "../lib/readiness";
 import { checked, past, planned, upgrades } from "../lib/roadmap";
 
 test("the roadmap separates what happened from what is planned", async ({
@@ -24,10 +24,12 @@ test("the roadmap separates what happened from what is planned", async ({
 test("the roadmap counts V2 readers from the published index", async ({
   page,
 }) => {
-  const { PASSED, PARTIAL, FAILED } = snapshot.runtime_counts;
   await page.goto("/roadmap/");
   await expect(page.locator("#pq-roadmap")).toContainText(
-    `tested ${PASSED + PARTIAL + FAILED} projects that read transactions, and ${PASSED} of them`,
+    `Direct reader tests cover ${readiness.readers.tested} scored readers, and ${readiness.readers.passed} of them`,
+  );
+  await expect(page.locator("#pq-roadmap")).toContainText(
+    `${readiness.readers.indirect} more have dependency evidence only`,
   );
 });
 
