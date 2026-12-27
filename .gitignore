@@ -72,6 +72,7 @@ Thumbs.db
 /x_launch_draft.md
 bench/.src/
 bench/target/
+bench/results/infra-*.json
 
 # Operator-only files, including accidental copies outside the collector directory
 budget.json

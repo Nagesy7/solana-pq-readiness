@@ -24,7 +24,7 @@ SolPQ helps Solana maintainers find code that may need to change for post-quantu
 
 ### Validator storage
 
-The [demand feed](https://solpq.xyz/validator-demand.json) summarizes two frozen four-hour LaserStream samples. To reproduce it with a local journal covering both samples, run `python3 scripts/validator_demand.py /path/to/mainnet.sqlite > demand.json` and compare with `data/validator-demand.json`. The generator checks each 15-minute window against the frozen packing fixtures. Its byte counts exclude physical storage overhead. The [collector](docs/validator-io.md) measures a separate workload on the operator’s Linux host.
+The [demand feed](https://solpq.xyz/validator-demand.json) summarizes two frozen four-hour LaserStream samples. To reproduce it with a local journal covering both samples, run `python3 scripts/validator_demand.py /path/to/mainnet.sqlite > demand.json` and compare with `data/validator-demand.json`. The generator checks each 15-minute window against the frozen packing fixtures. Its byte counts exclude physical storage overhead. The [benchmark runbook](docs/validator-bench.md) covers scratch I/O, Agave signature checks, offline replay and read-only [validator telemetry](docs/validator-io.md) on Linux.
 
 The [three-hour follow-up](https://solpq.xyz/validator-followup.json) starts at the end of the first sample. Run the same command with `--followup` before the output redirection to reproduce it. Compare mean packed bytes per observed block across these unequal windows. The percentage change within each sample divides the additional bytes at 12 KiB by packed bytes at 8 KiB.
 
