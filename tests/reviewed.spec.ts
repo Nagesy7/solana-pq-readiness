@@ -1,7 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { reviewedBuild, reviewedRetests, readerProbe } from "../lib/reviewed";
-import { retestQueue } from "../lib/retest-queue";
-import { fingerprint, unchangedRun } from "../lib/sdkHistory";
+import { fingerprint, sdkHistory, unchangedRun } from "../lib/sdkHistory";
 import { pulse } from "../lib/pulse";
 import { follows } from "../app/pulse/watch";
 
@@ -26,6 +25,19 @@ test("reviewed builds are grouped by SDK workflow and retain exact lockfile foll
     const event = pulse.events.find(
       (e) => e.subject === r.sdk && e.related?.href === r.run,
     )!;
+    if (unchangedRun(rows, sdkHistory)) {
+      expect(event).toBeUndefined();
+      for (const row of rows)
+        expect(sdkHistory).toContainEqual(
+          expect.objectContaining({
+            sdk: row.sdk,
+            runId: row.runId,
+            version: row.version,
+            outcomes: row.outcomes,
+          }),
+        );
+      continue;
+    }
     expect(event.category).toBe("interop");
     expect(event.related?.href).toBe(r.run);
     expect(event.retests?.map((row) => row.version)).toEqual(
@@ -52,7 +64,10 @@ test("mobile Pulse leads to exact reader and SDK evidence", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 320, height: 820 });
-  for (const row of [readerProbe, reviewedRetests[0]]) {
+  const visible = reviewedRetests.find((r) =>
+    pulse.events.some((e) => e.subject === r.sdk && e.related?.href === r.run),
+  );
+  for (const row of visible ? [readerProbe, visible] : [readerProbe]) {
     await page.goto("/pulse/?category=interop");
     await expect(
       page.getByRole("button", { name: "Interop", exact: true }),
@@ -120,12 +135,32 @@ test("a smaller batch changes coverage even when individual results match", () =
   expect(unchangedRun(group.slice(0, 1), older)).toBe(false);
 });
 test("archived SDK aliases find the dated batch", async ({ page }) => {
-  const e = pulse.events.find((e) => e.retests)!;
+  const r = reviewedRetests[0];
+  const e = {
+    id: "https://solpq.xyz/pulse/#update-98765432109876543210",
+    title: r.sdk + " · SDK retest",
+    subject: r.sdk,
+    category: "interop",
+    evidenceFile: "reviewed-retests",
+    downstream: r.projects,
+    detail: "Archived SDK replay",
+    at: r.testedAt,
+  };
   const hash = "update-12345678901234567890";
   const event = {
     ...e,
     commit: "a".repeat(40),
-    retests: [{ ...e.retests![0], alias: hash }],
+    retests: [
+      {
+        version: r.version,
+        controls: r.controls,
+        v2: r.v2,
+        href: r.href,
+        projects: r.projects,
+        resultHash: fingerprint(r.outcomes),
+        alias: hash,
+      },
+    ],
   };
   await page.route("**/pulse-history.json", (route) =>
     route.fulfill({ json: { schemaVersion: 1, events: [event] } }),
@@ -135,4 +170,19 @@ test("archived SDK aliases find the dated batch", async ({ page }) => {
     e.title,
   );
   await expect(page.locator("article[data-target=true]")).toBeInViewport();
+});
+
+test("the mobile SDK archive retains evidence independently of timeline visibility", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 820 });
+  await page.goto("/pulse/");
+  const archive = page.locator("#sdk-history");
+  await archive.locator("summary").click();
+  await expect(archive.locator("li")).toHaveCount(sdkHistory.length);
+  const latest = sdkHistory[0];
+  const row = archive.locator("li").first();
+  await expect(row.getByRole("link")).toHaveAttribute("href", latest.run);
+  await expect(row).toContainText(latest.version);
+  await expect(row).toContainText("V2 " + latest.v2);
 });
