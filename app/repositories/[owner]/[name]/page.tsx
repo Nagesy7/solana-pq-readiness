@@ -1,3 +1,4 @@
+import experimentalBranches from "../../../../data/experimental-branches.json";
 import { ResultsBackLink } from "../../../ResultsNavigation";
 import CopyEvidence from "./CopyEvidence";
 import { pathToMax } from "../../../../lib/path";
@@ -225,6 +226,11 @@ export default async function Report(props: Props) {
           </a>
           {blocker && <a href={blockerHref(blocker)}>View V2 blocker</a>}
 
+          {experimentalBranches.some((item) => item.repo === repo.repo) && (
+            <a href={"/interop/#branch-" + repo.repo.replace("/", "_")}>
+              Experimental PQ source →
+            </a>
+          )}
           <CopyEvidence text={evidence} />
         </div>
         <div className={styles.method}>

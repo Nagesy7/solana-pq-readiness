@@ -1,0 +1,48 @@
+[
+  {
+    "repo": "solana-foundation/solana-web3.js",
+    "name": "Solana web3.js",
+    "observedAt": "2026-12-27",
+    "branch": "experimental/pq",
+    "sha": "a48228058f34ad91a645c2746ae3214dce3f03d2",
+    "defaultSha": "7e01fff866bec36da6d25a74b028903b2905aa89",
+    "releaseCompared": "v3.2.1",
+    "status": "experimental-source",
+    "summary": "The V2 transaction package adds an ML-DSA-44 keypair and derives a typed signer address.",
+    "evidence": [
+      {
+        "label": "Signer implementation",
+        "path": "packages/web3.js-transaction-v2/src/ml-dsa-44-keypair.ts",
+        "line": 41
+      },
+      {
+        "label": "V2 example",
+        "path": "examples/pq/src/v2-transaction.ts",
+        "line": 8
+      }
+    ]
+  },
+  {
+    "repo": "solana-foundation/pay-kit",
+    "name": "Pay Kit",
+    "observedAt": "2026-12-27",
+    "branch": "feat/pq-mpp-session",
+    "sha": "5b87a390b5de94d54ad88095d99bc0cf8c600f2a",
+    "defaultSha": "2c0591ecbbab94d5190ff6bccea9156cc3928da2",
+    "releaseCompared": "pay-kit-v0.15.1",
+    "status": "experimental-source",
+    "summary": "The Rust client encodes typed V2 signatures. An Edgenet test describes a payment session using ML-DSA-44 signers and vouchers.",
+    "evidence": [
+      {
+        "label": "Typed encoding",
+        "path": "rust/crates/kit/src/core/pq/typed_tx.rs",
+        "line": 2
+      },
+      {
+        "label": "Edgenet test source",
+        "path": "rust/crates/integration-tests/tests/pq_session_edgenet.rs",
+        "line": 1
+      }
+    ]
+  }
+]

@@ -1,3 +1,4 @@
+import experimentalBranches from "../../data/experimental-branches.json";
 import InteropChecks from "./InteropChecks";
 import SquadsReader from "./SquadsReader";
 import Upgrades from "./Upgrades";
@@ -99,6 +100,64 @@ export default function Page() {
       <Upgrades report={upgrades} />
       <InteropChecks />
       <SquadsReader />
+      <section className={s.block} id="experimental-branches">
+        <div className={s.head}>
+          <h2>Experimental branches</h2>
+          <a href="#release-matrix">Compare tested releases ↓</a>
+        </div>
+        <p>
+          These files were absent from the main commits and releases compared
+          below. We inspected source only. No tests were run for these findings,
+          and scores are unchanged.
+        </p>
+        <div className={s.panel}>
+          {experimentalBranches.map((item) => {
+            const github = "https://github.com/" + item.repo;
+            return (
+              <article
+                className={s.detail}
+                key={item.repo}
+                id={"branch-" + item.repo.replace("/", "_")}
+              >
+                <div className={s.head}>
+                  <h3>{item.name}</h3>
+                  <time dateTime={item.observedAt}>{item.observedAt}</time>
+                </div>
+                <a href={github + "/tree/" + item.branch}>{item.branch}</a>
+                {" · "}
+                <a href={github + "/commit/" + item.sha}>
+                  <code>{item.sha.slice(0, 8)}</code>
+                </a>
+                <p>{item.summary}</p>
+                <div className={s.links}>
+                  {item.evidence.map((e) => (
+                    <a
+                      key={e.path}
+                      href={
+                        github +
+                        "/blob/" +
+                        item.sha +
+                        "/" +
+                        e.path +
+                        "#L" +
+                        e.line
+                      }
+                    >
+                      {e.label} ↗
+                    </a>
+                  ))}
+                  <a href={github + "/tree/" + item.defaultSha}>
+                    main · {item.defaultSha.slice(0, 8)}
+                  </a>
+                  <a href={github + "/releases/tag/" + item.releaseCompared}>
+                    {item.releaseCompared}
+                  </a>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      </section>
       <section className={s.block} id="release-matrix">
         <div className={s.head}>
           <h2>Pinned release benchmarks</h2>

@@ -170,6 +170,15 @@ The scanner scores one commit per repository. It follows the GitHub default bran
 
 Run `python3 scripts/upstream.py` with an authenticated GitHub CLI to check public branch names, open PR titles and head names, and open issue titles. Add `--repo anza-xyz/kit` to check one project. The command paginates through each list and reports topic matches, counts and branch drift. It does not read discussion bodies, execute branch code or change scores. The separate PR history covers selected work and can include closed PRs.
 
+### Branch evidence
+
+The existing daily 05:17 UTC rescan and manual runs on main also produce a seven-day `branch-evidence` workflow artifact. Run `python3 scripts/branch_evidence.py /tmp/branches.json` locally. Keep the output outside the checkout. The next run uses the same file as a cache. A cold scan transfers shallow Git objects for the whole index and can take substantial bandwidth. The default budget is 75 minutes.
+
+Every run reads the current scoreboard, requests the full public Git heads namespace (no page cutoff), and records each repository’s default branch, observation time, indexed SHA and branch-to-commit map. Join `repos[slug].refs[branch]` to `heads[sha]`. Each hit gives the first matching path and line for a signal. To inspect it, open `https://github.com/<slug>/blob/<sha>/<path>#L<line>`. Names flagged by the public privacy check appear as `~redacted-` plus the SHA-256 digest of the name. A moved branch uses its new SHA. Deleted refs leave the map. Only complete results at identical commits under the same scanner revision can be reused.
+
+These are lexical leads for follow-up, including tests and comments. A dependency declaration does not prove use. A default branch does not establish a release. This job never builds upstream code, changes scores, or promotes results to released support. See [the file list and patterns](scripts/branch_evidence.py) for exact scope. Generated and vendor directories listed there, submodules, links and unrelated extensions are outside scope. Eligible binary, LFS pointer or missing files (including blobs filtered at 2 MiB) appear in `missing`. Treat zero eligible files, unknown defaults, errors, absent head records and nonempty missing lists as incomplete coverage. An inaccessible repository has an unknown number of refs.
+
+
 The Jito packet codec and Wallet Standard bridge tests use signed bytes without broadcasting. The bridge’s local adapter returns its input unchanged. The Solana Pay probe uses a local merchant response. It decodes the legacy and v0 controls and then stops at signature verification, so its V2 decode failure counts toward the score. Programs that consume instructions need an execution test with a V2 client. A dependency’s parser result cannot establish that the program works.
 
 ## Verify the published scores

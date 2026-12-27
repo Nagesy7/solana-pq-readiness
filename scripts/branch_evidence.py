@@ -1,0 +1,406 @@
+"""Inventory public Git refs and inspect immutable objects without checking out upstream code."""
+
+import argparse
+import hashlib
+import json
+import os
+import re
+import shutil
+import signal
+import subprocess
+import tempfile
+import time
+from datetime import UTC, datetime
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+VERSION = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
+ENV = dict(
+    os.environ,
+    GIT_CONFIG_GLOBAL=os.devnull,
+    GIT_CONFIG_SYSTEM=os.devnull,
+    GIT_TERMINAL_PROMPT="0",
+    GIT_NO_LAZY_FETCH="1",
+)
+SOURCE = (
+    ".rs",
+    ".go",
+    ".c",
+    ".cpp",
+    ".h",
+    ".hpp",
+    ".cs",
+    ".kt",
+    ".java",
+    ".py",
+    ".ts",
+    ".tsx",
+    ".js",
+    ".mjs",
+    ".cjs",
+    ".jsx",
+    ".swift",
+    ".dart",
+    ".rb",
+)
+MANIFEST = {
+    "cargo.toml",
+    "package.json",
+    "go.mod",
+    "pyproject.toml",
+    "requirements.txt",
+    "pom.xml",
+    "build.gradle",
+    "build.gradle.kts",
+    "package.swift",
+    "pubspec.yaml",
+}
+IGNORE = {
+    "node_modules",
+    "vendor",
+    "target",
+    "dist",
+    "build",
+    "third_party",
+    "coverage",
+    ".git",
+}
+PATTERNS = {
+    "pq": rb"ml[-_ ]?dsa(?:[-_ ]?44)?|post[-_ ]?quantum|dilithium|pq[-_ ]?(?:signature|transaction|signer)",
+    "v2": rb"(?:tx|transaction|message)[-_ ]?v2\b|\bv2[-_ ]?(?:transaction|message)|typed[-_ ]?signers?",
+    "expanded": rb"(?:packet|transaction|tx[_ ]?size|wire)[^\n]{0,80}(?:8_?192|12_?288|(?:8|12)[ _-]?kib)",
+    "legacy_size": rb"(?:packet|transaction|tx[_ ]?size|wire)[^\n]{0,80}1_?232\b",
+    "sdk": rb"@solana/(?:kit|web3\.js|transactions)|solana[-_]sdk|solana[-_]transaction|solana-go|solders",
+}
+# Cheap literal filters avoid five full regex passes over unrelated files.
+PREFIXES = {
+    "pq": (b"ml", b"post", b"dilithium", b"pq"),
+    "v2": (b"v2", b"signer"),
+    "expanded": (b"192", b"288", b"kib"),
+    "legacy_size": (b"232",),
+    "sdk": (b"solana", b"solders"),
+}
+RULES = {k: re.compile(v) for k, v in PATTERNS.items()}
+
+
+def now():
+    return datetime.now(UTC).isoformat(timespec="seconds")
+
+
+def url(repo):
+    if not re.fullmatch(r"[\w.-]+/[\w.-]+", repo) or set(repo.split("/")) & {".", ".."}:
+        raise ValueError("invalid slug")
+    return f"https://github.com/{repo}.git"
+
+
+def discover(repo):
+    # The Git advertisement returns the complete requested namespace, without REST page limits.
+    output = subprocess.check_output(
+        ["git", "ls-remote", "--symref", url(repo), "HEAD", "refs/heads/*"],
+        timeout=60,
+        env=ENV,
+        stderr=subprocess.PIPE,
+        text=True,
+    )
+    refs = {}
+    default = None
+    for line in output.splitlines():
+        value, ref = line.split("\t")
+        if ref == "HEAD" and value.startswith("ref: refs/heads/"):
+            default = value[16:]
+        if ref.startswith("refs/heads/"):
+            if not re.fullmatch("[0-9a-f]{40}", value):
+                raise ValueError("invalid object")
+            refs[ref[11:]] = value
+    return {"repo": repo, "time": now(), "refs": refs, "default": default}
+
+
+def fetch(directory, repo, heads, seconds):
+    subprocess.run(["git", "init", "--bare", "-q", directory], env=ENV, check=True)
+    cmd = [
+        "git",
+        "-c",
+        "fetch.unpackLimit=1",
+        "-c",
+        "index.threads=1",
+        "fetch",
+        "--quiet",
+        "--no-tags",
+        "--no-auto-maintenance",
+        "--depth=1",
+        "--filter=blob:limit=2m",
+        url(repo),
+        "--stdin",
+    ]
+    with tempfile.TemporaryFile() as requests:
+        requests.write("".join(h + "\n" for h in sorted(heads)).encode())
+        requests.seek(0)
+        with subprocess.Popen(
+            cmd,
+            cwd=directory,
+            env=ENV,
+            stdin=requests,
+            stderr=subprocess.PIPE,
+            start_new_session=True,
+        ) as proc:
+            end = time.monotonic() + seconds
+            while proc.poll() is None:
+                if (
+                    time.monotonic() >= end
+                    or shutil.disk_usage(directory).free < 5 * 2**30
+                ):
+                    os.killpg(proc.pid, signal.SIGKILL)
+                    raise TimeoutError("fetch budget")
+                time.sleep(0.25)
+            if proc.returncode:
+                raise subprocess.CalledProcessError(
+                    proc.returncode, "fetch", stderr=proc.stderr.read()
+                )
+
+
+def inspect(directory, heads, end):
+    trees, blobs = {}, {}
+    with subprocess.Popen(
+        ["git", "cat-file", "--batch"],
+        cwd=directory,
+        env=ENV,
+        stdin=subprocess.PIPE,
+        stdout=subprocess.PIPE,
+    ) as proc:
+
+        def read(oid, kind):
+            proc.stdin.write(oid.encode() + b"\n")
+            proc.stdin.flush()
+            header = proc.stdout.readline().split()
+            if len(header) == 2 and header[1] == b"missing":
+                return None
+            if len(header) != 3 or header[1] != kind:
+                raise ValueError("unexpected object")
+            data = proc.stdout.read(int(header[2]))
+            if proc.stdout.read(1) != b"\n":
+                raise ValueError("incomplete object")
+            return data
+
+        def tree(oid):
+            if oid in trees:
+                return trees[oid]
+            if time.monotonic() > end:
+                raise TimeoutError("scan budget")
+            data = read(oid, b"tree")
+            if data is None:
+                raise ValueError("missing tree")
+            counts, hits, omitted = [0, 0], {}, []
+            pos = 0
+            while pos < len(data):
+                split = data.index(b"\0", pos)
+                mode, raw = data[pos:split].split(b" ", 1)
+                name = raw.decode(errors="surrogateescape")
+                key = data[split + 1 : split + 21].hex()
+                pos = split + 21
+                lower = name.lower()
+                if mode == b"40000" and lower not in IGNORE:
+                    sub, evidence, missing = tree(key)
+                    for i in range(2):
+                        counts[i] += sub[i]
+                    for label, (path, line) in evidence.items():
+                        hits.setdefault(label, (name + "/" + path, line))
+                    omitted.extend(name + "/" + path for path in missing)
+                elif mode in (b"100644", b"100755"):
+                    manifest = lower in MANIFEST or lower.endswith(".csproj")
+                    if not manifest and not lower.endswith(SOURCE):
+                        continue
+                    if key not in blobs:
+                        content = read(key, b"blob")
+                        if (
+                            content is None
+                            or b"\x00" in content
+                            or content.startswith(
+                                b"version https://git-lfs.github.com/spec/"
+                            )
+                        ):
+                            blobs[key] = None
+                        else:
+                            folded = content.lower()
+                            blobs[key] = {
+                                label: content.count(b"\n", 0, m.start()) + 1
+                                for label, rule in RULES.items()
+                                if any(p in folded for p in PREFIXES[label])
+                                and (m := rule.search(folded))
+                            }
+                    if blobs[key] is None:
+                        omitted.append(name)
+                        continue
+                    counts[int(manifest)] += 1
+                    for label, line in blobs[key].items():
+                        if manifest or label != "sdk":
+                            hits.setdefault(
+                                ("manifest." if manifest else "source.") + label,
+                                (name, line),
+                            )
+            trees[oid] = counts, hits, omitted
+            return trees[oid]
+
+        try:
+            for head in sorted(heads):
+                commit = read(head, b"commit")
+                if not commit:
+                    continue
+                counts, hits, missing = tree(commit.splitlines()[0].split()[1].decode())
+                yield (
+                    head,
+                    {
+                        "source": counts[0],
+                        "manifests": counts[1],
+                        "hits": hits,
+                        "missing": missing,
+                        "checked_at": now(),
+                    },
+                )
+        finally:
+            proc.stdin.close()
+
+
+def scan(repo, heads, end):
+    with tempfile.TemporaryDirectory() as directory:
+        fetch(directory, repo, heads, min(240, end - time.monotonic()))
+        yield from inspect(directory, heads, end)
+
+
+def reason(error):
+    detail = (getattr(error, "stderr", None) or b"").lower()
+    if b"429" in detail or b"rate limit" in detail:
+        return "rate limited"
+    if isinstance(error, (TimeoutError, subprocess.TimeoutExpired)):
+        return "budget exceeded"
+    return type(error).__name__
+
+
+def refresh(rows, previous, end, inventory=discover, reader=scan, checkpoint=None):
+    old = previous.get("heads", {}) if previous.get("version") == VERSION else {}
+    report = {"version": VERSION, "started": now(), "repos": {}, "heads": {}}
+    repos, heads = report["repos"], report["heads"]
+    limited = False
+    for row in rows:
+        repo = row["repo"]
+        try:
+            if limited or time.monotonic() >= end:
+                raise TimeoutError()
+            item = inventory(repo)
+        except (ValueError, OSError, subprocess.SubprocessError) as error:
+            item = {
+                "repo": repo,
+                "time": now(),
+                "refs": {},
+                "default": None,
+                "error": reason(error),
+            }
+        limited |= item.get("error") == "rate limited"
+        repos[repo] = item
+        item["index_sha"] = row["head_sha"]
+        for sha in item["refs"].values():
+            if sha in old and not old[sha]["missing"]:
+                heads[sha] = old[sha]
+
+    # First cover likely upgrade work, then maximize the number of repositories checked.
+    def priority(repo):
+        refs = repos[repo]["refs"]
+        lead = any(
+            re.search(r"(?i)(?:^|[/_-])(?:pq|ml-dsa|txv2)(?:$|[/_-])", name)
+            for name in refs
+        )
+        return not lead, len(refs)
+
+    for repo in sorted(repos, key=priority):
+        item = repos[repo]
+        pending = set(item["refs"].values()) - heads.keys()
+        if pending:
+            try:
+                if limited or time.monotonic() >= end:
+                    raise TimeoutError()
+                heads.update(reader(repo, pending, end))
+                if pending - heads.keys():
+                    item["error"] = "missing commit"
+            except (
+                OSError,
+                ValueError,
+                RecursionError,
+                subprocess.SubprocessError,
+            ) as error:
+                item["error"] = reason(error)
+                limited |= item["error"] == "rate limited"
+        if checkpoint:
+            checkpoint(report, repo)
+    report["finished"] = now()
+    return report
+
+
+def summary(report):
+    count = checked = partial = incomplete = 0
+    for item in report["repos"].values():
+        refs = item["refs"]
+        bad = bool(item.get("error") or not refs or item.get("default") not in refs)
+        for sha in refs.values():
+            count += 1
+            if sha not in report["heads"]:
+                bad = True
+            elif report["heads"][sha]["missing"] or not (
+                report["heads"][sha]["source"] or report["heads"][sha]["manifests"]
+            ):
+                partial += 1
+                bad = True
+            else:
+                checked += 1
+        incomplete += int(bad)
+    return (
+        f"### {'Not checked · incomplete' if incomplete else 'Complete'} branch coverage\n\n"
+        f"{checked}/{count} advertised branches checked, {partial} partial, "
+        f"{count - checked - partial} unchecked. {incomplete}/{len(report['repos'])} repositories "
+        "have incomplete coverage. Branch signals are leads only. No release or runtime claims.\n"
+    )
+
+
+def guard_names(report):
+    """Keep distinct aliases while withholding upstream labels flagged by the public guard."""
+    if __package__:
+        from .check_public import findings
+    else:
+        from check_public import findings
+
+    def safe(name):
+        # Include the following SHA to catch a branch ending in e.g. an API key label.
+        probe = json.dumps({name: "a" * 40}).encode()
+        if any(findings("branches.json", probe, public=True)):
+            return (
+                "~redacted-"
+                + hashlib.sha256(name.encode(errors="surrogateescape")).hexdigest()
+            )
+        return name
+
+    for item in report["repos"].values():
+        item["refs"] = {safe(name): sha for name, sha in item["refs"].items()}
+        if item.get("default"):
+            item["default"] = safe(item["default"])
+    for head in report["heads"].values():
+        head["hits"] = {
+            label: [safe(path), line] for label, (path, line) in head["hits"].items()
+        }
+        head["missing"] = [safe(path) for path in head["missing"]]
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("output", type=Path, help="Local report and next run's cache")
+    parser.add_argument("--minutes", type=int, default=75)
+    args = parser.parse_args()
+    rows = json.loads((ROOT / "data/scoreboard.json").read_text())["repos"]
+    previous = json.loads(args.output.read_text()) if args.output.exists() else {}
+    report = refresh(rows, previous, time.monotonic() + 60 * args.minutes)
+    guard_names(report)
+    temp = args.output.with_suffix(".tmp")
+    temp.write_text(json.dumps(report, separators=(",", ":")) + "\n")
+    temp.replace(args.output)
+    print(summary(report))
+
+
+if __name__ == "__main__":
+    main()

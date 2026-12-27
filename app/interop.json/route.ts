@@ -1,3 +1,4 @@
+import experimentalBranches from "../../data/experimental-branches.json";
 import nonceReader from "../../public/nonce-reader.json";
 import feeRounding from "../../data/fee-rounding.json";
 import { squadsReader } from "../../lib/readerEvidence";
@@ -21,6 +22,7 @@ export const dynamic = "force-static";
 export function GET() {
   return Response.json({
     schemaVersion: 1,
+    experimentalBranches,
     scenario: replay,
     receipt: "/payment.json",
     matrix,
