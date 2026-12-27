@@ -1,3 +1,5 @@
+import Upgrades from "./Upgrades";
+import { upgrades } from "../../lib/upgrades";
 import Reviewed from "./Reviewed";
 import RetestQueue from "./RetestQueue";
 import { projectLocks, retestQueue } from "../../lib/retest-queue";
@@ -92,9 +94,10 @@ export default function Page() {
           </div>
         </div>
       </section>
+      <Upgrades report={upgrades} />
       <section className={s.block} id="release-matrix">
         <div className={s.head}>
-          <h2>Stable and preview builds</h2>
+          <h2>Pinned release benchmarks</h2>
           <a href="/transactions/#code-matrix">All SDK tests →</a>
         </div>
         <p>

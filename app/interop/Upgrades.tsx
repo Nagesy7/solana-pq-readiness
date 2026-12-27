@@ -1,0 +1,158 @@
+"use client";
+import { useState } from "react";
+import type { upgrades } from "../../lib/upgrades";
+import s from "./Upgrades.module.css";
+
+const categories = {
+  latest: "Latest lock",
+  other: "Other lock",
+  multiple: "Multiple versions",
+  unknown: "Unresolved",
+};
+const instructions: Record<string, string> = {
+  "identify-import":
+    "Identify which locked build the reader imports before comparing releases.",
+  "resolve-lock":
+    "Refresh the lockfile at this commit before choosing a build.",
+  "replay-lock": "Replay the exact locked release first.",
+  "verify-reader":
+    "The locked SDK passed the fixtures. Verify the application reader.",
+  "simulate-reader":
+    "Test this build in an isolated checkout. Replay the application reader before upgrading.",
+  "adapt-reader":
+    "The isolated reader still failed after the SDK change. Review its decoding path.",
+  "await-evidence":
+    "No reviewed replacement passed every fixture without a regression.",
+};
+export default function Upgrades({ report }: { report: typeof upgrades }) {
+  const [sdk, setSdk] = useState(report.families[0].sdk);
+  const family = report.families.find((f) => f.sdk === sdk)!;
+  const [repo, setRepo] = useState("");
+  const plan =
+    family.plans.find((p) => p.repo === repo) ??
+    family.plans.find((p) => p.candidate) ??
+    family.plans[0];
+  return (
+    <section id="upgrade-paths" className={s.root}>
+      <div className={s.head}>
+        <h2>SDK upgrade paths</h2>
+        <a href="/upgrades.json">Agent data (JSON) ↗</a>
+      </div>
+      <p>
+        npm tags checked {report.observedAt.slice(0, 10)} UTC. The pinned
+        regression baseline for {sdk} is {family.baseline}.
+      </p>
+      <div className={s.tabs} role="group" aria-label="SDK family">
+        {report.families.map((f) => (
+          <button
+            type="button"
+            aria-pressed={f.sdk === sdk}
+            key={f.sdk}
+            onClick={() => {
+              setSdk(f.sdk);
+              setRepo("");
+            }}
+          >
+            {f.sdk}
+          </button>
+        ))}
+      </div>
+      <div className={s.box}>
+        {family.channels.map((c) => (
+          <div key={c.tag} className={s.row}>
+            <div>
+              <strong>
+                {c.channel === "stable"
+                  ? "Stable · latest"
+                  : c.channel === "pq"
+                    ? "PQ · " + c.tag
+                    : c.tag === "experimental"
+                      ? "Experimental"
+                      : "Preview · " + c.tag}
+              </strong>
+              <code>{c.version}</code>
+            </div>
+            {c.href ? (
+              <a href={c.href}>
+                {c.testedAt?.slice(0, 10)} · Controls {c.controls} · V2 {c.v2} ↓
+              </a>
+            ) : (
+              <a href="#release-retests">No reviewed replay ↓</a>
+            )}
+          </div>
+        ))}
+        {!family.channels.some((c) => c.channel === "pq") && (
+          <div className={s.row}>
+            No separate PQ tag found. Experimental builds can still support V2.
+          </div>
+        )}
+      </div>
+      <h3>Dependency adoption · {family.plans.length} projects</h3>
+      <p>
+        These are indexed projects flagged by a library test. Lockfiles show
+        dependencies, not production usage.
+      </p>
+      <div className={s.chart}>
+        {Object.entries(categories).map(([key, label]) => {
+          const count = family.adoption[key as keyof typeof categories];
+          return (
+            <div key={key}>
+              <span>{label}</span>
+              <div aria-hidden="true">
+                <i
+                  style={{
+                    width: (100 * count) / (family.plans.length || 1) + "%",
+                  }}
+                />
+              </div>
+              <b>{count}</b>
+            </div>
+          );
+        })}
+      </div>
+      {plan && (
+        <div className={s.box}>
+          <div className={s.row}>
+            <label htmlFor="upgrade-repo">Inspect a modeled SDK change</label>
+            <select
+              id="upgrade-repo"
+              value={plan.repo}
+              onChange={(e) => setRepo(e.target.value)}
+            >
+              {family.plans.map((p) => (
+                <option key={p.repo}>{p.repo}</option>
+              ))}
+            </select>
+          </div>
+          <div className={s.body} aria-live="polite">
+            <strong>{plan.repo}</strong>
+            <small>Locked · {plan.versions.join(", ") || "Unknown"}</small>
+            {plan.comparisons.map((c) => (
+              <div className={s.result} key={c.tag}>
+                <code>
+                  {c.tag} · {c.version}
+                </code>
+                <span>
+                  {c.changed.filter((x) => x.change === "gain").length} gained ·{" "}
+                  {c.changed.filter((x) => x.change === "loss").length} lost
+                </span>
+                {c.reader && (
+                  <a href={c.reader.href}>Isolated reader results ↓</a>
+                )}
+              </div>
+            ))}
+            <p>
+              {plan.candidate && <strong>Test {plan.candidate}. </strong>}
+              {instructions[plan.action]}
+            </p>
+            <small>
+              Gains and losses compare seven saved SDK fixtures. Application
+              compatibility remains unverified.
+            </small>
+            <a href={plan.href}>Open the project retest plan →</a>
+          </div>
+        </div>
+      )}
+    </section>
+  );
+}

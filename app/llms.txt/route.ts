@@ -46,6 +46,10 @@ Use /laserstream.json and /research/#helius-mainnet for finalized mainnet sample
 
 Read progress in /sync.json for transaction projects, direct V2 results, lockfile coverage and Edgenet source matches. Each cohort links to its filtered index. An SDK pass does not establish application support. Compare observedAt with collectedAt before citing deployment evidence.
 
+## Compare SDK upgrade paths
+
+Use /upgrades.json and /interop/#upgrade-paths. Check observedAt, then select the family and match the project commit. Compare reviewed fixture changes for each exact candidate. A missing channel result is untested. Follow the project href to verify the actual transaction reader in isolation. Never install a preview automatically or infer application support from an SDK replay.
+
 ## Prioritize an SDK retest
 
 Read retestQueue in /interop.json. Each entry groups an exact Kit or web3.js lockfile version by project count. Open projects[].href for the application plan. Confirm the active import for multi-version locks. The command installs and runs SDKs, including npm latest and pinned references. Use an isolated checkout without credentials. A project can appear under multiple versions.
