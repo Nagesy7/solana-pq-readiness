@@ -1,6 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { reviewedBuild, reviewedRetests, readerProbe } from "../lib/reviewed";
 import { retestQueue } from "../lib/retest-queue";
+import { fingerprint, unchangedRun } from "../lib/sdkHistory";
 import { pulse } from "../lib/pulse";
 import { follows } from "../app/pulse/watch";
 
@@ -13,24 +14,39 @@ test("reject incomplete, duplicated or mislabeled retest outcomes", () => {
   ])
     expect(() => reviewedBuild({ ...r, outcomes })).toThrow();
 });
-test("reviewed builds reach only exact lockfile followers in Pulse", async ({
+test("reviewed builds are grouped by SDK workflow and retain exact lockfile followers", async ({
   request,
 }) => {
   const report = await (await request.get("/interop.json")).json();
   expect(report.reviewedRetests).toEqual(reviewedRetests);
   expect(report.readerProbe).toEqual(readerProbe);
-  for (const r of reviewedRetests) {
-    const event = pulse.events.find((e) => e.href === r.href)!;
+  const grouped = Map.groupBy(reviewedRetests, (r) => r.sdk + "/" + r.runId);
+  for (const rows of grouped.values()) {
+    const [r] = rows;
+    const event = pulse.events.find(
+      (e) => e.subject === r.sdk && e.related?.href === r.run,
+    )!;
     expect(event.category).toBe("interop");
     expect(event.related?.href).toBe(r.run);
-    const group = retestQueue.find(
-      (g) => g.sdk === r.sdk && g.version === r.version,
+    expect(event.retests?.map((row) => row.version)).toEqual(
+      rows.map((row) => row.version),
     );
-    expect(event.downstream).toEqual(group?.projects.map((p) => p.repo) ?? []);
-    for (const p of group?.projects ?? [])
-      expect(follows(event, [p.repo])).toBe(true);
+    const downstream = [...new Set(rows.flatMap((row) => row.projects))].sort();
+    expect(event.downstream).toEqual(downstream);
+    for (const repo of downstream) expect(follows(event, [repo])).toBe(true);
     expect(follows(event, ["unlisted/repo"])).toBe(false);
   }
+});
+test("SDK retest suppression ignores fixture order but detects changed outcomes", async ({
+  request,
+}) => {
+  const rows = reviewedRetests[0].outcomes;
+  expect(fingerprint(rows)).toBe(fingerprint([...rows].reverse()));
+  expect(fingerprint(rows)).not.toBe(fingerprint(rows.slice(1)));
+  const feed = await (await request.get("/retest-history.json")).json();
+  expect(feed.observations.length).toBeGreaterThanOrEqual(
+    reviewedRetests.length,
+  );
 });
 test("mobile Pulse leads to exact reader and SDK evidence", async ({
   page,
@@ -43,9 +59,21 @@ test("mobile Pulse leads to exact reader and SDK evidence", async ({
     ).toHaveAttribute("aria-pressed", "true");
     const stream = page.locator("#pulse-updates");
     await expect(stream.locator('article[data-kind="project"]')).toHaveCount(0);
-    await stream
-      .locator('article[data-kind="interop"] a[href="' + row.href + '"]')
-      .click();
+    if ("runId" in row)
+      await stream
+        .locator('article[data-kind="interop"] details')
+        .filter({ hasText: row.version })
+        .first()
+        .locator("summary")
+        .click();
+    const link = !("runId" in row)
+      ? stream.locator(
+          'article[data-kind="interop"] a[href="' + row.href + '"]',
+        )
+      : stream
+          .locator('article[data-kind="interop"] details')
+          .getByRole("link", { name: row.version, exact: true });
+    await link.click();
     const target = page.locator('[id="' + row.href.split("#")[1] + '"]');
     await expect(target).toBeInViewport();
     await expect(target.getByText("v2 · 8,192 B")).toBeVisible();
@@ -79,4 +107,32 @@ test("the offline replay guide uses the reviewed source and exposes a copyable J
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
     320,
   );
+});
+
+test("a smaller batch changes coverage even when individual results match", () => {
+  const group = reviewedRetests.slice(0, 2);
+  const older = group.map((r) => ({
+    ...r,
+    runId: "1",
+    testedAt: "2025-01-01T00:00:00Z",
+  }));
+  expect(unchangedRun(group, older)).toBe(true);
+  expect(unchangedRun(group.slice(0, 1), older)).toBe(false);
+});
+test("archived SDK aliases find the dated batch", async ({ page }) => {
+  const e = pulse.events.find((e) => e.retests)!;
+  const hash = "update-12345678901234567890";
+  const event = {
+    ...e,
+    commit: "a".repeat(40),
+    retests: [{ ...e.retests![0], alias: hash }],
+  };
+  await page.route("**/pulse-history.json", (route) =>
+    route.fulfill({ json: { schemaVersion: 1, events: [event] } }),
+  );
+  await page.goto("/pulse/?archive=1#" + hash);
+  await expect(page.locator("article[data-target=true]")).toContainText(
+    e.title,
+  );
+  await expect(page.locator("article[data-target=true]")).toBeInViewport();
 });

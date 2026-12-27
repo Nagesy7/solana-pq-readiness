@@ -53,7 +53,18 @@ export default function Timeline({
         categories.find((k) => k === params.get("category")) ?? "all",
       );
       setQ(params.get("q") ?? "");
-      const fragment = location.hash.slice(1);
+      const hash = location.hash.slice(1);
+      const batch = events.find((e) =>
+        e.retests?.some((r) => r.alias === hash),
+      );
+      const fragment =
+        params.get("archive") === "1"
+          ? hash
+          : (batch?.id.split("#")[1] ?? hash);
+      if (batch)
+        requestAnimationFrame(() =>
+          document.getElementById(fragment)?.scrollIntoView(),
+        );
       setTarget(fragment);
       setSubject(subjects.find((name) => name === params.get("subject")) ?? "");
       const old =
@@ -111,6 +122,7 @@ export default function Timeline({
       (category === "all" || category === e.category) &&
       [
         e.title,
+        e.retests?.map((r) => r.version).join(" "),
         e.detail,
         e.action,
         e.category,
@@ -128,7 +140,10 @@ export default function Timeline({
     if (!archive || !saved || !target.startsWith("update-")) return;
     const hash = target;
     const idx = found.findIndex(
-      (e) => fragment(e) === hash || e.id.endsWith("#" + hash),
+      (e) =>
+        fragment(e) === hash ||
+        e.id.endsWith("#" + hash) ||
+        e.retests?.some((r) => r.alias === hash),
     );
     if (idx < 0) return;
     if (idx >= limit) {
@@ -275,7 +290,10 @@ export default function Timeline({
           )}
           <article
             data-target={
-              archive && (target === fragment(e) || e.id.endsWith("#" + target))
+              archive &&
+              (target === fragment(e) ||
+                e.id.endsWith("#" + target) ||
+                e.retests?.some((r) => r.alias === target))
             }
             id={fragment(e)}
             className={s.item}
@@ -334,6 +352,30 @@ export default function Timeline({
                   ),
                 )}
               <p>{e.detail}</p>
+              {e.retests && (
+                <details className={s.retests}>
+                  <summary>
+                    View {e.retests.length} individual release results
+                  </summary>
+                  <ul>
+                    {e.retests.map((retest) => (
+                      <li key={retest.version}>
+                        <a href={retest.href}>{retest.version}</a>
+                        <span>Controls {retest.controls}</span>
+                        <span>V2 {retest.v2}</span>
+                        {retest.projects.length > 0 && (
+                          <span>
+                            {retest.projects.length} locked{" "}
+                            {retest.projects.length === 1
+                              ? "project"
+                              : "projects"}
+                          </span>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                </details>
+              )}
               <div className={s.actions}>
                 {e.mergeUrl ? (
                   <a href={e.mergeUrl}>View commit ↗</a>

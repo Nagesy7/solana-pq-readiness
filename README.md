@@ -282,7 +282,7 @@ pnpm pulse:archive
 python3 scripts/publish_retest.py interop-retest.json --run-id "$RUN_ID" --commit "$RUN_HEAD_SHA"
 ```
 
-Review the changes to `data/reviewed-retests.json` and `data/pulse-history.json` together. The import keeps the newest observation per SDK version. These results leave the scored snapshot unchanged.
+Review the changes to `data/reviewed-retests.json`, `data/reviewed-retest-history.json` and `data/pulse-history.json` together. The import keeps the newest observation per SDK version and preserves every reviewed observation in the retest history. These results leave the scored snapshot unchanged.
 
 [Allbridge reader replay](https://solpq.xyz/interop/#allbridge-reader) fetches a single pinned TypeScript file, verifies its SHA-256 and calls its Jupiter swap response method with local quote and swap replies. It checks version and byte equality against the saved transactions. No wallet, swap service or validator is involved. Run `npm ci --ignore-scripts --prefix compat/apps` then `node compat/apps/allbridge.mjs`. Use `--record` only for an intentional evidence refresh after archiving Pulse.
 

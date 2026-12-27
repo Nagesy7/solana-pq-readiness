@@ -29,6 +29,13 @@ export function useArchive(enabled: boolean) {
           if (!file) throw Error("Missing archive evidence file");
           return {
             ...e,
+            ...(e.retests && {
+              retests: e.retests.map((retest) => ({
+                ...retest,
+                href:
+                  source + "/blob/" + e.commit + "/data/reviewed-retests.json",
+              })),
+            }),
             href: source + "/blob/" + e.commit + "/data/" + file + ".json",
             action: "Source snapshot ↗",
           };
