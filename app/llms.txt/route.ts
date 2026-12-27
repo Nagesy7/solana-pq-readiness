@@ -50,7 +50,7 @@ For Squads, match squadsReader.repo and commit in /interop.json. The smart-accou
 
 ## Compare SDK upgrade paths
 
-Use /upgrades.json and /interop/#upgrade-paths. Check observedAt, then select the family and match the project commit. Compare reviewed fixture changes for each exact candidate. A missing channel result is untested. Follow the project href to verify the actual transaction reader in isolation. Never install a preview automatically or infer application support from an SDK replay.
+Use /upgrades.json and /interop/#upgrade-paths. Check observedAt, then select the family and match the project commit. Compare reviewed fixture changes for each exact candidate. A missing channel result is untested. Share plans[].upgradeHref for the selected comparison. Follow the project href to verify the actual transaction reader in isolation. Never install a preview automatically or infer application support from an SDK replay.
 
 ## Prioritize an SDK retest
 

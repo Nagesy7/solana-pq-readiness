@@ -1,5 +1,6 @@
 "use client";
-import { useState } from "react";
+import { useSyncLocation } from "../sync/useSyncLocation";
+import { useCallback, useState } from "react";
 import type { upgrades } from "../../lib/upgrades";
 import s from "./Upgrades.module.css";
 
@@ -28,6 +29,34 @@ export default function Upgrades({ report }: { report: typeof upgrades }) {
   const [sdk, setSdk] = useState(report.families[0].sdk);
   const family = report.families.find((f) => f.sdk === sdk)!;
   const [repo, setRepo] = useState("");
+  const [unavailable, setUnavailable] = useState(false);
+  const ready = useSyncLocation(
+    useCallback(
+      (params: URLSearchParams) => {
+        const requested = params.get("upgradeSdk");
+        const selected = report.families.find((f) => f.sdk === requested);
+        const project = params.get("upgradeRepo");
+        const match = selected?.plans.find((p) => p.repo === project);
+        setSdk(selected?.sdk ?? report.families[0].sdk);
+        setRepo(match?.repo ?? "");
+        setUnavailable(
+          Boolean((requested && !selected) || (project && !match)),
+        );
+      },
+      [report.families],
+    ),
+  );
+  function select(nextSdk: string, nextRepo = "") {
+    const url = new URL(location.href);
+    url.searchParams.set("upgradeSdk", nextSdk);
+    if (nextRepo) url.searchParams.set("upgradeRepo", nextRepo);
+    else url.searchParams.delete("upgradeRepo");
+    url.hash = "upgrade-paths";
+    if (url.href !== location.href) history.pushState(history.state, "", url);
+    setSdk(nextSdk);
+    setRepo(nextRepo);
+    setUnavailable(false);
+  }
   const plan =
     family.plans.find((p) => p.repo === repo) ??
     family.plans.find((p) => p.candidate) ??
@@ -48,10 +77,8 @@ export default function Upgrades({ report }: { report: typeof upgrades }) {
             type="button"
             aria-pressed={f.sdk === sdk}
             key={f.sdk}
-            onClick={() => {
-              setSdk(f.sdk);
-              setRepo("");
-            }}
+            disabled={!ready}
+            onClick={() => select(f.sdk)}
           >
             {f.sdk}
           </button>
@@ -110,6 +137,11 @@ export default function Upgrades({ report }: { report: typeof upgrades }) {
           );
         })}
       </div>
+      {unavailable && (
+        <p role="status">
+          This comparison is unavailable. Showing the default project for {sdk}.
+        </p>
+      )}
       {plan && (
         <div className={s.box}>
           <div className={s.row}>
@@ -117,7 +149,8 @@ export default function Upgrades({ report }: { report: typeof upgrades }) {
             <select
               id="upgrade-repo"
               value={plan.repo}
-              onChange={(e) => setRepo(e.target.value)}
+              disabled={!ready}
+              onChange={(e) => select(sdk, e.target.value)}
             >
               {family.plans.map((p) => (
                 <option key={p.repo}>{p.repo}</option>
@@ -170,7 +203,10 @@ export default function Upgrades({ report }: { report: typeof upgrades }) {
                 <a href={plan.separateReader.href}>Inspect the Kit reader ↓</a>
               </p>
             )}
-            <a href={plan.href}>Open the project retest plan →</a>
+            <div className={s.actions}>
+              <a href={plan.href}>Open the project retest plan →</a>
+              <a href={plan.upgradeHref}>Comparison permalink</a>
+            </div>
           </div>
         </div>
       )}

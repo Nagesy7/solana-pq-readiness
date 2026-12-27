@@ -199,6 +199,9 @@ export default function Dependencies({ rows }: { rows: ProjectLock[] }) {
             )}
             <div className={s.next}>
               <h3>Retest the application</h3>
+              {plan.links.upgrade && (
+                <a href={plan.links.upgrade}>Compare SDK upgrades ↑</a>
+              )}
               <p>
                 {plan.next} Run the{" "}
                 <a href={plan.links.fixtures}>saved wires ↗</a> through the
