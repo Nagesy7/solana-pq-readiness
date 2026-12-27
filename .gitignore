@@ -109,3 +109,6 @@ cookies.txt
 # Local Infrastructure Lab captures and exporter input
 validator-io*.json
 validator-metrics*.json
+
+# Local paired-capture manifests
+validator-capture*.json

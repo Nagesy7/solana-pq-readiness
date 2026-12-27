@@ -54,3 +54,7 @@ The report contains no device name or host detail. `physicality: block-device` m
 `p95ReadMs`, `p99ReadMs`, `p95WriteMs`, and `p99WriteMs` are percentiles across interval mean service times. `p95OperationWriteMs` and `p99OperationWriteMs` are emitted only for matching cumulative disjoint histogram buckets supplied at both boundaries. Counts increase over time within each bucket. The example records 400 writes taking at most 1 ms and 440 taking more than 1 ms and at most 5 ms. Include a final bucket that covers all remaining writes. Convert cumulative-by-boundary exporters to disjoint buckets first. Percentile values are bucket upper bounds. The device name in the private sidecar is never published.
 
 SolPQ's LaserStream studies model transaction and ledger-entry bytes. They do not measure disk I/O. Any Infrastructure Lab view must retain that distinction and label modeled logical bytes separately from measurements collected by this tool.
+
+## Compare two runs
+
+Use the [paired capture protocol](validator-captures.md) to compare a baseline with a replay, catch-up, snapshot restore or controlled stress run on the same hardware. Run `python3 scripts/validator_capture.py --fixture` for a synthetic example.
