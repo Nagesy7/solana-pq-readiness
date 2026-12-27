@@ -75,9 +75,41 @@ function base64Wire(value: unknown, name: string) {
 
 type Lookup = "rejectedWrongSize" | "accepted" | "otherError";
 
+async function readStatuses(rpc: Rpc, ids: string[], history: boolean) {
+  const params = history ? [ids, { searchTransactionHistory: true }] : [ids];
+  const response = record(
+    await rpc("getSignatureStatuses", params),
+    "status response",
+  );
+  const { slot } = record(response.context, "status context");
+  assert(
+    typeof slot === "number" &&
+      Number.isSafeInteger(slot) &&
+      slot >= CURRENT_SLOT,
+    "status context slot",
+  );
+  const rows = response.value;
+  assert(Array.isArray(rows) && rows.length === ids.length, "status count");
+  return rows.map((row, index) => {
+    if (row === null) return { index, status: "missing" };
+    const item = record(row, "transaction status");
+    assert.equal(item.slot, CURRENT_SLOT, "status transaction slot");
+    const status = item.confirmationStatus;
+    assert(
+      status === "processed" ||
+        status === "confirmed" ||
+        status === "finalized",
+      "invalid confirmation status",
+    );
+    // All three receipts were already verified against successful block entries.
+    assert.equal(item.err, null, "status conflicts with block execution");
+    return { index, status };
+  });
+}
+
 export async function checkCurrentEdgenet(
   rpc: Rpc,
-  { compareVersions = false } = {},
+  { compareVersions = false, compareStatusHistory = false } = {},
 ) {
   const before = await rpc("getGenesisHash", []);
   assert.equal(before, CURRENT_GENESIS, "current Edgenet genesis changed");
@@ -108,6 +140,7 @@ export async function checkCurrentEdgenet(
     otherError: 0,
   };
   const transactions = [];
+  const ids: string[] = [];
 
   for (const [index, item] of base64Items.entries()) {
     assert.equal(item.version, 2, "block transaction version");
@@ -145,6 +178,7 @@ export async function checkCurrentEdgenet(
       );
     }
     validateLookup(await lookup(2));
+    ids.push(verified.txid);
     let max1: "returned" | "rejectedVersion" | "missing" | undefined;
     if (compareVersions) {
       try {
@@ -194,6 +228,12 @@ export async function checkCurrentEdgenet(
       ...(compareVersions && { versionCeiling: { max1, max2: "returned" } }),
     });
   }
+  const statusHistory = compareStatusHistory
+    ? {
+        default: await readStatuses(rpc, ids, false),
+        historical: await readStatuses(rpc, ids, true),
+      }
+    : undefined;
   const after = await rpc("getGenesisHash", []);
   assert.equal(
     after,
@@ -207,5 +247,6 @@ export async function checkCurrentEdgenet(
     blockhash: CURRENT_BLOCKHASH,
     transactions,
     displaySignatureLookup: displayLookups,
+    ...(statusHistory && { statusHistory }),
   };
 }

@@ -8,6 +8,7 @@ const methods = new Set([
   "getSlot",
   "getBlock",
   "getTransaction",
+  "getSignatureStatuses",
 ]);
 let requestId = 0;
 
@@ -46,9 +47,15 @@ const read: Rpc = async (method, params) => {
 };
 
 const { values } = parseArgs({
-  options: { "compare-versions": { type: "boolean" } },
+  options: {
+    "compare-versions": { type: "boolean" },
+    "compare-status-history": { type: "boolean" },
+  },
 });
-checkCurrentEdgenet(read, { compareVersions: values["compare-versions"] })
+checkCurrentEdgenet(read, {
+  compareVersions: values["compare-versions"],
+  compareStatusHistory: values["compare-status-history"],
+})
   .then((report) =>
     console.log(JSON.stringify({ endpoint, ...report }, null, 2)),
   )
