@@ -11,6 +11,7 @@ import tempfile
 import unittest
 from contextlib import closing
 from pathlib import Path
+from unittest.mock import patch
 
 from scripts import peak_byte_pressure as peak
 
@@ -104,6 +105,31 @@ class PackingDistributionTests(unittest.TestCase):
         self.assertEqual(total["grossGain"], 448)
         self.assertEqual(total["grossLoss"], 1)
         self.assertEqual(total["packedDelta"], 447)
+
+    def test_rolling_series_matches_two_pass_replay_without_rereading(self):
+        start, rows = self.rows()
+        db = self.database(rows)
+        expected = peak.distribution(db, start, min_blocks=1)
+        self.assertNotIn("rollingByteLimited12At100", expected)
+        ranked = peak.analyze(peak.load_minutes(db, start, 240), 15, 1)["rankedWindows"]
+        expected["rollingByteLimited12At100"] = [
+            w["scenarios"]["100"]["byteLimited12"] for w in sorted(ranked, key=lambda w: w["start"])
+        ]
+        with patch.object(peak, "load_minutes", wraps=peak.load_minutes) as load:
+            self.assertEqual(peak.distribution(db, start, min_blocks=1, with_rolling=True), expected)
+            load.assert_called_once()
+
+    def test_rolling_series_rejects_missing_intermediate_start(self):
+        start, rows = self.rows()
+        # Each fixed interval has 16 blocks. The rolling interval starting
+        # one minute later misses both extra blocks at the outer edges.
+        for minute in [0, *range(29, 240, 15)]:
+            timestamp = rows[minute][1]
+            rows.append((1000 + minute, timestamp, result(timestamp)))
+        db = self.database(rows)
+        self.assertEqual(len(peak.distribution(db, start, min_blocks=16)["intervals"]), 16)
+        with self.assertRaisesRegex(ValueError, "gap"):
+            peak.distribution(db, start, min_blocks=16, with_rolling=True)
 
     def test_frozen_intervals_reconcile_with_published_totals(self):
         root = Path(__file__).resolve().parents[1]
