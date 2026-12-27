@@ -79,5 +79,38 @@ blocks or has missing compute telemetry. For longer journals, set
 The public chart permits checking interval totals at matching starts.
 Reproducing the block-level split requires the original journal.
 
+## Did the result repeat in the next four hours?
+
+We applied the same model to the [next four hours](fixtures/packing-followup.json),
+from 23:53 UTC on December 26 to 03:53 UTC on December 27, 2026, excluding the
+end time. The 66,581 observed blocks contained 27,374,974 measured non-vote
+transactions. All 240 minutes had observations, and no compute values were
+missing. We kept the 4,000-block minimum for each 15-minute interval.
+
+At full conversion the 12 KiB cap again packed more transactions than 8 KiB
+in all 16 disjoint intervals. It packed fewer in 130 individual blocks (0.20%).
+The net increase was 608,917 transactions across the sample.
+
+| Conversion | Blocks packing more | Same | Fewer | Gross gain | Gross loss | Net change |
+|---:|---:|---:|---:|---:|---:|---:|
+| 10% | 38,863 | 27,718 | 0 | 61,181 | 0 | +61,181 |
+| 25% | 58,340 | 8,241 | 0 | 152,692 | 0 | +152,692 |
+| 50% | 65,296 | 1,283 | 2 | 305,534 | 23 | +305,511 |
+| 100% | 66,406 | 45 | 130 | 610,368 | 1,451 | +608,917 |
+
+The peak was lower. Across 226 overlapping 15-minute windows, the highest
+full-conversion count was 5,764 modeled 12 KiB byte exclusions from 01:36 to
+01:51 UTC. None reached the first sample’s 95th percentile of 5,994. The
+second sample’s own 95th percentile was 4,633. These are counts under
+different observed workloads. They do not establish a change in network
+congestion or actual leader throughput.
+
+To reproduce the fixture, add `--start 2026-12-26T23:53:00Z` to both commands
+above and choose new output files. The distribution output supplies the
+disjoint intervals and totals. For `rollingByteLimited12At100`, sort the
+other output’s `rankedWindows` by ascending `start` and take
+`scenarios["100"].byteLimited12` from each window. The series advances one
+minute per entry. Every fifteenth entry matches a disjoint interval.
+
 Helius provided complimentary infrastructure access for this research.
 SolPQ independently chose the methodology, ran the benchmarks and analyzed the results.

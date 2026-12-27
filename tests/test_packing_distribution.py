@@ -107,21 +107,40 @@ class PackingDistributionTests(unittest.TestCase):
 
     def test_frozen_intervals_reconcile_with_published_totals(self):
         root = Path(__file__).resolve().parents[1]
-        report = json.loads((root / "replay/laserstream/fixtures/packing-distribution.json").read_text())
-        intervals = report["intervals"]
-        self.assertEqual(len(intervals), 16)
-        for previous, following in zip(intervals, intervals[1:]):
-            self.assertEqual(previous["end"], following["start"])
-        self.assertEqual(peak.combine(intervals), report["totals"])
-        self.assertEqual(report["totals"]["blocks"], 66551)
-        self.assertEqual(report["totals"]["transactions"], 28995178)
-        for row in intervals:
-            for values in row["scenarios"].values():
-                self.assertEqual(values["positiveBlocks"] + values["tiedBlocks"] + values["negativeBlocks"],
-                                 row["blocks"])
-                self.assertEqual(values["grossGain"] - values["grossLoss"], values["packedDelta"])
-        full = report["totals"]["scenarios"]["100"]
-        self.assertEqual((full["negativeBlocks"], full["grossLoss"], full["packedDelta"]), (166, 1554, 637501))
+        fixtures = root / "replay/laserstream/fixtures"
+        first = json.loads((fixtures / "packing-distribution.json").read_text())
+        later = json.loads((fixtures / "packing-followup.json").read_text())
+        self.assertEqual(first["totals"]["end"], later["totals"]["start"])
+        self.assertEqual(later["totals"]["start"], "2026-12-26T23:53:00Z")
+        self.assertEqual(later["totals"]["end"], "2026-12-27T03:53:00Z")
+        for report, expected in (
+            (first, (66551, 28995178, 166, 1554, 637501)),
+            (later, (66581, 27374974, 130, 1451, 608917)),
+        ):
+            intervals = report["intervals"]
+            self.assertEqual(len(intervals), 16)
+            for previous, following in zip(intervals, intervals[1:]):
+                self.assertEqual(previous["end"], following["start"])
+            totals = report["totals"]
+            self.assertEqual(peak.combine(intervals), totals)
+            full = totals["scenarios"]["100"]
+            self.assertEqual((totals["blocks"], totals["transactions"], full["negativeBlocks"],
+                              full["grossLoss"], full["packedDelta"]), expected)
+            for row in intervals:
+                self.assertEqual(peak.parse_start(row["end"]) - peak.parse_start(row["start"]), 900)
+                self.assertGreaterEqual(row["blocks"], 4000)
+                self.assertEqual(row["missingCu"], 0)
+                self.assertGreater(row["scenarios"]["100"]["packedDelta"], 0)
+                for values in row["scenarios"].values():
+                    self.assertEqual(values["positiveBlocks"] + values["tiedBlocks"] + values["negativeBlocks"],
+                                     row["blocks"])
+                    self.assertEqual(values["grossGain"] - values["grossLoss"], values["packedDelta"])
+
+        scores = later["rollingByteLimited12At100"]
+        self.assertEqual(len(scores), 226)
+        self.assertEqual(scores[::15], [r["scenarios"]["100"]["byteLimited12"] for r in later["intervals"]])
+        self.assertEqual(sorted(scores)[214], 4633)  # nearest rank 215 of 226
+        self.assertEqual((scores.index(max(scores)), max(scores)), (103, 5764))
 
     def test_rejects_missing_compute_telemetry(self):
         start, rows = self.rows(missing_at=7)
