@@ -1,4 +1,58 @@
 {
+  "mixed": [
+    {
+      "payer": "ml-dsa-44",
+      "authority": "ed25519",
+      "first": "payer",
+      "bytes": 4062,
+      "lookupIdMatches": true,
+      "lifetime": "nonce",
+      "wireRoundTrip": true,
+      "hexadecimal64": true,
+      "signaturesVerified": true,
+      "firstSignaturePreserved": true,
+      "partialVerified": false
+    },
+    {
+      "payer": "ml-dsa-44",
+      "authority": "ed25519",
+      "first": "authority",
+      "bytes": 4062,
+      "lookupIdMatches": true,
+      "lifetime": "nonce",
+      "wireRoundTrip": true,
+      "hexadecimal64": true,
+      "signaturesVerified": true,
+      "firstSignaturePreserved": true,
+      "partialVerified": false
+    },
+    {
+      "payer": "ed25519",
+      "authority": "ml-dsa-44",
+      "first": "payer",
+      "bytes": 4062,
+      "lookupIdMatches": true,
+      "lifetime": "nonce",
+      "wireRoundTrip": true,
+      "hexadecimal64": true,
+      "signaturesVerified": true,
+      "firstSignaturePreserved": true,
+      "partialVerified": false
+    },
+    {
+      "payer": "ed25519",
+      "authority": "ml-dsa-44",
+      "first": "authority",
+      "bytes": 4062,
+      "lookupIdMatches": true,
+      "lifetime": "nonce",
+      "wireRoundTrip": true,
+      "hexadecimal64": true,
+      "signaturesVerified": true,
+      "firstSignaturePreserved": true,
+      "partialVerified": false
+    }
+  ],
   "schemaVersion": 1,
   "repo": "lifinance/sdk",
   "commit": "5c3823be2ad349f27dc52d501e05dab63f835a2f",
