@@ -92,5 +92,77 @@
         "line": 21
       }
     ]
+  },
+  {
+    "repo": "anagrambuild/swig-wallet",
+    "name": "Swig Wallet",
+    "observedAt": "2026-12-27",
+    "branch": "feat/post-quantum-authorities",
+    "sha": "12673f5c6f17fc41270a82aa28292fd4c3572c56",
+    "defaultSha": "42f1662cbbc1505737861de274fb793b2e8d89e4",
+    "releaseCompared": "upgrade-11-c64127837995",
+    "comparisonSha": "c64127837995818ef5d1e161bbc367391a1b5765",
+    "status": "experimental-source",
+    "summary": "Swig adds ML-DSA-44 and Falcon-512 wallet authorities. These checks happen inside the wallet program and do not establish validator support for V2 transactions.",
+    "evidence": [
+      {
+        "label": "ML-DSA-44 authority",
+        "path": "state/src/authority/mldsa44.rs",
+        "line": 371
+      },
+      {
+        "label": "Falcon-512 authority",
+        "path": "state/src/authority/falcon512.rs",
+        "line": 411
+      }
+    ]
+  },
+  {
+    "repo": "sava-software/sava",
+    "name": "Sava",
+    "observedAt": "2026-12-27",
+    "branch": "feat/simd-0759-v2-transactions",
+    "sha": "5e70dd15139c777c09f42d810d832cff3c921124",
+    "defaultSha": "66197f64abeb8c7945701f8b53aadcaed999defc",
+    "releaseCompared": "25.13.6",
+    "comparisonSha": "a6cacef55022a3e3d3572327c66a837380bad580",
+    "status": "experimental-source",
+    "summary": "The Java SDK adds an ML-DSA-44 signer and assembles typed V2 transactions.",
+    "evidence": [
+      {
+        "label": "Java signer",
+        "path": "sava-core/src/main/java/software/sava/core/accounts/MlDsa44Signer.java",
+        "line": 93
+      },
+      {
+        "label": "V2 assembly",
+        "path": "sava-core/src/main/java/software/sava/core/tx/V2Transaction.java",
+        "line": 114
+      }
+    ]
+  },
+  {
+    "repo": "smartcontractkit/chainlink-solana",
+    "name": "Chainlink Solana",
+    "observedAt": "2026-12-27",
+    "branch": "df-28835-v2-read-compat",
+    "sha": "5dda740f1e1e7d9e0ffbbe5162548ebf02cf9f53",
+    "defaultSha": "2b8b24ffb4a3fce4f890a8280558368283e30d23",
+    "releaseCompared": "v1.3.1",
+    "comparisonSha": "dacd724b798a58ba1dece0a48d771286fbbc1108",
+    "status": "experimental-source",
+    "summary": "The RPC decoder reads typed V2 signature lengths and includes an ML-DSA-44 test fixture. This covers reading only. The comparison tag belongs to Chainlink Solana, separate from the solana-go reader.",
+    "evidence": [
+      {
+        "label": "RPC decoder",
+        "path": "pkg/solana/client/transaction.go",
+        "line": 78
+      },
+      {
+        "label": "Fixture source",
+        "path": "pkg/solana/client/transaction_test.go",
+        "line": 34
+      }
+    ]
   }
 ]

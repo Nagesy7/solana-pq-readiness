@@ -254,6 +254,8 @@ pnpm build
 pnpm exec playwright test
 ```
 
+After building, run `pnpm check:pages` to check the sitemap, report inventory, internal links and fragments, then open every exported HTML page and an unknown path in Chromium at 390 and 1440 pixels. One worker logs decoded bytes, local load time, overflow, skip-link focus, resource errors and automated axe accessibility findings for each viewport. Manual keyboard and assistive technology reviews still matter.
+
 Playwright uses Python 3.11+ to serve the static export on port 4189. For the combined Python, build and browser suite, [install Lean](#verify-the-published-scores) and run `pnpm test`. The block replay tests skip when NumPy or Requests is missing. To include them in an isolated environment, run `uv run --no-project --with numpy --with requests pnpm test`. To preview that build, run `python3 -m http.server 3000 --bind 127.0.0.1 --directory out`.
 
 ## SolPQ Interop

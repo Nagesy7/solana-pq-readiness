@@ -188,6 +188,8 @@ export default function QuickSearch() {
           href: "/repositories/" + repo.toLowerCase() + "/",
         }));
       setRemote([
+        // A branch name may contain a SIMD number. Prefer the protocol on ties.
+        ...protocolResults,
         ...(data.branches ?? []).map(([repo, name, branch]) => ({
           title: name + " · " + branch,
           detail: "Experimental ML-DSA-44 source · " + repo,
@@ -195,7 +197,6 @@ export default function QuickSearch() {
           href: "/interop/#branch-" + repo.replace("/", "_"),
         })),
         ...validatorResults,
-        ...protocolResults,
         ...projectResults,
         ...reports,
       ]);
