@@ -403,3 +403,32 @@ We checked the third account in direct [Token-2022 Burn, CloseAccount and BurnCh
 Of 571 transactions, 567 had at least one of these layouts. In 539, every non-payer signer appeared in a checked authority position. The other transactions may use different layouts or roles. This structural check cannot tell whether an instruction ran, whether authority checks passed, or whether any signer could safely be replaced. The byte model does not establish validator acceptance.
 
 From `replay/laserstream`, run `node --import tsx src/token-placement.ts --fetch` or replace `--fetch` with the directory of forty saved block results. Compare stdout with `token-placement.json`. Both replays use the same frozen pairs, blockhashes and count checks.
+
+### How many ordered batches would signatures alone require?
+
+The [batch counts](token-split.json) cover only the 571 modeled overflows above 12 KiB in the same forty selected blocks. We keep each top-level instruction intact and in order. Each batch includes the original fee payer and every original required signer referenced by its instructions, counted once each. At 3,734 bytes per ML-DSA-44 signer, 8 KiB allows two signatures and 12 KiB allows three.
+
+| Minimum batches from signatures alone | 8 KiB | 12 KiB |
+| --- | ---: | ---: |
+| One instruction already exceeds the limit | 15 | 0 |
+| 1 | 0 | 15 |
+| 2 | 0 | 365 |
+| 3 | 363 | 98 |
+| 4 | 2 | 0 |
+| 5 | 0 | 1 |
+| 6 | 98 | 92 |
+| 10 | 1 | 0 |
+| 12 | 92 | 0 |
+
+The two samples differ substantially at 12 KiB.
+
+| Selected blocks | Modeled overflows | 1 batch | 2 batches | 3 or more batches |
+| --- | ---: | ---: | ---: | ---: |
+| Earlier 20 | 206 | 6 | 9 | 191 |
+| Later 20 | 365 | 9 | 356 | 0 |
+
+All 191 transactions requiring at least three batches on signatures alone came from the earlier sample. These selected blocks have different workloads and cannot establish a network-wide trend. The 15 in the one-batch row still exceed 12 KiB with their original rebuilt messages. At 8 KiB, 15 transactions contain an instruction that cannot fit even on its own under these assumptions.
+
+We take the longest prefix that fits, then repeat. Extending a prefix can only add signers. Taking a shorter prefix cannot reduce the number of groups needed for the remaining instructions. This gives a lower bound. Message bytes, shared state, program calls, fees and atomicity may require more space or rule out splitting entirely.
+
+From `replay/laserstream`, run `node --import tsx src/token-split.ts --fetch` or replace `--fetch` with the directory of forty saved block results. Compare stdout with `token-split.json`.
