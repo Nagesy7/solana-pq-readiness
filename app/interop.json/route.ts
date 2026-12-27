@@ -1,3 +1,4 @@
+import nonceReader from "../../public/nonce-reader.json";
 import feeRounding from "../../data/fee-rounding.json";
 import { squadsReader } from "../../lib/readerEvidence";
 import statusHistoryEvidence from "../../data/edgenet-status-history.json";
@@ -42,6 +43,7 @@ export function GET() {
     snapReader,
     feeRounding,
     lifiReader,
+    nonceReader,
     deployment,
     retests: source + "/actions/workflows/interop-retest.yml",
   });
