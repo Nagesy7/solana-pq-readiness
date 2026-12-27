@@ -10,6 +10,7 @@ on:
       - ".github/workflows/downstream.yml"
       - "scripts/downstream.py"
       - "compat/**"
+      - "data/snap-reader.json"
       - "lib/downstream.ts"
       - "app/interop/Downstream.tsx"
       - "app/interop.json/route.ts"
@@ -69,3 +70,11 @@ jobs:
           path: ${{ runner.temp }}/downstream.json
           retention-days: 30
           if-no-files-found: error
+      - name: Replay the pinned MetaMask fee normalizer
+        if: matrix.group == 'node'
+        run: |
+          npm ci --ignore-scripts --prefix compat/libraries --no-audit --no-fund
+          npm ci --ignore-scripts --prefix compat/js --no-audit --no-fund
+          node --test compat/apps/snap.test.mjs
+          node compat/apps/snap.mjs --compare --json > "$RUNNER_TEMP/snap-reader.json"
+          diff -u data/snap-reader.json "$RUNNER_TEMP/snap-reader.json"

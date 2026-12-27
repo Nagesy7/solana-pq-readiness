@@ -320,6 +320,21 @@ node compat/apps/squads.mjs --compare --json
 
 For offline use, add `--source /path/to/fetch.ts` with the pinned file. Compare the output with `data/squads-reader.json`.
 
+### MetaMask Solana Snap fee normalization
+
+The [pinned fee normalizer](https://github.com/MetaMask/internal-snaps/blob/3758802056f526a5eed1ab40ac40a485fc5ff1e2/packages/solana-wallet-snap/src/core/fees/normalizers/normalizeCompiledTransactionMessage.ts) accepts legacy and V0 messages. The [saved comparison](data/snap-reader.json) records the first stop for each wire. Kit 8.3.0 stops at transaction decoding for all four V2 fixtures. Experimental Kit decodes them, then the fee normalizer’s version check rejects all four. That check also rejects the V1 fixture with either SDK.
+
+The probe verifies three source hashes and reproduces the decoder calls, version check and program address lookup locally. It does not execute the Snap, estimate fees, sign or submit transactions.
+
+```sh
+npm ci --ignore-scripts --prefix compat/libraries
+npm ci --ignore-scripts --prefix compat/js
+node --test compat/apps/snap.test.mjs
+node compat/apps/snap.mjs --compare --json
+```
+
+For offline use, add `--source-dir` followed by the directory containing the three pinned TypeScript files listed in `paths`. Agents can read `snapReader` in `/interop.json` and the matching comparison in `/upgrades.json`.
+
 ### Replay downstream readers
 
 The [downstream matrix](https://solpq.xyz/interop/#downstream) separates byte forwarding, parsing, verification and serialization. Expand a row to see the outcome and date for each wire. The [daily workflow](.github/workflows/downstream.yml) also checks saved boundary and invalid cases where the probe supports them. Release dispatch runs the same pinned probes. To test a different dependency, update its pin in a reviewed change.
