@@ -83,7 +83,7 @@ export default function BlockCapacityInteractive({
           >
             {limits.map((limit, index) => (
               <option key={limit} value={index}>
-                {limit}M compute units
+                {limit}M CU
               </option>
             ))}
           </select>
@@ -168,6 +168,7 @@ export default function BlockCapacityInteractive({
         </svg>
         {hoverAt !== null && (
           <div
+            role="tooltip"
             className={styles.tip}
             style={
               at > last / 2

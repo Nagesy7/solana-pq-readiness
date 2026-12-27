@@ -284,7 +284,7 @@ test("block capacity follows the chosen data limit", async ({ page }) => {
   const { kept } = capacity.schemes["ML-DSA-44"];
   const cell = (id: keyof typeof kept) => Math.round(kept[id][5]) + "%";
   const plot = section.getByRole("img");
-  const tip = section.getByText(/^\d+M compute units/);
+  const tip = section.getByRole("tooltip");
   // A fragment jump can move the plot after the first pointer event.
   await expect(async () => {
     await plot.hover();
@@ -304,13 +304,14 @@ test("block capacity follows the chosen data limit", async ({ page }) => {
 
   const computeLimit = section.getByRole("combobox", { name: "Compute limit" });
   await expect(computeLimit).toBeVisible();
-  await computeLimit.selectOption({ label: "80M compute units" });
+  await computeLimit.selectOption({ label: "80M CU" });
   await expect(section.locator("output")).toContainText("80M");
   await expect(section.locator("output")).toContainText("ML-DSA-44");
   await expect(section.locator("output")).toContainText(
     Math.round(kept["agave-proposed"][3]) + "%",
   );
   await plot.hover({ position: { x: 8, y: 120 } });
+  await expect(tip).toContainText("50M compute units");
   await expect(computeLimit).toHaveValue("3");
   await computeLimit.hover();
   await expect(tip).toBeHidden();
