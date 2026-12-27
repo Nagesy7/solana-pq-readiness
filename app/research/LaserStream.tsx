@@ -1,4 +1,5 @@
 import peaks from "../../data/token-peaks.json";
+import controls from "../../data/token-controls.json";
 import distribution from "../../data/token-slot-distribution.json";
 import ProgramRanking from "./ProgramRanking";
 import study from "../../public/mainnet-week.json";
@@ -141,6 +142,84 @@ function TokenConcentration() {
           can safely change.
         </p>
         <a href="/token-peaks.json">Peak block data ↗</a>
+      </details>
+    </figure>
+  );
+}
+
+function TokenControls() {
+  const { peaks, controls: matches } = controls.aggregate;
+  return (
+    <figure id="token-controls" className={s.chart}>
+      <figcaption>
+        <strong>Token-2022 · Blocks with similar workloads</strong>
+        <a href="/token-controls.json">Matched blocks JSON ↗</a>
+      </figcaption>
+      <div className={s.credit}>
+        <ProviderByline dataset="/laserstream.json" />
+      </div>
+      <p>
+        The {peaks.blocks} peak blocks contained {fmt(peaks.nonVotes)} non-vote
+        transactions. The {matches.blocks} comparison blocks contained{" "}
+        {fmt(matches.nonVotes)}. The share of direct Token-2022 transactions
+        above the modeled 12 KiB limit differed sharply.
+      </p>
+      {[peaks, matches].map(({ token2022: { over12288, measured } }, index) => {
+        const share = pct(over12288, measured);
+        return (
+          <div key={index}>
+            <div className={s.range}>
+              <span>{index ? "Matched blocks" : "Peak blocks"}</span>
+              <strong>
+                {fmt(over12288)} of {fmt(measured)} · {share}
+              </strong>
+            </div>
+            <div className={s.track} aria-hidden="true">
+              <i style={{ left: 0, width: share }} />
+            </div>
+          </div>
+        );
+      })}
+      <p>
+        We picked peaks by overflow count. This comparison describes those
+        extremes. It cannot explain the cause or estimate mainnet prevalence.
+      </p>
+      <details className={s.peakDetails}>
+        <summary>How we matched the blocks</summary>
+        <p>
+          For each peak, starting with the highest count, we chose the closest
+          unused block from {fmt(controls.population.blocks - peaks.blocks)}{" "}
+          eligible blocks after excluding the peaks. We matched on non-vote
+          transaction count, observed compute units and slot proximity. Program
+          mix and signer counts could differ.
+        </p>
+        <p>
+          The largest gaps within a pair were{" "}
+          {fmt(
+            Math.max(
+              ...controls.pairs.map(({ peak, control }) =>
+                Math.abs(peak.nonVotes - control.nonVotes),
+              ),
+            ),
+          )}{" "}
+          transactions,{" "}
+          {fmt(
+            Math.max(
+              ...controls.pairs.map(({ peak, control }) =>
+                Math.abs(peak.observedCu - control.observedCu),
+              ),
+            ),
+          )}{" "}
+          compute units and{" "}
+          {fmt(
+            Math.max(
+              ...controls.pairs.map(({ peak, control }) =>
+                Math.abs(peak.slot - control.slot),
+              ),
+            ),
+          )}{" "}
+          slots.
+        </p>
       </details>
     </figure>
   );
@@ -506,6 +585,7 @@ export default function LaserStream() {
           ]}
         />
         <TokenConcentration />
+        <TokenControls />
         {replay && replay.blocks > 0 ? (
           <section id="squads-signers" aria-labelledby="squads-title">
             <h3 id="squads-title">
