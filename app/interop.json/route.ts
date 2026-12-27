@@ -10,6 +10,7 @@ import {
 import { retestPlan } from "../../lib/retest";
 import { downstream } from "../../lib/downstream";
 import { matrix, replay } from "../../lib/interop-report";
+import lifiReader from "../../data/lifi-reader.json";
 import { deployment } from "../../data/validator-deployments.json";
 import { snapReader } from "../../lib/snapReader";
 import { source } from "../../lib/site";
@@ -36,6 +37,7 @@ export function GET() {
       retest: retestPlan({ ...row, releases }),
     })),
     snapReader,
+    lifiReader,
     deployment,
     retests: source + "/actions/workflows/interop-retest.yml",
   });
