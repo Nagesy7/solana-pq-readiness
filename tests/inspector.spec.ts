@@ -315,8 +315,8 @@ test("block capacity follows the chosen data limit", async ({ page }) => {
   await expect(computeLimit).toHaveValue("3");
   await computeLimit.hover();
   await expect(tip).toBeHidden();
-  await computeLimit.focus();
-  await page.keyboard.press("ArrowDown");
+  // Typeahead works across native selects, including macOS where arrows open a menu.
+  await computeLimit.press("9");
   await expect(section.locator("output strong")).toHaveText("90M");
   await page.setViewportSize({ width: 320, height: 900 });
   await expect(computeLimit).toBeVisible();
