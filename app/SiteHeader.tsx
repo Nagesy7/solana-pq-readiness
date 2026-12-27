@@ -60,15 +60,17 @@ function pageLinks(
 export default function SiteHeader({
   page,
   hasConstellation = false,
+  sections,
 }: {
   page: Page;
   hasConstellation?: boolean;
+  sections?: Record<string, string>;
 }) {
   const current =
     page === "pq" || page === "constellation" || page === "demo"
       ? indexPaths[page]
       : page;
-  const local = Object.entries(pageLinks(page, hasConstellation));
+  const local = Object.entries(sections ?? pageLinks(page, hasConstellation));
   const isReport =
     page !== "report" &&
     page !== "missing" &&
@@ -135,7 +137,9 @@ export default function SiteHeader({
                 undefined
               }
               href={path}
-              aria-current={page === path ? "page" : undefined}
+              aria-current={
+                page === path ? (sections ? "location" : "page") : undefined
+              }
             >
               {reportPages[path].name}
             </a>

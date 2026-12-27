@@ -40,10 +40,11 @@ test.describe("technical SEO", () => {
       (match) => match[1],
     );
     expect(urls).toHaveLength(
-      snapshot.repos.length + 3 + Object.keys(reportPages).length,
+      snapshot.repos.length + 4 + Object.keys(reportPages).length,
     );
     expect(urls).toContain(`${siteUrl}/`);
     expect(urls).toContain(`${siteUrl}/demo/`);
+    expect(urls).toContain(`${siteUrl}/research/infrastructure/`);
     expect(urls).toContain(`${siteUrl}/constellation/`);
     for (const path of Object.keys(reportPages)) {
       expect(urls).toContain(siteUrl + path);

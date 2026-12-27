@@ -17,9 +17,14 @@ SolPQ helps Solana maintainers find code that may need to change for post-quantu
 | [Transactions](https://solpq.xyz/transactions/) | How large a mainnet transaction becomes as V2, and which SDK releases can read it |
 | [Ecosystem](https://solpq.xyz/ecosystem/) | How far validator clients, wallets and custody providers are, and which mainnet programs are exposed |
 | [Research](https://solpq.xyz/research/) | What post-quantum signatures cost in block space, fees, storage and migration time |
+| [Infrastructure Lab](https://solpq.xyz/research/infrastructure/) | How packed ledger demand changes at 8 and 12 KiB, and how to inspect [validator disk I/O](docs/validator-io.md) locally. |
 | [Constellation](https://solpq.xyz/constellation/) | How ready client code is for multiple block proposers, scored separately |
 | [Sync](https://solpq.xyz/sync/) | Which evidence changed, who should retest a dependency and how to replay a finalized V2 transfer |
 | [Developers](https://solpq.xyz/developers/) | How to raise a score and run the checks locally or in CI |
+
+### Validator storage
+
+The [demand feed](https://solpq.xyz/validator-demand.json) summarizes two frozen four-hour LaserStream samples. To reproduce it with a local journal covering both samples, run `python3 scripts/validator_demand.py /path/to/mainnet.sqlite > demand.json` and compare with `data/validator-demand.json`. The generator checks each 15-minute window against the frozen packing fixtures. Its byte counts exclude physical storage overhead. The [collector](docs/validator-io.md) measures a separate workload on the operator’s Linux host.
 
 ### Durable-nonce wire buffers
 
