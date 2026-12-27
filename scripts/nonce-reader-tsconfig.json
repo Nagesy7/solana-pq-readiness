@@ -9,5 +9,5 @@
     "noEmitOnError": true,
     "outDir": "../node_modules/.cache/nonce-reader"
   },
-  "files": ["../replay/nonce-buffer.ts"]
+  "files": ["../replay/nonce-buffer.ts", "../replay/nonce-wallet.ts"]
 }
