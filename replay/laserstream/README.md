@@ -335,3 +335,7 @@ pnpm disclosures
 Each index in `/peak-byte-pressure.json` identifies one window by its UTC
 start in `times`. All adoption series share that order. The selected fee
 replay and the rolling windows use different block populations.
+
+### Token-2022 overflow distribution
+
+From the repository root, run `python3 scripts/token_slot_distribution.py replay/laserstream/out/mainnet.sqlite` against a journal containing the fixed sample at commit `22e6c9e`. Compare the output with `data/token-slot-distribution.json`. The [distribution](https://solpq.xyz/token-slot-distribution.json) includes blocks with zero matches. Each transaction counts once if it has a direct Token-2022 instruction and its modeled wire exceeds 12,288 bytes. Other programs can appear in the same transaction. The top shares round the number of blocks up and rank them by matching transaction count.
