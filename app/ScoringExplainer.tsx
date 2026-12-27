@@ -115,8 +115,10 @@ export default function ScoringExplainer() {
             <span className="pq-layer-pts">+20 pts</span>
           </dt>
           <dd>
-            A stable build must pass every valid Edgenet V2 wire fixture (at
-            least 4 fixtures, with SDK decoders round-tripping byte for byte).
+            A stable build or pinned project reader must pass every valid
+            Edgenet V2 wire fixture (at least 4 fixtures, with SDK decoders
+            round-tripping byte for byte). Explorer and the Agave Edgenet fork
+            passed from pinned source. Neither result verifies a stable release.
             Reading none of the V2 fixtures — or relying on an upstream library
             that reads none — caps the total score at <strong>30/100</strong>.
             Untested transaction-lifecycle repositories with no standalone wire
@@ -131,10 +133,10 @@ export default function ScoringExplainer() {
             <span className="pq-layer-pts">+10 pts</span>
           </dt>
           <dd>
-            Earned when a stable build passes the 12,288 B boundary probes
-            alongside a full V2 8 KiB pass and has no validator or client 8 KiB
-            cap. Without 12 KiB support, Track 1 caps at <strong>90/100</strong>
-            .
+            Earned when a stable build or pinned project reader passes the
+            12,288 B boundary probes alongside a full V2 8 KiB pass and has no
+            validator or client 8 KiB cap. Without 12 KiB support, Track 1 caps
+            at <strong>90/100</strong>.
           </dd>
         </div>
 

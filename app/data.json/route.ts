@@ -1,3 +1,4 @@
+import { withReaderSource } from "../../lib/readerSource";
 import { support, type Repository } from "../../lib/audit";
 import snapshot from "../../data/scoreboard.json";
 export const dynamic = "force-static";
@@ -7,7 +8,7 @@ export function GET() {
   return Response.json({
     ...published,
     repos: published.repos.map((r) => ({
-      ...r,
+      ...withReaderSource(r),
       support: support(r as unknown as Repository),
     })),
   });

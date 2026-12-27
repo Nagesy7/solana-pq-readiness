@@ -1,3 +1,4 @@
+import { readerPins } from "./readerPins";
 import { expect, test } from "@playwright/test";
 import audit from "../data/scoreboard.json";
 
@@ -138,3 +139,56 @@ test("keeps report navigation and next steps touch accessible", async ({
     ).toBeVisible();
   }
 });
+
+for (const [repo, tested_repo, tested_sha] of readerPins) {
+  test(repo + " scopes its reader pass to pinned source", async ({ page }) => {
+    const row = audit.repos.find((r) => r.repo === repo)!;
+    const index = await (await page.request.get("/data.json")).json();
+    const single = await (
+      await page.request.get("/evidence/" + row.head_sha + ".json")
+    ).json();
+    for (const published of [
+      single,
+      index.repos.find((r: { repo: string }) => r.repo === repo),
+    ]) {
+      expect(published.head_sha).toBe(row.head_sha);
+      expect(published.score).toBe(row.score);
+      expect(published.runtime_evidence).toEqual({
+        ...row.runtime_evidence,
+        tested_repo,
+        tested_sha,
+      });
+    }
+    await page.setViewportSize({ width: 360, height: 800 });
+    await page.addInitScript(() =>
+      Object.defineProperty(navigator, "clipboard", {
+        value: {
+          writeText: async () => {
+            throw new Error("denied");
+          },
+        },
+      }),
+    );
+    await page.goto("/repositories/" + repo + "/");
+    const link = "https://github.com/" + tested_repo + "/tree/" + tested_sha;
+    await expect(
+      page.locator('#pq-evidence a[href="' + link + '"]'),
+    ).toHaveCount(1);
+    await expect(page.locator("#pq-evidence")).toContainText(
+      "No stable release was verified",
+    );
+    await page.getByRole("button", { name: "Copy evidence" }).click();
+    const text = await page
+      .getByLabel("Select and copy the evidence")
+      .inputValue();
+    expect(text).toContain(row.head_sha);
+    expect(text).toContain(link);
+    expect(text).toContain("no stable release verified");
+    if (repo !== tested_repo) expect(text).toContain("Cargo.lock");
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth - innerWidth,
+      ),
+    ).toBe(0);
+  });
+}

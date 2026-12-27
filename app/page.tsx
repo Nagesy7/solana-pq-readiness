@@ -1,3 +1,4 @@
+import { withReaderSource } from "../lib/readerSource";
 import { ProjectProvider } from "./Start";
 import Summary from "./pulse/Summary";
 import PageViews from "./Analytics";
@@ -27,7 +28,7 @@ const passed = snapshot.runtime_counts.PASSED;
 const title = "Solana Post-Quantum Readiness Index | ML-DSA-44 & TxV2";
 const description = `Solana Edgenet ${version} · ${repos.length} repositories. ${snapshot.avg_score}/100 average across ${runtimeSummary.scoredReaders} scored readers. ${passed} of ${runtimeSummary.directTests} directly tested projects passed V2. Explore evidence and fixes.`;
 export const metadata = pageMetadata("/", title, description);
-const rows = repos.map((repo) => summarize(repo));
+const rows = repos.map((repo) => summarize(withReaderSource(repo)));
 function Intro() {
   return (
     <>

@@ -208,6 +208,27 @@ export function Evidence({
                   sourceBuilt.includes(repo.runtime_evidence.package)) && (
                   <>This test used a parser built from pinned source. </>
                 )}
+                {repo.runtime_evidence.tested_repo &&
+                  repo.runtime_evidence.tested_sha && (
+                    <>
+                      {repo.runtime_evidence.tested_repo === repo.repo
+                        ? "Tested reader"
+                        : "Reader pinned by Cargo.lock"}
+                      {" · "}
+                      <a
+                        href={
+                          "https://github.com/" +
+                          repo.runtime_evidence.tested_repo +
+                          "/tree/" +
+                          repo.runtime_evidence.tested_sha
+                        }
+                      >
+                        {repo.runtime_evidence.tested_repo}@
+                        {repo.runtime_evidence.tested_sha.slice(0, 8)}
+                      </a>
+                      . No stable release was verified.{" "}
+                    </>
+                  )}
                 On {repo.runtime_evidence.tested_at.slice(0, 10)},{" "}
                 {repo.runtime_evidence.package} ({repo.runtime_evidence.version}
                 ) passed {repo.runtime_evidence.passed} of{" "}

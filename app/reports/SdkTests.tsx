@@ -244,10 +244,11 @@ export default function SdkTests() {
           function refuses v0, so legacy is its only control. Surfpool refused
           V2 on size before decoding it. Validators use the exact parser version
           in their lockfile. apfitzge/agave is the Edgenet reference branch,
-          which patches that parser to read V2. Validators, Explorer and
-          Keystone only read. For Explorer we joined the decoded parts again and
-          compared the bytes. Keystone signs messages, so it received them
-          without signatures.
+          which patches that parser to read V2. Its result and Explorer’s cover
+          pinned source builds only. Neither verifies a stable release.
+          Validators, Explorer and Keystone only read. For Explorer we joined
+          the decoded parts again and compared the bytes. Keystone signs
+          messages, so it received them without signatures.
         </p>
       </div>
       <p className="replay-footnote">
