@@ -66,6 +66,11 @@ test("the replay links to attributed mainnet research on mobile", async ({
     snapshot.windows.day.measured.toLocaleString("en-US"),
   );
   await expect(section.locator("tbody").last().locator("tr")).toHaveCount(4);
+  await expect(
+    section.getByRole("heading", {
+      name: "Peak compute in the current sample",
+    }),
+  ).toBeVisible();
   const peak = section.getByRole("table", { name: /Modeled peak slot/ });
   const columns = await peak.locator("thead th").count();
   const last = peak.locator("tbody tr").last();

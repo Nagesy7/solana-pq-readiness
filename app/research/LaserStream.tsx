@@ -287,7 +287,7 @@ export default function LaserStream() {
         <a href="#program-overflow">
           Compare program overflow and signer counts ↓
         </a>
-        <h3>Peak compute in the 24-hour sample</h3>
+        <h3>Peak compute in the current sample</h3>
         <p className="sim-sub">
           Slot {fmt(peak.slot)} had the highest recorded non-vote compute use at{" "}
           {fmt(peak.observedCu)} CU. The model tests a 100M CU budget and a 5
@@ -345,7 +345,7 @@ export default function LaserStream() {
           </table>
         </TableScroll>
         <p className="replay-footnote">
-          At full adoption across the 24-hour sample, the 12 KiB model skipped{" "}
+          At full adoption across the current sample, the 12 KiB model skipped{" "}
           {fmt(day.scenarios[3].byteLimited12)} otherwise eligible transactions
           for block space and {fmt(day.scenarios[3].cuLimited12)} for compute.
           We use observed execution CU as a proxy and omit extra verification
@@ -355,7 +355,7 @@ export default function LaserStream() {
           estimates use the same transactions before applying size caps, with 56
           bytes of entry overhead per transaction and 963 payload bytes per data
           shred. Actual entry boundaries and padding are unknown. Packing skips
-          transactions without compute data. The 24-hour sample had{" "}
+          transactions without compute data. The current sample had{" "}
           {fmt(day.missingCu)} such transactions.
         </p>
         <div className={s.links}>
