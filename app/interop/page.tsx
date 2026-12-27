@@ -106,9 +106,8 @@ export default function Page() {
           <a href="#release-matrix">Compare tested releases ↓</a>
         </div>
         <p>
-          These files were absent from the main commits and releases compared
-          below. We inspected source only. No tests were run for these findings,
-          and scores are unchanged.
+          These changes appear on development branches. We inspected source
+          only. No tests were run for these findings, and scores are unchanged.
         </p>
         <div className={s.panel}>
           {experimentalBranches.map((item) => {
@@ -129,6 +128,23 @@ export default function Page() {
                   <code>{item.sha.slice(0, 8)}</code>
                 </a>
                 <p>{item.summary}</p>
+                {item.packageChecks && (
+                  <details>
+                    <summary>Package checks · no public entries found</summary>
+                    <p>
+                      On {item.observedAt}, these exact registry lookups
+                      returned HTTP 404. Other names and private registries were
+                      outside the check.
+                    </p>
+                    <ul>
+                      {item.packageChecks.map((check) => (
+                        <li key={check.name}>
+                          {check.registry} · <code>{check.name}</code>
+                        </li>
+                      ))}
+                    </ul>
+                  </details>
+                )}
                 <div className={s.links}>
                   {item.evidence.map((e) => (
                     <a
@@ -149,9 +165,13 @@ export default function Page() {
                   <a href={github + "/tree/" + item.defaultSha}>
                     main · {item.defaultSha.slice(0, 8)}
                   </a>
-                  <a href={github + "/releases/tag/" + item.releaseCompared}>
-                    {item.releaseCompared}
-                  </a>
+                  {item.releaseCompared ? (
+                    <a href={github + "/releases/tag/" + item.releaseCompared}>
+                      {item.releaseCompared}
+                    </a>
+                  ) : (
+                    <a href={github + "/releases"}>No GitHub release found</a>
+                  )}
                 </div>
               </article>
             );
