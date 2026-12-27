@@ -108,8 +108,9 @@ test("the directory groups pages like the footer and keeps jumps local", async (
     page.locator('.report-rail a[href="#wire-pressure"]'),
   ).toHaveAttribute("aria-current", "location");
   const trigger = page.getByRole("button", { name: "Sections", exact: true });
-  await page.locator("#sections").evaluate((directory) => {
-    // The app listener is already registered; this emulates the rail update caused by opening.
+  // The rail hydrates separately. Install the competing listener only after
+  // the menu can capture the active section.
+  await page.locator("#sections[data-section-ready]").evaluate((directory) => {
     directory.addEventListener(
       "beforetoggle",
       () => {

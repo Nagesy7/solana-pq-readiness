@@ -20,8 +20,11 @@ export default function SectionMenu({
           ?.getAttribute("href") ?? location.hash;
     };
     directory.addEventListener("beforetoggle", captureActiveSection);
-    return () =>
+    directory.dataset.sectionReady = "";
+    return () => {
+      delete directory.dataset.sectionReady;
       directory.removeEventListener("beforetoggle", captureActiveSection);
+    };
   }, []);
 
   return (
