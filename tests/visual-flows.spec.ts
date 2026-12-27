@@ -16,8 +16,11 @@ test.describe("visual navigation flows", () => {
     const input = dialog.getByRole("combobox", { name: "Search SolPQ" });
     await expect(input).toBeFocused();
     await input.fill("0759");
-    await expect(dialog.getByRole("option")).toContainText("SIMD-0759");
-    await dialog.getByRole("option", { name: /SIMD-0759/ }).click();
+    await expect(dialog.getByRole("option").first()).toContainText("SIMD-0759");
+    await expect(
+      dialog.getByRole("option", { name: /Sava · feat\/simd-0759/ }),
+    ).toBeVisible();
+    await input.press("Enter");
     await expect(page).toHaveURL(/\/sync\/\?simd=0759#protocol-map/);
     await expect(page.locator("#protocol-map")).toBeVisible();
   });

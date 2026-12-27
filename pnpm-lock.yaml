@@ -60,6 +60,9 @@ importers:
       '@types/three':
         specifier: 0.188.0
         version: 0.188.0
+      axe-core:
+        specifier: 4.13.0
+        version: 4.13.0
       prettier:
         specifier: 3.10.3
         version: 3.10.3
@@ -544,6 +547,10 @@ packages:
       vue-router:
         optional: true
 
+  axe-core@4.13.0:
+    resolution: {integrity: sha512-UzGt8zg7Ny8djbYMhxl2zuEevVa7r2gJjYY5Lwr1xM7+XU2nd6CkIWFTVcCIbAP63vSz71NaVyyuSk9lHKcy0A==}
+    engines: {node: '>=4'}
+
   baseline-browser-mapping@2.11.46:
     resolution: {integrity: sha512-Jk24mGVzPSBapc3c6BQYCfVl0utM/TSF2m45rv7N751py9N6Xyfu+gDyAXEUxxREstjLmpCgHq4ucYuQaP9BQQ==}
     engines: {node: '>=6.0.0'}
@@ -981,6 +988,8 @@ snapshots:
     optionalDependencies:
       next: 16.5.3(@playwright/test@1.66.1)(@types/node@22.20.8)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react: 19.3.1
+
+  axe-core@4.13.0: {}
 
   baseline-browser-mapping@2.11.46: {}
 

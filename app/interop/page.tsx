@@ -163,10 +163,17 @@ export default function Page() {
                     </a>
                   ))}
                   <a href={github + "/tree/" + item.defaultSha}>
-                    main · {item.defaultSha.slice(0, 8)}
+                    Default branch · {item.defaultSha.slice(0, 8)}
                   </a>
                   {item.releaseCompared ? (
-                    <a href={github + "/releases/tag/" + item.releaseCompared}>
+                    <a
+                      href={
+                        github +
+                        (item.comparisonSha
+                          ? "/tree/" + item.comparisonSha
+                          : "/releases/tag/" + item.releaseCompared)
+                      }
+                    >
                       {item.releaseCompared}
                     </a>
                   ) : (

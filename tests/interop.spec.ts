@@ -199,6 +199,18 @@ test("keeps dated experimental source separate from tested releases", async ({
       "datetime",
       item.observedAt,
     );
+    await expect(
+      article.getByText("Default branch", { exact: false }),
+    ).toHaveAttribute(
+      "href",
+      "https://github.com/" + item.repo + "/tree/" + item.defaultSha,
+    );
+    if (item.comparisonSha) {
+      await expect(article.getByText(item.releaseCompared)).toHaveAttribute(
+        "href",
+        "https://github.com/" + item.repo + "/tree/" + item.comparisonSha,
+      );
+    }
     for (const evidence of item.evidence) {
       await expect(
         article.locator(
@@ -224,20 +236,24 @@ test("finds branch evidence by name, distinguishes unavailable packages and work
     page.locator('a[href="#experimental-branches"]').first(),
   ).toBeAttached();
   const dialog = page.getByRole("dialog", { name: "Search SolPQ" });
-  for (const query of [
-    "experimental branches",
-    "experimental/pq",
-    "web3.js ML-DSA-44",
-    "feat/pq-mpp-session",
-    "feat/pq-ml-dsa-vouchers",
+  for (const [query, id] of [
+    ["experimental branches", "experimental-branches"],
+    ["experimental/pq", "branch-solana-foundation_solana-web3.js"],
+    ["web3.js ML-DSA-44", "branch-solana-foundation_solana-web3.js"],
+    ["feat/pq-mpp-session", "branch-solana-foundation_pay-kit"],
+    ["feat/post-quantum-authorities", "branch-anagrambuild_swig-wallet"],
+    ["feat/simd-0759-v2-transactions", "branch-sava-software_sava"],
+    ["df-28835-v2-read-compat", "branch-smartcontractkit_chainlink-solana"],
+    ["feat/pq-ml-dsa-vouchers", "branch-solana-foundation_payment-channels"],
   ]) {
     await page.getByRole("button", { name: "Search SolPQ" }).click();
     await dialog.getByRole("combobox").fill(query);
     await expect(dialog.getByRole("option").first()).toBeVisible();
     await dialog.getByRole("combobox").press("Enter");
     await expect(dialog).not.toBeVisible();
+    await expect(page).toHaveURL("/interop/#" + id);
+    await expect(page.locator(`[id="${id}"]`)).toBeFocused();
   }
-  await expect(page).toHaveURL(/#branch-solana-foundation_payment-channels$/);
   const card = page.locator("#branch-solana-foundation_payment-channels");
   await expect(card).toContainText("No GitHub release found");
   await card.locator("summary").click();
