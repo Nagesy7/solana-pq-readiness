@@ -99,10 +99,17 @@ def _public_label(value):
     return value
 
 
-def _revision(row, observed, outcome, completed):
+def _valid_sha(value):
+    return isinstance(value, str) and re.fullmatch(r"[0-9a-f]{40}", value) is not None
+
+
+def _different(row, observed):
     recorded = row.get("head_sha")
-    if not re.fullmatch(r"[0-9a-f]{40}", recorded or ""):
-        recorded = None
+    return _valid_sha(recorded) and _valid_sha(observed) and recorded != observed
+
+
+def _revision(row, observed, outcome, completed):
+    recorded = row.get("head_sha") if _valid_sha(row.get("head_sha")) else None
     comparison = "missing_baseline" if not recorded else "unknown"
     if recorded and observed:
         comparison = "equal" if recorded == observed else "different"
@@ -126,7 +133,7 @@ def lookup_heads(pool, rows, problems, receipt_path):
         else:
             outcome = "observed" if sha else "unavailable"
         completed = datetime.now(timezone.utc).isoformat()
-        if sha is not None and not re.fullmatch(r"[0-9a-f]{40}", sha):
+        if sha is not None and not _valid_sha(sha):
             sha, outcome = None, "failed"
         return _revision(row, sha, outcome, completed)
 
@@ -141,7 +148,18 @@ def lookup_heads(pool, rows, problems, receipt_path):
         if receipt["comparison"] == "missing_baseline":
             problems.append(f"{receipt['repo']}: Missing recorded revision.")
     if receipt_path:
-        receipt_path.write_text(json.dumps(receipts, indent=2) + "\n", encoding="utf-8")
+        # A cancelled writer must never leave a partial upload candidate.
+        temp = tempfile.NamedTemporaryFile(
+            mode="w", encoding="utf-8", dir=receipt_path.parent, prefix=".revisions-", delete=False,
+        )
+        pending = Path(temp.name)
+        try:
+            with temp:
+                json.dump(receipts, temp, indent=2)
+                temp.write("\n")
+            pending.replace(receipt_path)
+        finally:
+            pending.unlink(missing_ok=True)
     return heads
 
 
@@ -501,10 +519,10 @@ def main(argv=None):
     for row in selected:
         if row["repo"] in heads and heads[row["repo"]] is None and not row.get("source_note"):
             followups.append({"repo": row["repo"], "reason": f"GitHub no longer serves branch {_public_label(row['default_branch'])}."})
-    moved = [r for r in selected if r.get("head_sha") and heads.get(r["repo"]) not in (None, r["head_sha"])]
+    moved = [r for r in selected if _different(r, heads.get(r["repo"]))]
     moved_con = [
         c for r in selected
-        if (c := con_rows.get(r["repo"].lower())) and heads.get(r["repo"]) not in (None, c["head_sha"])
+        if (c := con_rows.get(r["repo"].lower())) and _different(c, heads.get(r["repo"]))
     ]
 
     fresh_pq, fresh_con = {}, {}
