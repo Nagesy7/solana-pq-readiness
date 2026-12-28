@@ -141,6 +141,143 @@ test.describe("quick search feed recovery", () => {
     await expect(dialog.getByText("Unlisted repository")).toBeVisible();
   });
 
+  for (const outcome of ["success", "failure"] as const) {
+    test(`same-task reopen ignores a stale ${outcome}`, async ({ page }) => {
+      // Ignore cancellation in the first fetch so a late settlement really
+      // reaches the application's success or failure handler.
+      await page.addInitScript(
+        ({ outcome, stale }) => {
+          const original = window.fetch;
+          let first = true;
+          window.fetch = (url, init) => {
+            if (url !== "/search.json" || !first) return original(url, init);
+            first = false;
+            const root = document.documentElement;
+            root.dataset.pending = "yes";
+            init?.signal?.addEventListener(
+              "abort",
+              () => (root.dataset.aborted = "yes"),
+            );
+            return new Promise<Response>((resolve, reject) => {
+              window.addEventListener(
+                "settle-first",
+                () => {
+                  if (outcome === "success") resolve(Response.json(stale));
+                  else reject(new Error("Late failure"));
+                },
+                { once: true },
+              );
+            });
+          };
+        },
+        { outcome, stale: feed("old/repository") },
+      );
+      const dialog = await openSearch(page);
+      await expect(page.locator("html")).toHaveAttribute("data-pending", "yes");
+      const fresh: string[] = [];
+      page.on("request", (r) => {
+        if (new URL(r.url()).pathname === "/search.json") fresh.push(r.url());
+      });
+      const aborted = await page.evaluate(() => {
+        document
+          .querySelector<HTMLButtonElement>('[aria-label="Close search"]')!
+          .click();
+        document
+          .querySelector<HTMLButtonElement>(
+            'button[aria-label="Search SolPQ"]',
+          )!
+          .click();
+        return document.documentElement.dataset.aborted;
+      });
+      expect(aborted).toBe("yes");
+      await expect.poll(() => fresh.length).toBe(1);
+      const input = dialog.getByRole("combobox");
+      await input.fill(indexedRepository);
+      const list = dialog.getByRole("listbox");
+      await expect(list).toHaveAttribute("aria-busy", "false");
+      const selected = dialog.getByRole("option", { selected: true });
+      await expect(selected).toContainText("Report" + indexedRepository);
+      await input.press("ArrowDown");
+      await expect(selected).toContainText("Project" + indexedRepository);
+      await page.evaluate(async () => {
+        window.dispatchEvent(new Event("settle-first"));
+        await new Promise(requestAnimationFrame);
+        await new Promise(requestAnimationFrame);
+      });
+      await expect(selected).toContainText("Project" + indexedRepository);
+      await expect(list).toHaveAttribute("aria-busy", "false");
+      await expect(input).toHaveAttribute(
+        "aria-activedescendant",
+        "quick-option-1",
+      );
+      await input.press("ArrowUp");
+      await input.press("Enter");
+      await expect(page).toHaveURL(/\/repositories\/anza-xyz\/agave\/$/);
+    });
+  }
+
+  test("malformed rows keep local search usable until a valid retry", async ({
+    page,
+  }) => {
+    const errors: string[] = [];
+    const requests: string[] = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    page.on("request", (r) => requests.push(decodeURIComponent(r.url())));
+    const malformed = [
+      { nodes: [[null, null, "layer"]] },
+      { nodes: [[indexedRepository, "92", "layer"]] },
+      { nodes: [[indexedRepository, 92, {}]] },
+      { nodes: [["bad", 10, "layer"]] },
+      { validators: [[null, ["Client"]]] },
+      { validators: [[indexedRepository, [null]]] },
+      { gates: [[123, "Gate", null]] },
+      { gates: [["0759", null, []]] },
+      { gates: [["0759", {}, null]] },
+      { decisions: [{ title: null, detail: "detail", href: "/#decision" }] },
+      { decisions: [{ title: "Choice", detail: "detail", href: 42 }] },
+      { decisions: [{ title: "Choice", detail: false, href: "/#decision" }] },
+      { briefs: { [indexedRepository]: [] } },
+      { branches: [[indexedRepository, null, "branch"]] },
+      { branches: [[indexedRepository, "Name", false]] },
+    ];
+    let attempt = 0;
+    await page.route("**/search.json", (route) => {
+      const bad = malformed[attempt++];
+      return bad
+        ? route.fulfill({ json: { ...feed(), ...bad } })
+        : route.continue();
+    });
+    const dialog = await openSearch(page);
+    const input = dialog.getByRole("combobox");
+    const list = dialog.getByRole("listbox");
+    for (const bad of malformed) {
+      await expect(list).toHaveAttribute("aria-busy", "false");
+      await input.fill(unlistedRepository);
+      await expect(dialog, JSON.stringify(bad)).toContainText(
+        "Infrastructure unavailable.",
+      );
+      await expect(dialog).not.toContainText("Unlisted repository");
+      await input.fill("Constellation scoring");
+      await expect(
+        dialog.getByRole("option", { name: /Constellation scoring rules/ }),
+      ).toBeVisible();
+      await input.fill(indexedRepository);
+      await dialog.getByRole("button", { name: "Retry search" }).click();
+    }
+    await expect(input).toHaveValue(indexedRepository);
+    await expect(dialog.getByRole("option", { selected: true })).toContainText(
+      "Report" + indexedRepository,
+    );
+    expect(attempt).toBe(malformed.length + 1);
+    expect(errors).toEqual([]);
+    expect(
+      requests.some(
+        (url) =>
+          url.includes(unlistedRepository) || url.includes(indexedRepository),
+      ),
+    ).toBe(false);
+  });
+
   test("keeps a genuinely unlisted repository local", async ({ page }) => {
     await page.route("**/search.json", (route) =>
       route.fulfill({ json: feed() }),

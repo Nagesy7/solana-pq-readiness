@@ -2,7 +2,7 @@
 
 import { readResource } from "../lib/readResource";
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
-import { lookup } from "../lib/repository";
+import { lookup, repositorySlug } from "../lib/repository";
 import { indexSections, reportPages } from "../lib/sections";
 import Icon from "./Icon";
 import styles from "./QuickSearch.module.css";
@@ -18,7 +18,7 @@ type Result = {
 type SearchIndex = {
   schemaVersion: 1;
   briefs?: Record<string, string>;
-  decisions?: Omit<Result, "kind">[];
+  decisions?: Pick<Result, "title" | "detail" | "href">[];
   branches?: Array<[repo: string, name: string, branch: string]>;
   nodes: Array<[repo: string, pq: number | null, layer: string]>;
   validators: Array<[repo: string, names: string[]]>;
@@ -172,14 +172,88 @@ function search(query: string, remote: Result[]) {
   return { match, scope, results };
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function hasText(value: unknown): value is string {
+  return typeof value === "string" && value.trim().length > 0;
+}
+
+function isRepo(value: unknown) {
+  return hasText(value) && repositorySlug(value) === value;
+}
+
+// Reject the entire feed if a row is unusable. Dropping just that row could
+// incorrectly label a listed repository as unlisted.
+function isSearchIndex(data: unknown): data is SearchIndex {
+  if (!isRecord(data) || data.schemaVersion !== 1) return false;
+  const { nodes, validators, gates, decisions, branches, briefs } = data;
+  return (
+    Array.isArray(nodes) &&
+    nodes.length > 0 &&
+    nodes.every(
+      (row) =>
+        Array.isArray(row) &&
+        row.length === 3 &&
+        isRepo(row[0]) &&
+        (row[1] === null ||
+          (Number.isInteger(row[1]) && row[1] >= 0 && row[1] <= 100)) &&
+        hasText(row[2]),
+    ) &&
+    Array.isArray(validators) &&
+    validators.every(
+      (row) =>
+        Array.isArray(row) &&
+        row.length === 2 &&
+        isRepo(row[0]) &&
+        Array.isArray(row[1]) &&
+        row[1].length > 0 &&
+        row[1].every(hasText),
+    ) &&
+    Array.isArray(gates) &&
+    gates.every(
+      (row) =>
+        Array.isArray(row) &&
+        row.length === 3 &&
+        hasText(row[0]) &&
+        /^\d+$/.test(row[0]) &&
+        (row[1] === null || hasText(row[1])) &&
+        (row[2] === null || hasText(row[2])),
+    ) &&
+    (briefs === undefined ||
+      (isRecord(briefs) && Object.values(briefs).every(hasText))) &&
+    (branches === undefined ||
+      (Array.isArray(branches) &&
+        branches.every(
+          (row) =>
+            Array.isArray(row) &&
+            row.length === 3 &&
+            isRepo(row[0]) &&
+            hasText(row[1]) &&
+            hasText(row[2]),
+        ))) &&
+    (decisions === undefined ||
+      (Array.isArray(decisions) &&
+        decisions.every(
+          (item) =>
+            isRecord(item) &&
+            hasText(item.title) &&
+            hasText(item.detail) &&
+            hasText(item.href) &&
+            /^\/[a-z0-9/-]*#[a-z0-9-]+$/i.test(item.href) &&
+            !item.href.startsWith("//"),
+        )))
+  );
+}
+
 async function loadIndex(signal: AbortSignal): Promise<Result[]> {
-  const data = await readResource<SearchIndex>(
+  const data = await readResource<unknown>(
     "/search.json",
     (res) => res.json(),
     signal,
   );
-  if (data.schemaVersion !== 1 || !data.nodes?.length)
-    throw new Error("Missing index");
+  if (!isSearchIndex(data)) throw new Error("Invalid search index");
   const projectResults = data.nodes.map(([repo, pq, layer]) => ({
     title: repo,
     detail: `${layer}${pq === null ? " · unscored source" : ` · PQ ${pq}/100`}`,
@@ -211,8 +285,10 @@ async function loadIndex(signal: AbortSignal): Promise<Result[]> {
   return [
     // A branch name may contain a SIMD number. Prefer the protocol on ties.
     ...protocolResults,
-    ...(data.decisions ?? []).map((item) => ({
-      ...item,
+    ...(data.decisions ?? []).map(({ title, detail, href }) => ({
+      title,
+      detail,
+      href,
       kind: "Section" as const,
     })),
     ...(data.branches ?? []).map(([repo, name, branch]) => ({
@@ -251,9 +327,21 @@ export default function QuickSearch() {
     [query, index],
   );
 
-  useEffect(() => {
-    if (!loading) return;
+  // The dialog's close event is queued. A reopen in the same task must
+  // replace the pending request even if React batches both loading states.
+  const request = useRef<AbortController | null>(null);
+  function cancelRequest() {
+    request.current?.abort();
+    request.current = null;
+  }
+
+  useEffect(() => () => request.current?.abort(), []);
+
+  function startRequest() {
+    cancelRequest();
     const controller = new AbortController();
+    request.current = controller;
+    setIndex("loading");
     loadIndex(controller.signal).then(
       (items) => {
         if (!controller.signal.aborted) setIndex(items);
@@ -262,11 +350,10 @@ export default function QuickSearch() {
         if (!controller.signal.aborted) setIndex("unavailable");
       },
     );
-    return () => controller.abort();
-  }, [loading]);
+  }
 
   function retry() {
-    setIndex("loading");
+    startRequest();
     field.current?.focus();
   }
 
@@ -278,7 +365,7 @@ export default function QuickSearch() {
     setQuery("");
     setActive(0);
     requestAnimationFrame(() => field.current?.focus());
-    if (!Array.isArray(index)) setIndex("loading");
+    if (!Array.isArray(index)) startRequest();
   };
 
   useEffect(() => {
@@ -288,6 +375,7 @@ export default function QuickSearch() {
         ?.scrollIntoView({ block: "nearest" });
   }, [active, query]);
   const close = () => {
+    cancelRequest();
     dialog.current?.close();
   };
 
@@ -341,8 +429,10 @@ export default function QuickSearch() {
         ref={dialog}
         className={styles.dialog}
         aria-labelledby="search-title"
+        onCancel={cancelRequest}
         onClose={() => {
           if (dialog.current?.open) return;
+          cancelRequest();
           if (!Array.isArray(index)) setIndex("idle");
           const target = localTarget.current;
           localTarget.current = null;
