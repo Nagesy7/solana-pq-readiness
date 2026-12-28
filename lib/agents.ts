@@ -1,7 +1,7 @@
 import { officialOrigin, reportPath, source } from "./site";
 
 // Keep this equal to the scanner commit in public/solpq.yml. tests/agents.spec.ts compares them.
-export const scannerCommit = "d4f047f547816854d1484a69521f00be6adb139a";
+export const scannerCommit = "1db0cd2fbec99dfe4502388a2e0582cf1eeb5a2e";
 
 /** Short on purpose. Agents follow every line, so each one has to earn its place. */
 export function agentBlock(
