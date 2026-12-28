@@ -65,6 +65,18 @@ test("the replay links to attributed mainnet research on mobile", async ({
   await expect(section).toContainText(
     snapshot.windows.day.measured.toLocaleString("en-US"),
   );
+  const comparison = section.getByText(/The 24-hour sample matched all/);
+  if (snapshot.generatedAt === "2026-12-27T19:56:18.972Z") {
+    await expect(comparison).toContainText("399,279 slots");
+    await expect(comparison).toContainText("546 slot numbers");
+    await expect(section).toContainText("1,440 of 1,440 minutes observed");
+    await expect(section).toContainText("7 days · partial");
+    await expect(section).toContainText("1,459 / 10,080");
+    await expect(section).toContainText("3,455,785");
+  } else {
+    await expect(comparison).toHaveCount(0);
+  }
+  await expect(page.locator("#stream-coverage")).toContainText("Earlier pilot");
   await expect(section.locator("tbody").last().locator("tr")).toHaveCount(4);
   await expect(
     section.getByRole("heading", {

@@ -26,9 +26,12 @@ const sameWindow =
   day.firstSlot === week.firstSlot &&
   day.lastSlot === week.lastSlot &&
   day.blocks === week.blocks;
-const elapsed = Math.floor(
-  (Date.parse(day.lastTime) - Date.parse(day.firstTime)) / 60000,
-);
+// The finalized slot comparison belongs only to this frozen export.
+const checkedDay =
+  snapshot.generatedAt === "2026-12-27T19:56:18.972Z" &&
+  day.firstSlot === 486321264 &&
+  day.lastSlot === 486721088 &&
+  day.blocks === 399279;
 const windowLabel = (index: number) => {
   const partial = index
     ? week.observedMinutes < 10080
@@ -383,17 +386,29 @@ export default function LaserStream() {
             : ""}{" "}
           A minute counts if at least one block was observed in that 60-second
           interval, counting backward from the window end. Even a minute with
-          observations can have missing blocks. The day sample spans{" "}
-          {Math.floor(elapsed / 60)}h {elapsed % 60}m from first to last block.
-          Of {fmt(day.lastSlot - day.firstSlot + 1)} slot numbers, there were{" "}
-          {fmt(day.unsampledSlotNumbers)} unobserved slot numbers between
-          samples, including possible skipped slots. SolPQ exported these
-          results on {utc(snapshot.generatedAt)} UTC.
+          observations can have missing blocks. SolPQ exported these results on{" "}
+          {utc(snapshot.generatedAt)} UTC.
         </p>
+        {checkedDay ? (
+          <p>
+            The 24-hour sample matched all {fmt(day.blocks)} slots returned by
+            Helius finalized <code>getBlocks</code> from {fmt(day.firstSlot)} to{" "}
+            {fmt(day.lastSlot)}, with no extra slots. Neither source included
+            the other {fmt(day.unsampledSlotNumbers)} slot numbers. This checks
+            slot coverage with the same provider. It does not verify block
+            contents.
+          </p>
+        ) : (
+          <p>
+            The day sample spans {fmt(day.lastSlot - day.firstSlot + 1)} slot
+            numbers, including {fmt(day.unsampledSlotNumbers)} unobserved slots.
+            Some may have been skipped.
+          </p>
+        )}
         <figure id="stream-coverage" className={s.chart}>
           <figcaption className={s.keys}>
             <strong>
-              Finalized RPC coverage ·{" "}
+              Earlier pilot · Finalized RPC coverage ·{" "}
               {pct(
                 coverage.sampled - coverage.sampledNotReturned,
                 coverage.returned,
