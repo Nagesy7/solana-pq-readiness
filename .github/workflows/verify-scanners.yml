@@ -151,4 +151,4 @@ jobs:
           cat "$RUNNER_TEMP/browser.log" || true
           exit "$status"
       - name: Test the site in a browser
-        run: pnpm exec playwright test
+        run: pnpm exec playwright test --reporter=dot,./scripts/site-timings.cjs
