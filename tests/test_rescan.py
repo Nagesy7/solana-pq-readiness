@@ -18,6 +18,124 @@ def done(code, out="", err=""):
     return subprocess.CompletedProcess([], code, out, err)
 
 
+class RevisionReceipts(unittest.TestCase):
+    def test_one_observation_per_lookup_even_on_failure(self):
+        pin, other = "a" * 40, "b" * 40
+        rows = [
+            {"repo": "org/" + name, "default_branch": "release/1.x", "head_sha": pin}
+            for name in ("equal", "failed", "different", "unavailable", "unrecorded", "invalid")
+        ]
+        rows[1]["default_branch"] = "private@example.invalid"
+        del rows[4]["head_sha"]
+        replies = iter([pin, RuntimeError("private diagnostic"), other, None, other, "invalid response"])
+        finished = []
+
+        def observe(row):
+            result = next(replies)
+            finished.append(datetime.now(timezone.utc))
+            if isinstance(result, Exception):
+                raise result
+            return result
+
+        problems = []
+        with (
+            tempfile.TemporaryDirectory() as tmp,
+            rescan.concurrent.futures.ThreadPoolExecutor(max_workers=1) as pool,
+            mock.patch.object(rescan, "head", side_effect=observe) as lookup,
+        ):
+            path = Path(tmp) / "revisions.json"
+            heads = rescan.lookup_heads(pool, rows, problems, path)
+            raw = path.read_text()
+            receipts = json.loads(raw)
+            self.assertEqual(lookup.call_args_list, [mock.call(row) for row in rows])
+        self.assertEqual(len(receipts), len(rows))
+        self.assertEqual(heads, {"org/equal": pin, "org/different": other,
+                                 "org/unavailable": None, "org/unrecorded": other})
+        self.assertEqual([r["lookup"] for r in receipts],
+                         ["observed", "failed", "observed", "unavailable", "observed", "failed"])
+        self.assertEqual([r["comparison"] for r in receipts],
+                         ["equal", "unknown", "different", "unknown", "missing_baseline", "unknown"])
+        self.assertEqual([r["observed_sha"] for r in receipts], [pin, None, other, None, other, None])
+        self.assertIsNone(receipts[4]["recorded_sha"])
+        self.assertEqual(receipts[2]["listed_branch"], "release/1.x")
+        self.assertEqual(receipts[2]["recorded_sha"], pin)
+        self.assertEqual(receipts[2]["repo"], "org/different")
+        self.assertNotIn("private", raw + str(problems))
+        self.assertNotIn("invalid response", raw)
+        self.assertEqual(len(problems), 3)
+        for i, receipt in enumerate(receipts):
+            stamp = datetime.fromisoformat(receipt["observed_at"])
+            self.assertEqual(stamp.utcoffset(), timedelta())
+            self.assertGreaterEqual(stamp, finished[i])
+            if i + 1 < len(rows):
+                self.assertLessEqual(stamp, finished[i + 1])
+
+    def test_invalid_baselines_are_unknown_for_selection(self):
+        pin = "b" * 40
+        rows = [
+            {"repo": f"org/project{i}", "default_branch": "main", "head_sha": recorded}
+            for i, recorded in enumerate(("short", 42, ["pin"], None, "a" * 40))
+        ]
+        problems = []
+        with (
+            tempfile.TemporaryDirectory() as tmp,
+            rescan.concurrent.futures.ThreadPoolExecutor(max_workers=1) as pool,
+            mock.patch.object(rescan, "head", return_value=pin) as lookup,
+        ):
+            path = Path(tmp) / "revisions.json"
+            heads = rescan.lookup_heads(pool, rows, problems, path)
+            receipts = json.loads(path.read_text())
+        self.assertEqual(lookup.call_count, len(rows))
+        self.assertEqual(len(problems), 4)
+        self.assertEqual([r["recorded_sha"] for r in receipts], [None] * 4 + ["a" * 40])
+        self.assertEqual([r["comparison"] for r in receipts], ["missing_baseline"] * 4 + ["different"])
+        self.assertEqual([rescan._different(r, heads[r["repo"]]) for r in rows], [False] * 4 + [True])
+        self.assertFalse(rescan._different(rows[-1], None))
+
+    def test_interrupted_receipt_does_not_publish_partial_file(self):
+        row = ROWS["anza-xyz/kit"]
+        with (
+            tempfile.TemporaryDirectory() as tmp,
+            rescan.concurrent.futures.ThreadPoolExecutor(max_workers=1) as pool,
+            mock.patch.object(rescan, "head", return_value=row["head_sha"]) as lookup,
+        ):
+            path = Path(tmp) / "revisions.json"
+
+            def interrupt(records, stream, **kwargs):
+                self.assertEqual(Path(stream.name).parent, path.parent)
+                self.assertNotEqual(Path(stream.name), path)
+                stream.write("[{")
+                stream.flush()
+                self.assertFalse(path.exists())
+                raise OSError("interrupted")
+
+            with mock.patch.object(rescan.json, "dump", interrupt):
+                with self.assertRaisesRegex(OSError, "interrupted"):
+                    rescan.lookup_heads(pool, [row], [], path)
+            self.assertEqual(list(path.parent.iterdir()), [])
+            lookup.assert_called_once_with(row)
+
+    def test_report_and_artifact_boundaries(self):
+        with mock.patch.dict("os.environ", {}, clear=True):
+            text = rescan.report([], [], [], [], 1, 6)
+        self.assertIn("1 of 6", text)
+        self.assertIn("different", text)
+        self.assertNotIn("newer", text)
+        self.assertNotIn("revisions.json", text)
+        workflow = (ROOT / ".github/workflows/rescan.yml").read_text()
+        scan, propose = workflow.split("  propose:", 1)
+        self.assertIn('mktemp -d "$RUNNER_TEMP/lookup.XXXXXXXX"', scan)
+        self.assertIn('--revision-receipts "$receipt"\n          test -s "$receipt"', scan)
+        self.assertIn('if test "$LOOKUP_RESULT" = success; then\n            test -s "$RECEIPT"', scan)
+        self.assertIn('cp "$RECEIPT" "$RUNNER_TEMP/rescan/revisions.json"', scan)
+        self.assertIn("|| steps.lookup.outputs.receipt }}", scan)
+        self.assertIn("if-no-files-found: error", scan)
+        self.assertLess(scan.index('--export "$RECEIPT"'),
+                        scan.index("uses: actions/upload-artifact"))
+        self.assertIn("steps.receipts.outputs.checked == 'true'", scan)
+        self.assertNotIn("revisions.json", propose)
+
+
 class RescanTest(unittest.TestCase):
     def test_only_a_changed_result_counts(self):
         old = {"checks": {"wire_limit": {"status": "PARTIAL", "points": 10, "evidence": ["a"]}}}

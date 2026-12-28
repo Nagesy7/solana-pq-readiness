@@ -52,10 +52,16 @@ jobs:
           corepack enable
           pnpm install --frozen-lockfile --ignore-scripts
           pnpm pulse:archive
-      - name: Scan repositories with new commits
+      - name: Compare listed branch revisions
+        id: lookup
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python3 scripts/rescan.py --report "$RUNNER_TEMP/report.md"
+        run: |
+          # Only the final file from this invocation may enter either upload.
+          receipt="$(mktemp -d "$RUNNER_TEMP/lookup.XXXXXXXX")/revisions.json"
+          echo "receipt=$receipt" >> "$GITHUB_OUTPUT"
+          python3 scripts/rescan.py --report "$RUNNER_TEMP/report.md" --revision-receipts "$receipt"
+          test -s "$receipt"
       - name: Collect merged SolPQ updates
         env:
           GH_TOKEN: ${{ github.token }}
@@ -93,8 +99,11 @@ jobs:
           python3 scripts/run_tests.py
       - name: Collect changed files
         id: result
+        env:
+          RECEIPT: ${{ steps.lookup.outputs.receipt }}
         run: |
           mkdir "$RUNNER_TEMP/rescan"
+          cp "$RECEIPT" "$RUNNER_TEMP/rescan/revisions.json"
           cp data/scoreboard.json data/constellation.json data/followups.json data/{gates,infra-manifests,protocol-map,validator-releases,resolved-dependencies,validator-deployments,pulse-history,project-updates}.json AUDIT_SUMMARY.md "$RUNNER_TEMP/report.md" "$RUNNER_TEMP/rescan/"
           python3 scripts/check_public.py --export "$RUNNER_TEMP/rescan"
           {
@@ -102,11 +111,28 @@ jobs:
             if grep -q "^### Not checked" "$RUNNER_TEMP/report.md"; then echo "incomplete=true"; fi
             echo "sha=$(git rev-parse HEAD)"
           } >> "$GITHUB_OUTPUT"
-      - if: steps.result.outputs.changed == 'true'
+      # Keep observations even when no snapshot changes or a later check fails.
+      # Never upload a partially staged snapshot or copy receipts into the PR.
+      - name: Check revision receipts
+        if: always()
+        id: receipts
+        env:
+          RECEIPT: ${{ steps.lookup.outputs.receipt }}
+          LOOKUP_RESULT: ${{ steps.lookup.outcome }}
+        run: |
+          if test "$LOOKUP_RESULT" = success; then
+            test -s "$RECEIPT"
+          fi
+          if test -s "$RECEIPT"; then
+            python3 scripts/check_public.py --export "$RECEIPT"
+            echo "checked=true" >> "$GITHUB_OUTPUT"
+          fi
+      - if: always() && steps.receipts.outputs.checked == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: rescan
-          path: ${{ runner.temp }}/rescan
+          path: ${{ steps.result.outcome == 'success' && steps.result.outputs.changed == 'true' && format('{0}/rescan', runner.temp) || steps.lookup.outputs.receipt }}
+          if-no-files-found: error
           retention-days: 7
 
   # Opens or updates one pull request. A person merges it.
