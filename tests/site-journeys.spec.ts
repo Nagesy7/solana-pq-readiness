@@ -223,6 +223,7 @@ for (const [path, id, total] of cases) {
 }
 test("a delayed deep link identifies fallback, restores filtered track and supports Forward", async ({
   page,
+  baseURL,
 }) => {
   let resume!: () => void;
   const wait = new Promise<void>((resolve) => {
@@ -248,7 +249,7 @@ test("a delayed deep link identifies fallback, restores filtered track and suppo
   await link.click();
   const crumb = page.locator(".report-track-link");
   await expect(crumb).toHaveAttribute("href", /runtime=PASSED/);
-  const index = new URL(passed, page.url());
+  const index = new URL(passed, baseURL);
   await crumb.click();
   // Avoid taking a full accessibility snapshot on each URL mismatch during hydration.
   await expect.poll(() => page.url(), { timeout: 5000 }).toBe(index.href);
