@@ -160,7 +160,7 @@ test("lists formal Lean 4 specs without treating them as runtime tests", async (
     runtime.getByRole("link", { name: "txv2-lean" }),
   ).toHaveAttribute("href", "https://github.com/0xNyk/txv2-lean");
   await expect(runtime).toContainText(
-    "checks the v1/v2 wire format and SIMD-0791 size bounds (79 theorems, 0 sorry, 55 conformance vectors)",
+    "checks the v1/v2 wire format and SIMD-0791 size bounds (82 theorems, 0 sorry, 55 conformance vectors)",
   );
   await expect(
     runtime.getByRole("link", { name: "simd-0772-lean" }),

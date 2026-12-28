@@ -304,7 +304,7 @@ export default function Page() {
           </p>
           <p>
             <a href="https://github.com/0xNyk/txv2-lean">txv2-lean</a> checks
-            the v1/v2 wire format and SIMD-0791 size bounds (79 theorems, 0
+            the v1/v2 wire format and SIMD-0791 size bounds (82 theorems, 0
             sorry, 55 conformance vectors).
           </p>
           <p>
