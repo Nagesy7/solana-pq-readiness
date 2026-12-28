@@ -248,7 +248,13 @@ test("a delayed deep link identifies fallback, restores filtered track and suppo
   await link.click();
   const crumb = page.locator(".report-track-link");
   await expect(crumb).toHaveAttribute("href", /runtime=PASSED/);
+  const index = new URL(passed, page.url());
   await crumb.click();
+  // Wait for the index document. Hydration still has to restore the fragment.
+  await page.waitForURL(
+    (url) => url.origin === index.origin && url.pathname === index.pathname,
+    { waitUntil: "domcontentloaded" },
+  );
   await expect(page).toHaveURL(passed);
   await expect(link).toBeFocused();
   await expect(link).toBeInViewport();
