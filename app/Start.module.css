@@ -29,6 +29,7 @@
   height: 46px;
 }
 .field input {
+  scroll-margin-block-start: var(--space-6);
   min-width: 0;
   flex: 1;
 }

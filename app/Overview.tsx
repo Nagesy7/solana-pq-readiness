@@ -56,7 +56,7 @@ export default function Overview({
                 Solana repositories.
               </p>
               <div className={styles.actions}>
-                <a href="#repositories">Explore repositories</a>
+                <a href="#repository-search">Check a repository</a>
                 <a href="#software">Tested software</a>
               </div>
               {children}

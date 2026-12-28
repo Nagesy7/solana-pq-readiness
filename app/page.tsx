@@ -55,16 +55,14 @@ function Intro() {
         }}
       />
       <ConstellationDataset />
-      <div id="decision">
-        <Overview rows={rows} version={version} date={date}>
-          <ReaderEvidence />
-        </Overview>
-        <DecisionDashboard />
-      </div>
+      <Overview rows={rows} version={version} date={date}>
+        <ReaderEvidence />
+      </Overview>
       <RepositorySetup rows={rows} version={version} />
       <ResearchSupport />
       <Summary />
       <Metrics />
+      <DecisionDashboard />
       <Findings />
     </>
   );

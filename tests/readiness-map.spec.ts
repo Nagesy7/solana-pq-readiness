@@ -241,7 +241,7 @@ test.describe("readiness map hero layout", () => {
         if (width <= 970) {
           if (mapConfig.id === "pq-map") {
             const actions = (await page
-              .locator('.hero a[href="#repositories"]')
+              .locator('.hero a[href="#repository-search"]')
               .boundingBox())!;
             expect(intro.y + intro.height).toBeLessThanOrEqual(actions.y);
             expect(actions.y + actions.height).toBeLessThanOrEqual(panel.y);

@@ -158,6 +158,8 @@ export const movedSections: Record<string, string> = {
 /** In-page destinations shared by the section menu and keyboard search. */
 export const indexSections = {
   "/": {
+    "Check a repository": "#start",
+    "Audit metrics": "#kpi-strip",
     Decisions: "#decision",
     Network: "#network",
     Software: "#software",
@@ -165,8 +167,8 @@ export const indexSections = {
     Adoption: "#adoption",
     Repositories: "#repositories",
     "Scoring rules": "#scoring",
+    "Agent setup": "#add-to-your-repo",
     "Mainnet programs": "#mainnet-elf-layer",
-    "Check a repository": "#start",
   },
   "/constellation/": {
     Repositories: "#repositories",

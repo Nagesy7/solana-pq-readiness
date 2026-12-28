@@ -86,7 +86,11 @@ export default function DecisionDashboard() {
     (row) => row.kind === "direct_pass",
   );
   return (
-    <div className={styles.board}>
+    <div className={styles.board} id="decision" tabIndex={-1}>
+      <div className={styles.heading}>
+        <h2>Readiness evidence</h2>
+        <a href="#repositories">Compare repositories</a>
+      </div>
       <ul className={styles.metrics}>
         <li>
           <a href="#network">

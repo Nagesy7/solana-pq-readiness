@@ -53,7 +53,40 @@ export function Start({ rows }: { rows: Summary[] }) {
   const [active, setActive] = useState(0);
   const listId = useId();
   const input = useRef<HTMLInputElement>(null);
+  const primary = useRef<HTMLAnchorElement>(null);
   const invalid = !!value.trim() && !repo;
+
+  // Return from a report with its next actions available. Only the canonical
+  // indexed slug belongs on this history entry, never the pasted URL.
+  useEffect(() => {
+    function restore() {
+      const slug = history.state?.solpqReport;
+      if (!slug) return;
+      const state = { ...history.state };
+      delete state.solpqReport;
+      history.replaceState(state, "");
+      if (rows.some((row) => row.repo === slug)) {
+        setValue(slug);
+        input.current?.focus({ preventScroll: true });
+      }
+    }
+    restore();
+    window.addEventListener("pageshow", restore);
+    return () => window.removeEventListener("pageshow", restore);
+  }, [rows, setValue]);
+
+  function rememberReport(event: React.MouseEvent<HTMLAnchorElement>) {
+    if (
+      !known ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey
+    )
+      return;
+    history.replaceState({ ...history.state, solpqReport: known }, "");
+  }
+
   const suggestions = useMemo(() => {
     const query = value.trim().toLowerCase();
     if (!query || known) return [];
@@ -137,6 +170,7 @@ export function Start({ rows }: { rows: Summary[] }) {
             path="M21 21l-5-5M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0"
           />
           <input
+            id="repository-search"
             ref={input}
             aria-label="Start with a repository"
             aria-invalid={invalid && !suggestions.length}
@@ -193,7 +227,7 @@ export function Start({ rows }: { rows: Summary[] }) {
               }
               if (e.key === "Enter" && !invalid) {
                 e.preventDefault();
-                location.assign(actions[0][1]);
+                primary.current?.click();
               }
             }}
           />
@@ -263,9 +297,11 @@ export function Start({ rows }: { rows: Summary[] }) {
                 : ""}
       </div>
       <div className={s.actions}>
-        {actions.map(([label, href, path]) => (
+        {actions.map(([label, href, path], index) => (
           <a
             key={label}
+            ref={index === 0 ? primary : undefined}
+            onClick={index === 0 ? rememberReport : undefined}
             href={invalid ? undefined : href}
             aria-disabled={invalid || undefined}
           >
