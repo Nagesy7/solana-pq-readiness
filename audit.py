@@ -310,6 +310,7 @@ REPOS = [
     ("Wallets, Infra & Core Baseline", "SolanaNameService/sns-sdk", "Solana Name Service SDK", None),
     ("Validators & Runtime", "Overclock-Validator/mithril", "Mithril", None),
     ("Validators & Runtime", "magicblock-labs/magicblock-validator", "MagicBlock Validator", None),
+    ("Wallets, Infra & Core Baseline", "Nagesy7/qubitstead-policy-vault", "QubitStead Policy-Vault", None),
 ]
 
 # These repos cover many chains. The audit checks out and scores only their Solana code.
