@@ -1,4 +1,4 @@
-"""Rescan repositories with new commits. Update a row only when a check result changes.
+"""Rescan repositories with different branch tips. Update a row only when a check result changes.
 
 Unchanged rows keep the commit that a person reviewed, so their V2 reasons stay valid.
 Upstream code is read, never executed.
@@ -30,6 +30,7 @@ sys.path.insert(0, str(ROOT))
 
 import audit  # noqa: E402
 import constellation  # noqa: E402
+from scripts.check_public import findings  # noqa: E402
 from verification.runtime import verify_pins  # noqa: E402
 from verification.source import extractor, verify_sources  # noqa: E402
 
@@ -88,6 +89,60 @@ def head(row):
     if run.returncode and not re.search(r"not found|could not read Username", run.stderr, re.I):
         raise RuntimeError(run.stderr.strip() or "git ls-remote failed")
     return run.stdout.split()[0] if run.stdout.strip() else None
+
+
+def _public_label(value):
+    # Apply the same guard as the branch inventory before publishing ref names.
+    probe = json.dumps({value: "a" * 40}).encode()
+    if not re.fullmatch(r"[a-zA-Z0-9._/-]+", value) or any(findings("revisions.json", probe, public=True)):
+        return "[redacted]"
+    return value
+
+
+def _revision(row, observed, outcome, completed):
+    recorded = row.get("head_sha")
+    if not re.fullmatch(r"[0-9a-f]{40}", recorded or ""):
+        recorded = None
+    comparison = "missing_baseline" if not recorded else "unknown"
+    if recorded and observed:
+        comparison = "equal" if recorded == observed else "different"
+    return {
+        "repo": _public_label(row["repo"]),
+        "listed_branch": _public_label(row["default_branch"]),
+        "recorded_sha": recorded,
+        "observed_sha": observed,
+        "lookup": outcome,
+        "comparison": comparison,
+        "observed_at": completed,
+    }
+
+
+def lookup_heads(pool, rows, problems, receipt_path):
+    def lookup(row):
+        try:
+            sha = head(row)
+        except Exception:  # As in attempt(), isolate each failure. Never export stderr.
+            sha, outcome = None, "failed"
+        else:
+            outcome = "observed" if sha else "unavailable"
+        completed = datetime.now(timezone.utc).isoformat()
+        if sha is not None and not re.fullmatch(r"[0-9a-f]{40}", sha):
+            sha, outcome = None, "failed"
+        return _revision(row, sha, outcome, completed)
+
+    heads, receipts = {}, []
+    # Timestamp in the worker, not when ordered results are consumed.
+    for row, receipt in zip(rows, pool.map(lookup, rows), strict=True):
+        receipts.append(receipt)
+        if receipt["lookup"] == "failed":
+            problems.append(f"{receipt['repo']}: Branch lookup failed.")
+        else:
+            heads[row["repo"]] = receipt["observed_sha"]
+        if receipt["comparison"] == "missing_baseline":
+            problems.append(f"{receipt['repo']}: Missing recorded revision.")
+    if receipt_path:
+        receipt_path.write_text(json.dumps(receipts, indent=2) + "\n", encoding="utf-8")
+    return heads
 
 
 def library_versions(root, commit, package):
@@ -344,7 +399,7 @@ def format_freshness_text(datasets, max_age_days=DEFAULT_MAX_AGE_DAYS):
 
 
 def report(changed, held, followups, problems, moved, total, freshness=None, max_age_days=DEFAULT_MAX_AGE_DAYS):
-    lines = [f"{moved} of {total} repositories have commits newer than their row.", ""]
+    lines = [f"{moved} of {total} repositories have a listed branch tip different from the recorded revision.", ""]
     if changed:
         lines += ["### Changed results", ""]
         for index, old, new, moves in sorted(changed, key=lambda c: (c[1]["repo"].lower(), c[0])):
@@ -384,6 +439,7 @@ def report(changed, held, followups, problems, moved, total, freshness=None, max
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--report", type=Path, help="Write the summary as Markdown")
+    parser.add_argument("--revision-receipts", type=Path, help="Write sanitized listed-branch observations as JSON")
     parser.add_argument("--repo", action="append", help="Limit to these indexed repositories")
     parser.add_argument(
         "--check-freshness",
@@ -434,7 +490,7 @@ def main(argv=None):
     binary = extractor()
 
     with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
-        heads = {row["repo"]: sha for row, sha in attempt(pool, head, selected, problems, "Branch lookup")}
+        heads = lookup_heads(pool, selected, problems, args.revision_receipts)
         for row, found in attempt(pool, release, selected, problems, "Release lookup"):
             if found:
                 followups.append({"repo": row["repo"], "reason": found})
@@ -444,8 +500,8 @@ def main(argv=None):
                 followups.append({"repo": rule["repo"], "reason": found})
     for row in selected:
         if row["repo"] in heads and heads[row["repo"]] is None and not row.get("source_note"):
-            followups.append({"repo": row["repo"], "reason": f"GitHub no longer serves branch {row['default_branch']}."})
-    moved = [r for r in selected if heads.get(r["repo"]) not in (None, r["head_sha"])]
+            followups.append({"repo": row["repo"], "reason": f"GitHub no longer serves branch {_public_label(row['default_branch'])}."})
+    moved = [r for r in selected if r.get("head_sha") and heads.get(r["repo"]) not in (None, r["head_sha"])]
     moved_con = [
         c for r in selected
         if (c := con_rows.get(r["repo"].lower())) and heads.get(r["repo"]) not in (None, c["head_sha"])

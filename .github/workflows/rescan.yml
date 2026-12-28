@@ -52,10 +52,12 @@ jobs:
           corepack enable
           pnpm install --frozen-lockfile --ignore-scripts
           pnpm pulse:archive
-      - name: Scan repositories with new commits
+      - name: Compare listed branch revisions
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python3 scripts/rescan.py --report "$RUNNER_TEMP/report.md"
+        run: |
+          mkdir "$RUNNER_TEMP/rescan"
+          python3 scripts/rescan.py --report "$RUNNER_TEMP/report.md" --revision-receipts "$RUNNER_TEMP/rescan/revisions.json"
       - name: Collect merged SolPQ updates
         env:
           GH_TOKEN: ${{ github.token }}
@@ -94,7 +96,6 @@ jobs:
       - name: Collect changed files
         id: result
         run: |
-          mkdir "$RUNNER_TEMP/rescan"
           cp data/scoreboard.json data/constellation.json data/followups.json data/{gates,infra-manifests,protocol-map,validator-releases,resolved-dependencies,validator-deployments,pulse-history,project-updates}.json AUDIT_SUMMARY.md "$RUNNER_TEMP/report.md" "$RUNNER_TEMP/rescan/"
           python3 scripts/check_public.py --export "$RUNNER_TEMP/rescan"
           {
@@ -102,11 +103,21 @@ jobs:
             if grep -q "^### Not checked" "$RUNNER_TEMP/report.md"; then echo "incomplete=true"; fi
             echo "sha=$(git rev-parse HEAD)"
           } >> "$GITHUB_OUTPUT"
-      - if: steps.result.outputs.changed == 'true'
+      # Keep observations even when no snapshot changes or a later check fails.
+      # Never upload a partially staged snapshot or copy receipts into the PR.
+      - name: Check revision receipts
+        if: always()
+        id: receipts
+        run: |
+          if test -f "$RUNNER_TEMP/rescan/revisions.json"; then
+            python3 scripts/check_public.py --export "$RUNNER_TEMP/rescan/revisions.json"
+            echo "checked=true" >> "$GITHUB_OUTPUT"
+          fi
+      - if: always() && steps.receipts.outputs.checked == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: rescan
-          path: ${{ runner.temp }}/rescan
+          path: ${{ steps.result.outcome == 'success' && steps.result.outputs.changed == 'true' && format('{0}/rescan', runner.temp) || format('{0}/rescan/revisions.json', runner.temp) }}
           retention-days: 7
 
   # Opens or updates one pull request. A person merges it.
