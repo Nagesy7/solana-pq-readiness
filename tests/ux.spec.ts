@@ -285,9 +285,12 @@ test.describe("two-track UX, URL deep-linking, filter recovery and report breadc
         "#repositories",
     );
     await expect(page.locator("#category")).toHaveValue("DEXs & Aggregators");
-    await expect(divider).toBeVisible();
+    // Track 1 DEX rows now exceed the mobile short list, so Track 2 starts after row 20.
+    await expect(divider).toBeHidden();
     await expect(page.locator("#rows .row").nth(19)).toBeVisible();
     await expect(page.locator("#rows .row").nth(20)).toBeHidden();
+    await page.getByRole("button", { name: /^Show all \d+ repos/ }).click();
+    await expect(divider).toBeVisible();
   });
 
   test("switching from a runtime or upstream filter to Programs & tools clears incompatible state", async ({

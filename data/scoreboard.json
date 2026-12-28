@@ -1,64 +1,64 @@
 {
-  "generated_at": "2026-12-26T10:20:25Z",
-  "audit_date": "Dec 26, 2026",
+  "generated_at": "2026-12-28T04:34:41Z",
+  "audit_date": "Dec 28, 2026",
   "edgenet_version": "5.0.0-alpha.2",
-  "total_repos": 250,
-  "avg_score": 28.5,
+  "total_repos": 263,
+  "avg_score": 28.3,
   "star_weighted_avg_score": 27.8,
   "source_only_summary": {
-    "total": 85,
+    "total": 86,
     "avg_score": 76.4,
-    "clean_count": 56,
+    "clean_count": 57,
     "pq_native_count": 2
   },
   "grade_counts": {
     "BROAD": 0,
     "MODERATE": 2,
-    "LIMITED": 98,
-    "MINIMAL": 15,
-    "SOURCE": 135
+    "LIMITED": 99,
+    "MINIMAL": 16,
+    "SOURCE": 146
   },
   "runtime_counts": {
     "PASSED": 2,
     "PARTIAL": 0,
     "FAILED": 50,
-    "UNTESTED": 198
+    "UNTESTED": 211
   },
   "check_stats": {
     "off_curve": {
       "fail_count": 4,
-      "partial_count": 21,
-      "pass_count": 225,
-      "fail_pct": 1.6,
-      "non_pass_pct": 10.0
+      "partial_count": 25,
+      "pass_count": 234,
+      "fail_pct": 1.5,
+      "non_pass_pct": 11.0
     },
     "wire_limit": {
-      "fail_count": 32,
+      "fail_count": 33,
       "partial_count": 29,
-      "pass_count": 189,
-      "fail_pct": 12.8,
-      "non_pass_pct": 24.4
+      "pass_count": 201,
+      "fail_pct": 12.5,
+      "non_pass_pct": 23.6
     },
     "crypto_assumptions": {
       "fail_count": 49,
-      "partial_count": 198,
+      "partial_count": 211,
       "pass_count": 3,
-      "fail_pct": 19.6,
-      "non_pass_pct": 98.8
+      "fail_pct": 18.6,
+      "non_pass_pct": 98.9
     },
     "txv2_config": {
-      "fail_count": 50,
+      "fail_count": 54,
       "partial_count": 8,
-      "pass_count": 192,
-      "fail_pct": 20.0,
-      "non_pass_pct": 23.2
+      "pass_count": 201,
+      "fail_pct": 20.5,
+      "non_pass_pct": 23.6
     },
     "sdk_readiness": {
-      "fail_count": 34,
-      "partial_count": 81,
-      "pass_count": 135,
-      "fail_pct": 13.6,
-      "non_pass_pct": 46.0
+      "fail_count": 43,
+      "partial_count": 82,
+      "pass_count": 138,
+      "fail_pct": 16.3,
+      "non_pass_pct": 47.5
     }
   },
   "repos": [
@@ -75,54 +75,6 @@
       "pushed_at": "2026-12-26",
       "files_scanned": 1527,
       "runtime_status": "PASSED",
-      "runtime_evidence": {
-        "package": "Solana Explorer parsers",
-        "versions": [
-          "c3a7400e"
-        ],
-        "version": "c3a7400e",
-        "entry": "decodeWireTransaction",
-        "source_built": true,
-        "fixtures": 4,
-        "passed": 4,
-        "unreadable": 0,
-        "tested_at": "2026-12-26T10:19+00:00",
-        "outcomes": [
-          {
-            "transaction": "99ab23ba80879ff36abefed53c93df5c35a02a0e2c47dcc29af8e42e5f4ab5ff",
-            "bytes": 3898,
-            "result": "ok"
-          },
-          {
-            "transaction": "e51c64c5e3dd62f881de91f3a747035737b66856494887147438ff4ae45f37e9",
-            "bytes": 3906,
-            "result": "ok"
-          },
-          {
-            "transaction": "35f8d93e7d3206643b57de49831c61a7ca284c842232d88c46d2124d7cf4278c",
-            "bytes": 4013,
-            "result": "ok"
-          },
-          {
-            "transaction": "c34c2b76dd24b6ebcd30e0d7bb8b4a1d0be81ee8b6d583da0ee7980ca9ff4ba3",
-            "bytes": 8192,
-            "result": "ok"
-          }
-        ],
-        "size_probes": {
-          "tested_at": "2026-12-26T10:19+00:00",
-          "exact_at_limit": {
-            "8192": {
-              "passed": 2,
-              "tested": 2
-            },
-            "12288": {
-              "passed": 3,
-              "tested": 3
-            }
-          }
-        }
-      },
       "source_score": 80,
       "source_points": 40,
       "runtime_points": 20,
@@ -216,6 +168,54 @@
         "files": 1527,
         "manifests": 30,
         "sha256": "19e3aad19ccb53a5e58589d71f7603fe205e131d89334bd20652845caee38848"
+      },
+      "runtime_evidence": {
+        "package": "Solana Explorer parsers",
+        "versions": [
+          "c3a7400e"
+        ],
+        "version": "c3a7400e",
+        "entry": "decodeWireTransaction",
+        "source_built": true,
+        "fixtures": 4,
+        "passed": 4,
+        "unreadable": 0,
+        "tested_at": "2026-12-26T10:19+00:00",
+        "outcomes": [
+          {
+            "transaction": "99ab23ba80879ff36abefed53c93df5c35a02a0e2c47dcc29af8e42e5f4ab5ff",
+            "bytes": 3898,
+            "result": "ok"
+          },
+          {
+            "transaction": "e51c64c5e3dd62f881de91f3a747035737b66856494887147438ff4ae45f37e9",
+            "bytes": 3906,
+            "result": "ok"
+          },
+          {
+            "transaction": "35f8d93e7d3206643b57de49831c61a7ca284c842232d88c46d2124d7cf4278c",
+            "bytes": 4013,
+            "result": "ok"
+          },
+          {
+            "transaction": "c34c2b76dd24b6ebcd30e0d7bb8b4a1d0be81ee8b6d583da0ee7980ca9ff4ba3",
+            "bytes": 8192,
+            "result": "ok"
+          }
+        ],
+        "size_probes": {
+          "tested_at": "2026-12-26T10:19+00:00",
+          "exact_at_limit": {
+            "8192": {
+              "passed": 2,
+              "tested": 2
+            },
+            "12288": {
+              "passed": 3,
+              "tested": 3
+            }
+          }
+        }
       }
     },
     {
@@ -1389,6 +1389,102 @@
       }
     },
     {
+      "name": "Meteora DBC Go",
+      "repo": "MeteoraAg/dbc-go",
+      "url": "https://github.com/MeteoraAg/dbc-go",
+      "category": "DEXs & Aggregators",
+      "stars": 15,
+      "language": "Go",
+      "default_branch": "main",
+      "head_sha": "e37ee48ae05fe9250f64a900817df0b2fdee0cf0",
+      "short_sha": "e37ee48a",
+      "pushed_at": "2026-11-05",
+      "files_scanned": 10,
+      "runtime_status": "UNTESTED",
+      "no_reader": {
+        "commit": "e37ee48ae05fe9250f64a900817df0b2fdee0cf0"
+      },
+      "tx_lifecycle": {
+        "commit": "e37ee48ae05fe9250f64a900817df0b2fdee0cf0",
+        "role": "tx_sdk",
+        "reason": "Go SDK that builds Meteora bonding-curve transactions."
+      },
+      "source_score": 90,
+      "source_points": 45,
+      "runtime_points": 0,
+      "kib12_points": 0,
+      "pq_runtime_points": 0,
+      "score": 45,
+      "max_score": 100,
+      "grade": "SOURCE",
+      "checks": {
+        "off_curve": {
+          "status": "PASS",
+          "points": 20,
+          "summary": "No on-curve owner rejection or unsafe default ATA derivation detected in source.",
+          "fix": "",
+          "evidence": []
+        },
+        "wire_limit": {
+          "status": "PASS",
+          "points": 20,
+          "summary": "No hardcoded 1,232-byte transaction size limit found in source.",
+          "fix": "",
+          "evidence": []
+        },
+        "crypto_assumptions": {
+          "status": "PARTIAL",
+          "points": 10,
+          "summary": "No classical Ed25519 coupling found, but no post-quantum signature support detected in source.",
+          "fix": "Add or verify ML-DSA / post-quantum signature support where transactions or keys are handled.",
+          "evidence": []
+        },
+        "txv2_config": {
+          "status": "PASS",
+          "points": 20,
+          "summary": "Does not hardcode legacy ComputeBudgetProgram instructions in source.",
+          "fix": "",
+          "evidence": []
+        },
+        "sdk_readiness": {
+          "status": "PASS",
+          "points": 20,
+          "summary": "No legacy web3.js v1 surface (non-JS repository).",
+          "fix": "",
+          "evidence": []
+        }
+      },
+      "scanner_inputs": {
+        "validator": false,
+        "reject": false,
+        "unsafeAta": false,
+        "safeAta": false,
+        "sizeSupport": false,
+        "hardCap": false,
+        "v1Only": false,
+        "partialSelector": false,
+        "newerCap": false,
+        "pqSource": false,
+        "pqDependency": false,
+        "legacyCrypto": false,
+        "fixedSignature": false,
+        "abstractSigner": false,
+        "header": false,
+        "directBudget": 0,
+        "optionalBudget": 0,
+        "modernSdk": false,
+        "sdkImported": false,
+        "legacyCall": false,
+        "legacySdk": false,
+        "jsManifest": false
+      },
+      "source_check": {
+        "files": 10,
+        "manifests": 0,
+        "sha256": "fae2d4d79358beaf0e7d91a83bad5f169a00504a06d182e50e0d592879f86665"
+      }
+    },
+    {
       "name": "Yellowstone Whirligig Client",
       "repo": "rpcpool/yellowstone-whirligig-client",
       "url": "https://github.com/rpcpool/yellowstone-whirligig-client",
@@ -1605,6 +1701,198 @@
         "commit": "11d56df5e356e0a68ac9cef4a001346b4c9475d8",
         "role": "runtime",
         "reason": "Agave SVM execution engine crate that processes Solana transactions."
+      }
+    },
+    {
+      "name": "Meteora DAMM v2 Go",
+      "repo": "MeteoraAg/damm-v2-go",
+      "url": "https://github.com/MeteoraAg/damm-v2-go",
+      "category": "DEXs & Aggregators",
+      "stars": 9,
+      "language": "Go",
+      "default_branch": "main",
+      "head_sha": "d678affe6cbea230c00de9dbba35f78bae055f50",
+      "short_sha": "d678affe",
+      "pushed_at": "2026-11-05",
+      "files_scanned": 8,
+      "runtime_status": "UNTESTED",
+      "no_reader": {
+        "commit": "d678affe6cbea230c00de9dbba35f78bae055f50"
+      },
+      "tx_lifecycle": {
+        "commit": "d678affe6cbea230c00de9dbba35f78bae055f50",
+        "role": "tx_sdk",
+        "reason": "Go SDK that builds Meteora DAMM v2 pool transactions."
+      },
+      "source_score": 90,
+      "source_points": 45,
+      "runtime_points": 0,
+      "kib12_points": 0,
+      "pq_runtime_points": 0,
+      "score": 45,
+      "max_score": 100,
+      "grade": "SOURCE",
+      "checks": {
+        "off_curve": {
+          "status": "PASS",
+          "points": 20,
+          "summary": "No on-curve owner rejection or unsafe default ATA derivation detected in source.",
+          "fix": "",
+          "evidence": []
+        },
+        "wire_limit": {
+          "status": "PASS",
+          "points": 20,
+          "summary": "No hardcoded 1,232-byte transaction size limit found in source.",
+          "fix": "",
+          "evidence": []
+        },
+        "crypto_assumptions": {
+          "status": "PARTIAL",
+          "points": 10,
+          "summary": "No classical Ed25519 coupling found, but no post-quantum signature support detected in source.",
+          "fix": "Add or verify ML-DSA / post-quantum signature support where transactions or keys are handled.",
+          "evidence": []
+        },
+        "txv2_config": {
+          "status": "PASS",
+          "points": 20,
+          "summary": "Does not hardcode legacy ComputeBudgetProgram instructions in source.",
+          "fix": "",
+          "evidence": []
+        },
+        "sdk_readiness": {
+          "status": "PASS",
+          "points": 20,
+          "summary": "No legacy web3.js v1 surface (non-JS repository).",
+          "fix": "",
+          "evidence": []
+        }
+      },
+      "scanner_inputs": {
+        "validator": false,
+        "reject": false,
+        "unsafeAta": false,
+        "safeAta": false,
+        "sizeSupport": false,
+        "hardCap": false,
+        "v1Only": false,
+        "partialSelector": false,
+        "newerCap": false,
+        "pqSource": false,
+        "pqDependency": false,
+        "legacyCrypto": false,
+        "fixedSignature": false,
+        "abstractSigner": false,
+        "header": false,
+        "directBudget": 0,
+        "optionalBudget": 0,
+        "modernSdk": false,
+        "sdkImported": false,
+        "legacyCall": false,
+        "legacySdk": false,
+        "jsManifest": false
+      },
+      "source_check": {
+        "files": 8,
+        "manifests": 0,
+        "sha256": "64e962ad752e6e82101fa7febf3beb3dac0c1f9cea0468eed80e01cdc42c23e6"
+      }
+    },
+    {
+      "name": "Meteora DLMM Pro SDK",
+      "repo": "MeteoraAg/dlmm-pro-sdk",
+      "url": "https://github.com/MeteoraAg/dlmm-pro-sdk",
+      "category": "DEXs & Aggregators",
+      "stars": 3,
+      "language": "TypeScript",
+      "default_branch": "main",
+      "head_sha": "75625229d07d54552370a7786cf7faa8cf794ae0",
+      "short_sha": "75625229",
+      "pushed_at": "2026-12-27",
+      "files_scanned": 224,
+      "runtime_status": "UNTESTED",
+      "no_reader": {
+        "commit": "75625229d07d54552370a7786cf7faa8cf794ae0"
+      },
+      "tx_lifecycle": {
+        "commit": "75625229d07d54552370a7786cf7faa8cf794ae0",
+        "role": "tx_sdk",
+        "reason": "TypeScript SDK that builds Meteora DLMM Pro liquidity and swap transactions."
+      },
+      "source_score": 90,
+      "source_points": 45,
+      "runtime_points": 0,
+      "kib12_points": 0,
+      "pq_runtime_points": 0,
+      "score": 45,
+      "max_score": 100,
+      "grade": "SOURCE",
+      "checks": {
+        "off_curve": {
+          "status": "PASS",
+          "points": 20,
+          "summary": "No on-curve owner rejection or unsafe default ATA derivation detected in source.",
+          "fix": "",
+          "evidence": []
+        },
+        "wire_limit": {
+          "status": "PASS",
+          "points": 20,
+          "summary": "No hardcoded 1,232-byte transaction size limit found in source.",
+          "fix": "",
+          "evidence": []
+        },
+        "crypto_assumptions": {
+          "status": "PARTIAL",
+          "points": 10,
+          "summary": "No classical Ed25519 coupling found, but no post-quantum signature support detected in source.",
+          "fix": "Add or verify ML-DSA / post-quantum signature support where transactions or keys are handled.",
+          "evidence": []
+        },
+        "txv2_config": {
+          "status": "PASS",
+          "points": 20,
+          "summary": "Does not hardcode legacy ComputeBudgetProgram instructions in source.",
+          "fix": "",
+          "evidence": []
+        },
+        "sdk_readiness": {
+          "status": "PASS",
+          "points": 20,
+          "summary": "Uses @solana/kit, web3.js v2 or later, or an ML-DSA crate. The scanner found no web3.js v1 calls that later versions removed.",
+          "fix": "",
+          "evidence": []
+        }
+      },
+      "scanner_inputs": {
+        "validator": false,
+        "reject": false,
+        "unsafeAta": false,
+        "safeAta": false,
+        "sizeSupport": false,
+        "hardCap": false,
+        "v1Only": false,
+        "partialSelector": false,
+        "newerCap": false,
+        "pqSource": false,
+        "pqDependency": false,
+        "legacyCrypto": false,
+        "fixedSignature": false,
+        "abstractSigner": true,
+        "header": false,
+        "directBudget": 0,
+        "optionalBudget": 0,
+        "modernSdk": true,
+        "sdkImported": true,
+        "legacyCall": false,
+        "legacySdk": false,
+        "jsManifest": true
+      },
+      "source_check": {
+        "files": 224,
+        "manifests": 3,
+        "sha256": "6c0fe018a49862ae010505edc8518b385d6740289fbe78d9d7e5fe3163ff4c43"
       }
     },
     {
@@ -3672,6 +3960,128 @@
       }
     },
     {
+      "name": "Meteora Vault SDK",
+      "repo": "MeteoraAg/vault-sdk",
+      "url": "https://github.com/MeteoraAg/vault-sdk",
+      "category": "DEXs & Aggregators",
+      "stars": 35,
+      "language": "TypeScript",
+      "default_branch": "main",
+      "head_sha": "39687df74ec8dcd9072402b65cee7431e621abcf",
+      "short_sha": "39687df7",
+      "pushed_at": "2026-12-28",
+      "files_scanned": 26,
+      "runtime_status": "UNTESTED",
+      "no_reader": {
+        "commit": "39687df74ec8dcd9072402b65cee7431e621abcf"
+      },
+      "tx_lifecycle": {
+        "commit": "39687df74ec8dcd9072402b65cee7431e621abcf",
+        "role": "tx_sdk",
+        "reason": "TypeScript SDK that builds Meteora vault transactions."
+      },
+      "source_score": 70,
+      "source_points": 35,
+      "runtime_points": 0,
+      "kib12_points": 0,
+      "pq_runtime_points": 0,
+      "score": 35,
+      "max_score": 100,
+      "grade": "SOURCE",
+      "checks": {
+        "off_curve": {
+          "status": "PASS",
+          "points": 20,
+          "summary": "No on-curve owner rejection or unsafe default ATA derivation detected in source.",
+          "fix": "",
+          "evidence": [
+            {
+              "file": "ts-client/src/vault/utils/index.ts",
+              "line": 27,
+              "url": "https://github.com/MeteoraAg/vault-sdk/blob/39687df74ec8dcd9072402b65cee7431e621abcf/ts-client/src/vault/utils/index.ts#L27",
+              "snippet": "return getAssociatedTokenAddressSync(tokenMint, owner, true, TOKEN_PROGRAM_ID, ASSOCIATED_TOK..."
+            }
+          ]
+        },
+        "wire_limit": {
+          "status": "PASS",
+          "points": 20,
+          "summary": "No hardcoded 1,232-byte transaction size limit found in source.",
+          "fix": "",
+          "evidence": []
+        },
+        "crypto_assumptions": {
+          "status": "PARTIAL",
+          "points": 10,
+          "summary": "No classical Ed25519 coupling found, but no post-quantum signature support detected in source.",
+          "fix": "Add or verify ML-DSA / post-quantum signature support where transactions or keys are handled.",
+          "evidence": []
+        },
+        "txv2_config": {
+          "status": "PASS",
+          "points": 20,
+          "summary": "Does not hardcode legacy ComputeBudgetProgram instructions in source.",
+          "fix": "",
+          "evidence": []
+        },
+        "sdk_readiness": {
+          "status": "FAIL",
+          "points": 0,
+          "summary": "Calls @solana/web3.js v1 APIs (.toBuffer() / findProgramAddressSync()) that web3.js 3.x no longer has.",
+          "fix": "Migrate to @solana/kit or web3.js 3.x using Uint8Array (.toBytes()) and async PDA derivation.",
+          "evidence": [
+            {
+              "file": "ts-client/src/vault/index.ts",
+              "line": 489,
+              "url": "https://github.com/MeteoraAg/vault-sdk/blob/39687df74ec8dcd9072402b65cee7431e621abcf/ts-client/src/vault/index.ts#L489",
+              "snippet": "const [partnerAddress, _nonce] = PublicKey.findProgramAddressSync("
+            },
+            {
+              "file": "ts-client/src/vault/index.ts",
+              "line": 490,
+              "url": "https://github.com/MeteoraAg/vault-sdk/blob/39687df74ec8dcd9072402b65cee7431e621abcf/ts-client/src/vault/index.ts#L490",
+              "snippet": "[this.vaultPda.toBuffer(), partnerToken.toBuffer()],"
+            },
+            {
+              "file": "ts-client/src/vault/index.ts",
+              "line": 493,
+              "url": "https://github.com/MeteoraAg/vault-sdk/blob/39687df74ec8dcd9072402b65cee7431e621abcf/ts-client/src/vault/index.ts#L493",
+              "snippet": "const [userAddress, _nonceUser] = PublicKey.findProgramAddressSync("
+            }
+          ]
+        }
+      },
+      "scanner_inputs": {
+        "validator": false,
+        "reject": false,
+        "unsafeAta": false,
+        "safeAta": true,
+        "sizeSupport": false,
+        "hardCap": false,
+        "v1Only": false,
+        "partialSelector": false,
+        "newerCap": false,
+        "pqSource": false,
+        "pqDependency": false,
+        "legacyCrypto": false,
+        "fixedSignature": false,
+        "abstractSigner": true,
+        "header": false,
+        "directBudget": 0,
+        "optionalBudget": 0,
+        "modernSdk": false,
+        "sdkImported": false,
+        "legacyCall": true,
+        "legacySdk": true,
+        "jsManifest": true
+      },
+      "source_check": {
+        "files": 26,
+        "manifests": 4,
+        "sha256": "83644eefd0ef7e097edda7b3a439a3b0de48b44476b5a0050c7b6e21b739f229"
+      }
+    },
+    {
       "name": "Kamino Farms SDK",
       "repo": "Kamino-Finance/farms-sdk",
       "url": "https://github.com/Kamino-Finance/farms-sdk",
@@ -3894,6 +4304,128 @@
         "commit": "7a36450c45ef52fd52b857df18a456cea9fa23fc",
         "role": "tx_sdk",
         "reason": "TypeScript SDK that builds SPL Governance proposal and voting transactions."
+      }
+    },
+    {
+      "name": "Meteora Dynamic Fee Sharing SDK",
+      "repo": "MeteoraAg/dynamic-fee-sharing-sdk",
+      "url": "https://github.com/MeteoraAg/dynamic-fee-sharing-sdk",
+      "category": "DEXs & Aggregators",
+      "stars": 3,
+      "language": "TypeScript",
+      "default_branch": "main",
+      "head_sha": "e94394066bf32f127e70973a00819f6c328bc172",
+      "short_sha": "e9439406",
+      "pushed_at": "2026-11-04",
+      "files_scanned": 10,
+      "runtime_status": "UNTESTED",
+      "no_reader": {
+        "commit": "e94394066bf32f127e70973a00819f6c328bc172"
+      },
+      "tx_lifecycle": {
+        "commit": "e94394066bf32f127e70973a00819f6c328bc172",
+        "role": "tx_sdk",
+        "reason": "TypeScript SDK that builds Meteora dynamic fee-sharing transactions."
+      },
+      "source_score": 70,
+      "source_points": 35,
+      "runtime_points": 0,
+      "kib12_points": 0,
+      "pq_runtime_points": 0,
+      "score": 35,
+      "max_score": 100,
+      "grade": "SOURCE",
+      "checks": {
+        "off_curve": {
+          "status": "PASS",
+          "points": 20,
+          "summary": "No on-curve owner rejection or unsafe default ATA derivation detected in source.",
+          "fix": "",
+          "evidence": [
+            {
+              "file": "src/helpers/token.ts",
+              "line": 35,
+              "url": "https://github.com/MeteoraAg/dynamic-fee-sharing-sdk/blob/e94394066bf32f127e70973a00819f6c328bc172/src/helpers/token.ts#L35",
+              "snippet": "const toAccount = getAssociatedTokenAddressSync("
+            }
+          ]
+        },
+        "wire_limit": {
+          "status": "PASS",
+          "points": 20,
+          "summary": "No hardcoded 1,232-byte transaction size limit found in source.",
+          "fix": "",
+          "evidence": []
+        },
+        "crypto_assumptions": {
+          "status": "PARTIAL",
+          "points": 10,
+          "summary": "No classical Ed25519 coupling found, but no post-quantum signature support detected in source.",
+          "fix": "Add or verify ML-DSA / post-quantum signature support where transactions or keys are handled.",
+          "evidence": []
+        },
+        "txv2_config": {
+          "status": "PASS",
+          "points": 20,
+          "summary": "Does not hardcode legacy ComputeBudgetProgram instructions in source.",
+          "fix": "",
+          "evidence": []
+        },
+        "sdk_readiness": {
+          "status": "FAIL",
+          "points": 0,
+          "summary": "Calls @solana/web3.js v1 APIs (.toBuffer() / findProgramAddressSync()) that web3.js 3.x no longer has.",
+          "fix": "Migrate to @solana/kit or web3.js 3.x using Uint8Array (.toBytes()) and async PDA derivation.",
+          "evidence": [
+            {
+              "file": "src/dfs.ts",
+              "line": 704,
+              "url": "https://github.com/MeteoraAg/dynamic-fee-sharing-sdk/blob/e94394066bf32f127e70973a00819f6c328bc172/src/dfs.ts#L704",
+              "snippet": "U64_MAX.toBuffer(),"
+            },
+            {
+              "file": "src/dfs.ts",
+              "line": 705,
+              "url": "https://github.com/MeteoraAg/dynamic-fee-sharing-sdk/blob/e94394066bf32f127e70973a00819f6c328bc172/src/dfs.ts#L705",
+              "snippet": "U64_MAX.toBuffer(),"
+            },
+            {
+              "file": "src/dfs.ts",
+              "line": 840,
+              "url": "https://github.com/MeteoraAg/dynamic-fee-sharing-sdk/blob/e94394066bf32f127e70973a00819f6c328bc172/src/dfs.ts#L840",
+              "snippet": "U64_MAX.toBuffer(),"
+            }
+          ]
+        }
+      },
+      "scanner_inputs": {
+        "validator": false,
+        "reject": false,
+        "unsafeAta": false,
+        "safeAta": true,
+        "sizeSupport": false,
+        "hardCap": false,
+        "v1Only": false,
+        "partialSelector": false,
+        "newerCap": false,
+        "pqSource": false,
+        "pqDependency": false,
+        "legacyCrypto": false,
+        "fixedSignature": false,
+        "abstractSigner": false,
+        "header": false,
+        "directBudget": 0,
+        "optionalBudget": 0,
+        "modernSdk": false,
+        "sdkImported": false,
+        "legacyCall": true,
+        "legacySdk": true,
+        "jsManifest": true
+      },
+      "source_check": {
+        "files": 10,
+        "manifests": 1,
+        "sha256": "5cb1ad6e1a36768de87b443c93f6cd6aa1415998504f5a79c923903a07b8bb64"
       }
     },
     {
@@ -4351,6 +4883,128 @@
         "commit": "a88fb0f05262bdf51baecea105c13ec9bcb963dc",
         "role": "tx_sdk",
         "reason": "TypeScript SDK that builds and sends Kamino Limit Order transactions."
+      }
+    },
+    {
+      "name": "Meteora Liquidity Distributor SDK",
+      "repo": "MeteoraAg/liquidity-distributor-sdk",
+      "url": "https://github.com/MeteoraAg/liquidity-distributor-sdk",
+      "category": "DEXs & Aggregators",
+      "stars": 0,
+      "language": "TypeScript",
+      "default_branch": "main",
+      "head_sha": "5d3bc65fc6a01cac052e8919e16f4a4f2d12e5a9",
+      "short_sha": "5d3bc65f",
+      "pushed_at": "2026-11-04",
+      "files_scanned": 8,
+      "runtime_status": "UNTESTED",
+      "no_reader": {
+        "commit": "5d3bc65fc6a01cac052e8919e16f4a4f2d12e5a9"
+      },
+      "tx_lifecycle": {
+        "commit": "5d3bc65fc6a01cac052e8919e16f4a4f2d12e5a9",
+        "role": "tx_sdk",
+        "reason": "TypeScript SDK that builds Meteora liquidity distributor transactions."
+      },
+      "source_score": 70,
+      "source_points": 35,
+      "runtime_points": 0,
+      "kib12_points": 0,
+      "pq_runtime_points": 0,
+      "score": 35,
+      "max_score": 100,
+      "grade": "SOURCE",
+      "checks": {
+        "off_curve": {
+          "status": "PASS",
+          "points": 20,
+          "summary": "No on-curve owner rejection or unsafe default ATA derivation detected in source.",
+          "fix": "",
+          "evidence": [
+            {
+              "file": "src/helpers/token.ts",
+              "line": 18,
+              "url": "https://github.com/MeteoraAg/liquidity-distributor-sdk/blob/5d3bc65fc6a01cac052e8919e16f4a4f2d12e5a9/src/helpers/token.ts#L18",
+              "snippet": "const toAccount = getAssociatedTokenAddressSync("
+            }
+          ]
+        },
+        "wire_limit": {
+          "status": "PASS",
+          "points": 20,
+          "summary": "No hardcoded 1,232-byte transaction size limit found in source.",
+          "fix": "",
+          "evidence": []
+        },
+        "crypto_assumptions": {
+          "status": "PARTIAL",
+          "points": 10,
+          "summary": "No classical Ed25519 coupling found, but no post-quantum signature support detected in source.",
+          "fix": "Add or verify ML-DSA / post-quantum signature support where transactions or keys are handled.",
+          "evidence": []
+        },
+        "txv2_config": {
+          "status": "PASS",
+          "points": 20,
+          "summary": "Does not hardcode legacy ComputeBudgetProgram instructions in source.",
+          "fix": "",
+          "evidence": []
+        },
+        "sdk_readiness": {
+          "status": "FAIL",
+          "points": 0,
+          "summary": "Calls @solana/web3.js v1 APIs (.toBuffer() / findProgramAddressSync()) that web3.js 3.x no longer has.",
+          "fix": "Migrate to @solana/kit or web3.js 3.x using Uint8Array (.toBytes()) and async PDA derivation.",
+          "evidence": [
+            {
+              "file": "src/helpers/pda.ts",
+              "line": 11,
+              "url": "https://github.com/MeteoraAg/liquidity-distributor-sdk/blob/5d3bc65fc6a01cac052e8919e16f4a4f2d12e5a9/src/helpers/pda.ts#L11",
+              "snippet": "return PublicKey.findProgramAddressSync("
+            },
+            {
+              "file": "src/helpers/pda.ts",
+              "line": 12,
+              "url": "https://github.com/MeteoraAg/liquidity-distributor-sdk/blob/5d3bc65fc6a01cac052e8919e16f4a4f2d12e5a9/src/helpers/pda.ts#L12",
+              "snippet": "[Buffer.from(\"ClaimStatus\"), claimant.toBuffer(), merkleTree.toBuffer()],"
+            },
+            {
+              "file": "src/helpers/pda.ts",
+              "line": 18,
+              "url": "https://github.com/MeteoraAg/liquidity-distributor-sdk/blob/5d3bc65fc6a01cac052e8919e16f4a4f2d12e5a9/src/helpers/pda.ts#L18",
+              "snippet": "const [pubkey] = PublicKey.findProgramAddressSync("
+            }
+          ]
+        }
+      },
+      "scanner_inputs": {
+        "validator": false,
+        "reject": false,
+        "unsafeAta": false,
+        "safeAta": true,
+        "sizeSupport": false,
+        "hardCap": false,
+        "v1Only": false,
+        "partialSelector": false,
+        "newerCap": false,
+        "pqSource": false,
+        "pqDependency": false,
+        "legacyCrypto": false,
+        "fixedSignature": false,
+        "abstractSigner": false,
+        "header": false,
+        "directBudget": 0,
+        "optionalBudget": 0,
+        "modernSdk": false,
+        "sdkImported": false,
+        "legacyCall": true,
+        "legacySdk": true,
+        "jsManifest": true
+      },
+      "source_check": {
+        "files": 8,
+        "manifests": 1,
+        "sha256": "c1ae6eaa1b5f3e055ceae8c782efca7753773ae2af7f3473bcf5ec5bff460cc8"
       }
     },
     {
@@ -16915,6 +17569,140 @@
       }
     },
     {
+      "name": "Meteora Zap SDK",
+      "repo": "MeteoraAg/zap-sdk",
+      "url": "https://github.com/MeteoraAg/zap-sdk",
+      "category": "DEXs & Aggregators",
+      "stars": 3,
+      "language": "TypeScript",
+      "default_branch": "main",
+      "head_sha": "6ea614064089e231af8be22333d458859686a4c7",
+      "short_sha": "6ea61406",
+      "pushed_at": "2026-12-18",
+      "files_scanned": 17,
+      "runtime_status": "UNTESTED",
+      "no_reader": {
+        "commit": "6ea614064089e231af8be22333d458859686a4c7"
+      },
+      "tx_lifecycle": {
+        "commit": "6ea614064089e231af8be22333d458859686a4c7",
+        "role": "tx_sdk",
+        "reason": "TypeScript SDK that builds Meteora zap-in and zap-out transactions."
+      },
+      "source_score": 60,
+      "source_points": 30,
+      "runtime_points": 0,
+      "kib12_points": 0,
+      "pq_runtime_points": 0,
+      "score": 30,
+      "max_score": 100,
+      "grade": "SOURCE",
+      "checks": {
+        "off_curve": {
+          "status": "PARTIAL",
+          "points": 10,
+          "summary": "Mixed ATA calls: passes allowOwnerOffCurve in some paths but omits it in 4+ call site(s).",
+          "fix": "Review the affected paths for PDA owners. Preserve signer checks and derive the ATA with the appropriate token program.",
+          "evidence": [
+            {
+              "file": "src/zap.ts",
+              "line": 355,
+              "url": "https://github.com/MeteoraAg/zap-sdk/blob/6ea614064089e231af8be22333d458859686a4c7/src/zap.ts#L355",
+              "snippet": "const userTokenX = getAssociatedTokenAddressSync("
+            },
+            {
+              "file": "src/zap.ts",
+              "line": 361,
+              "url": "https://github.com/MeteoraAg/zap-sdk/blob/6ea614064089e231af8be22333d458859686a4c7/src/zap.ts#L361",
+              "snippet": "const userTokenY = getAssociatedTokenAddressSync("
+            },
+            {
+              "file": "src/zap.ts",
+              "line": 445,
+              "url": "https://github.com/MeteoraAg/zap-sdk/blob/6ea614064089e231af8be22333d458859686a4c7/src/zap.ts#L445",
+              "snippet": "const userTokenX = getAssociatedTokenAddressSync("
+            }
+          ]
+        },
+        "wire_limit": {
+          "status": "PASS",
+          "points": 20,
+          "summary": "No hardcoded 1,232-byte transaction size limit found in source.",
+          "fix": "",
+          "evidence": []
+        },
+        "crypto_assumptions": {
+          "status": "PARTIAL",
+          "points": 10,
+          "summary": "No classical Ed25519 coupling found, but no post-quantum signature support detected in source.",
+          "fix": "Add or verify ML-DSA / post-quantum signature support where transactions or keys are handled.",
+          "evidence": []
+        },
+        "txv2_config": {
+          "status": "PASS",
+          "points": 20,
+          "summary": "Does not hardcode legacy ComputeBudgetProgram instructions in source.",
+          "fix": "",
+          "evidence": []
+        },
+        "sdk_readiness": {
+          "status": "FAIL",
+          "points": 0,
+          "summary": "Calls @solana/web3.js v1 APIs (.toBuffer() / findProgramAddressSync()) that web3.js 3.x no longer has.",
+          "fix": "Migrate to @solana/kit or web3.js 3.x using Uint8Array (.toBytes()) and async PDA derivation.",
+          "evidence": [
+            {
+              "file": "src/helpers/pda.ts",
+              "line": 10,
+              "url": "https://github.com/MeteoraAg/zap-sdk/blob/6ea614064089e231af8be22333d458859686a4c7/src/helpers/pda.ts#L10",
+              "snippet": "return PublicKey.findProgramAddressSync("
+            },
+            {
+              "file": "src/helpers/pda.ts",
+              "line": 17,
+              "url": "https://github.com/MeteoraAg/zap-sdk/blob/6ea614064089e231af8be22333d458859686a4c7/src/helpers/pda.ts#L17",
+              "snippet": "return PublicKey.findProgramAddressSync("
+            },
+            {
+              "file": "src/helpers/pda.ts",
+              "line": 24,
+              "url": "https://github.com/MeteoraAg/zap-sdk/blob/6ea614064089e231af8be22333d458859686a4c7/src/helpers/pda.ts#L24",
+              "snippet": "return PublicKey.findProgramAddressSync("
+            }
+          ]
+        }
+      },
+      "scanner_inputs": {
+        "validator": false,
+        "reject": false,
+        "unsafeAta": true,
+        "safeAta": true,
+        "sizeSupport": false,
+        "hardCap": false,
+        "v1Only": false,
+        "partialSelector": false,
+        "newerCap": false,
+        "pqSource": false,
+        "pqDependency": false,
+        "legacyCrypto": false,
+        "fixedSignature": false,
+        "abstractSigner": false,
+        "header": false,
+        "directBudget": 0,
+        "optionalBudget": 0,
+        "modernSdk": true,
+        "sdkImported": false,
+        "legacyCall": true,
+        "legacySdk": true,
+        "jsManifest": true
+      },
+      "source_check": {
+        "files": 17,
+        "manifests": 1,
+        "sha256": "ba1fdb2ad7e51c6278c703fb1c256bbb3ac1afe19739a8af41928e1a364f9b95"
+      }
+    },
+    {
       "name": "Quicknode SDK",
       "repo": "quicknode/sdk",
       "url": "https://github.com/quicknode/sdk",
@@ -17750,6 +18538,128 @@
       }
     },
     {
+      "name": "Meteora Lock SDK",
+      "repo": "MeteoraAg/met-lock-sdk",
+      "url": "https://github.com/MeteoraAg/met-lock-sdk",
+      "category": "DEXs & Aggregators",
+      "stars": 0,
+      "language": "TypeScript",
+      "default_branch": "main",
+      "head_sha": "df3d824577ffb7e358bdb927669c8cc2fa6fe158",
+      "short_sha": "df3d8245",
+      "pushed_at": "2026-12-27",
+      "files_scanned": 9,
+      "runtime_status": "UNTESTED",
+      "no_reader": {
+        "commit": "df3d824577ffb7e358bdb927669c8cc2fa6fe158"
+      },
+      "tx_lifecycle": {
+        "commit": "df3d824577ffb7e358bdb927669c8cc2fa6fe158",
+        "role": "tx_sdk",
+        "reason": "TypeScript SDK that builds Meteora token lock transactions."
+      },
+      "source_score": 60,
+      "source_points": 30,
+      "runtime_points": 0,
+      "kib12_points": 0,
+      "pq_runtime_points": 0,
+      "score": 30,
+      "max_score": 100,
+      "grade": "SOURCE",
+      "checks": {
+        "off_curve": {
+          "status": "PARTIAL",
+          "points": 10,
+          "summary": "Mixed ATA calls: passes allowOwnerOffCurve in some paths but omits it in 1+ call site(s).",
+          "fix": "Review the affected paths for PDA owners. Preserve signer checks and derive the ATA with the appropriate token program.",
+          "evidence": [
+            {
+              "file": "src/locker.ts",
+              "line": 129,
+              "url": "https://github.com/MeteoraAg/met-lock-sdk/blob/df3d824577ffb7e358bdb927669c8cc2fa6fe158/src/locker.ts#L129",
+              "snippet": "const senderATA = getAssociatedTokenAddressSync("
+            }
+          ]
+        },
+        "wire_limit": {
+          "status": "PASS",
+          "points": 20,
+          "summary": "No hardcoded 1,232-byte transaction size limit found in source.",
+          "fix": "",
+          "evidence": []
+        },
+        "crypto_assumptions": {
+          "status": "PARTIAL",
+          "points": 10,
+          "summary": "No classical Ed25519 coupling found, but no post-quantum signature support detected in source.",
+          "fix": "Add or verify ML-DSA / post-quantum signature support where transactions or keys are handled.",
+          "evidence": []
+        },
+        "txv2_config": {
+          "status": "PASS",
+          "points": 20,
+          "summary": "Does not hardcode legacy ComputeBudgetProgram instructions in source.",
+          "fix": "",
+          "evidence": []
+        },
+        "sdk_readiness": {
+          "status": "FAIL",
+          "points": 0,
+          "summary": "Calls @solana/web3.js v1 APIs (.toBuffer() / findProgramAddressSync()) that web3.js 3.x no longer has.",
+          "fix": "Migrate to @solana/kit or web3.js 3.x using Uint8Array (.toBytes()) and async PDA derivation.",
+          "evidence": [
+            {
+              "file": "src/helpers/accounts.ts",
+              "line": 12,
+              "url": "https://github.com/MeteoraAg/met-lock-sdk/blob/df3d824577ffb7e358bdb927669c8cc2fa6fe158/src/helpers/accounts.ts#L12",
+              "snippet": "return PublicKey.findProgramAddressSync("
+            },
+            {
+              "file": "src/helpers/accounts.ts",
+              "line": 13,
+              "url": "https://github.com/MeteoraAg/met-lock-sdk/blob/df3d824577ffb7e358bdb927669c8cc2fa6fe158/src/helpers/accounts.ts#L13",
+              "snippet": "[Buffer.from(ESCROW_SEED), base.toBuffer()],"
+            },
+            {
+              "file": "src/helpers/accounts.ts",
+              "line": 19,
+              "url": "https://github.com/MeteoraAg/met-lock-sdk/blob/df3d824577ffb7e358bdb927669c8cc2fa6fe158/src/helpers/accounts.ts#L19",
+              "snippet": "return PublicKey.findProgramAddressSync("
+            }
+          ]
+        }
+      },
+      "scanner_inputs": {
+        "validator": false,
+        "reject": false,
+        "unsafeAta": true,
+        "safeAta": true,
+        "sizeSupport": false,
+        "hardCap": false,
+        "v1Only": false,
+        "partialSelector": false,
+        "newerCap": false,
+        "pqSource": false,
+        "pqDependency": false,
+        "legacyCrypto": false,
+        "fixedSignature": false,
+        "abstractSigner": false,
+        "header": false,
+        "directBudget": 0,
+        "optionalBudget": 0,
+        "modernSdk": false,
+        "sdkImported": false,
+        "legacyCall": true,
+        "legacySdk": true,
+        "jsManifest": true
+      },
+      "source_check": {
+        "files": 9,
+        "manifests": 1,
+        "sha256": "23cbf08a5a1992d98a733f33285fbd67163d2d9026f3d7538b60129825956024"
+      }
+    },
+    {
       "name": "Nozomi SDK",
       "repo": "temporalxyz/nozomi-sdk",
       "url": "https://github.com/temporalxyz/nozomi-sdk",
@@ -18572,6 +19482,271 @@
         "commit": "4e33b951d1a24b33856a6e1687d7dc0e199da071",
         "role": "tx_sdk",
         "reason": "TypeScript protocol SDK that constructs and submits Solana transactions."
+      }
+    },
+    {
+      "name": "Meteora Presale SDK",
+      "repo": "MeteoraAg/presale-sdk",
+      "url": "https://github.com/MeteoraAg/presale-sdk",
+      "category": "DEXs & Aggregators",
+      "stars": 7,
+      "language": "TypeScript",
+      "default_branch": "main",
+      "head_sha": "de60813c9b4a5b2647b963f5bf6155a3c7c01bec",
+      "short_sha": "de60813c",
+      "pushed_at": "2026-12-28",
+      "files_scanned": 45,
+      "runtime_status": "UNTESTED",
+      "untested_reason": "We tested the library that reads its transactions, not its own code.",
+      "library_test": {
+        "package": "@solana/web3.js",
+        "version": "1.99.0",
+        "uses": "It decodes the partial signed transactions that the presale server returns with this version of web3.js.",
+        "fixtures": 4,
+        "passed": 0,
+        "tested_at": "2026-12-25T22:56+00:00"
+      },
+      "source_score": 50,
+      "source_points": 25,
+      "runtime_points": 0,
+      "kib12_points": 0,
+      "pq_runtime_points": 0,
+      "score": 25,
+      "max_score": 100,
+      "grade": "LIMITED",
+      "checks": {
+        "off_curve": {
+          "status": "PASS",
+          "points": 20,
+          "summary": "No on-curve owner rejection or unsafe default ATA derivation detected in source.",
+          "fix": "",
+          "evidence": [
+            {
+              "file": "src/instructions/claim.ts",
+              "line": 42,
+              "url": "https://github.com/MeteoraAg/presale-sdk/blob/de60813c9b4a5b2647b963f5bf6155a3c7c01bec/src/instructions/claim.ts#L42",
+              "snippet": "const ownerBaseTokenAta = getAssociatedTokenAddressSync("
+            }
+          ]
+        },
+        "wire_limit": {
+          "status": "PASS",
+          "points": 20,
+          "summary": "No hardcoded 1,232-byte transaction size limit found in source.",
+          "fix": "",
+          "evidence": []
+        },
+        "crypto_assumptions": {
+          "status": "PARTIAL",
+          "points": 10,
+          "summary": "No classical Ed25519 coupling found, but no post-quantum signature support detected in source.",
+          "fix": "Add or verify ML-DSA / post-quantum signature support where transactions or keys are handled.",
+          "evidence": []
+        },
+        "txv2_config": {
+          "status": "FAIL",
+          "points": 0,
+          "summary": "Found legacy compute budget instructions. The scanner found no direct transaction header configuration.",
+          "fix": "Migrate priority fee and CU limits to TxV2 header setters (setPriorityFeeLamports, setComputeUnitLimit, estimateAndSetResourceLimits) for post-quantum transactions.",
+          "evidence": [
+            {
+              "file": "src/presale.ts",
+              "line": 208,
+              "url": "https://github.com/MeteoraAg/presale-sdk/blob/de60813c9b4a5b2647b963f5bf6155a3c7c01bec/src/presale.ts#L208",
+              "snippet": "const setCuIx = ComputeBudgetProgram.setComputeUnitLimit({"
+            },
+            {
+              "file": "src/rpc.ts",
+              "line": 52,
+              "url": "https://github.com/MeteoraAg/presale-sdk/blob/de60813c9b4a5b2647b963f5bf6155a3c7c01bec/src/rpc.ts#L52",
+              "snippet": "ComputeBudgetProgram.setComputeUnitLimit({ units: 1_400_000 }),"
+            }
+          ]
+        },
+        "sdk_readiness": {
+          "status": "FAIL",
+          "points": 0,
+          "summary": "Calls @solana/web3.js v1 APIs (.toBuffer() / findProgramAddressSync()) that web3.js 3.x no longer has.",
+          "fix": "Migrate to @solana/kit or web3.js 3.x using Uint8Array (.toBytes()) and async PDA derivation.",
+          "evidence": [
+            {
+              "file": "libs/merkle_tree/balance_tree.ts",
+              "line": 36,
+              "url": "https://github.com/MeteoraAg/presale-sdk/blob/de60813c9b4a5b2647b963f5bf6155a3c7c01bec/libs/merkle_tree/balance_tree.ts#L36",
+              "snippet": "const buf0 = whitelistWallet.account.toBuffer();"
+            },
+            {
+              "file": "src/pda.ts",
+              "line": 11,
+              "url": "https://github.com/MeteoraAg/presale-sdk/blob/de60813c9b4a5b2647b963f5bf6155a3c7c01bec/src/pda.ts#L11",
+              "snippet": "return PublicKey.findProgramAddressSync("
+            },
+            {
+              "file": "src/pda.ts",
+              "line": 14,
+              "url": "https://github.com/MeteoraAg/presale-sdk/blob/de60813c9b4a5b2647b963f5bf6155a3c7c01bec/src/pda.ts#L14",
+              "snippet": "base.toBuffer(),"
+            }
+          ]
+        }
+      },
+      "scanner_inputs": {
+        "validator": false,
+        "reject": false,
+        "unsafeAta": false,
+        "safeAta": true,
+        "sizeSupport": false,
+        "hardCap": false,
+        "v1Only": false,
+        "partialSelector": false,
+        "newerCap": false,
+        "pqSource": false,
+        "pqDependency": false,
+        "legacyCrypto": false,
+        "fixedSignature": false,
+        "abstractSigner": false,
+        "header": false,
+        "directBudget": 2,
+        "optionalBudget": 0,
+        "modernSdk": false,
+        "sdkImported": false,
+        "legacyCall": true,
+        "legacySdk": true,
+        "jsManifest": true
+      },
+      "source_check": {
+        "files": 45,
+        "manifests": 1,
+        "sha256": "d2ae96ccca3227302d2be9aa8b18e2471201560c8555468182754e6b8b7b4b32"
+      }
+    },
+    {
+      "name": "Meteora Alpha Vault SDK",
+      "repo": "MeteoraAg/alpha-vault-sdk",
+      "url": "https://github.com/MeteoraAg/alpha-vault-sdk",
+      "category": "DEXs & Aggregators",
+      "stars": 4,
+      "language": "TypeScript",
+      "default_branch": "main",
+      "head_sha": "21a35de604b16604d7ad53123bbb8555dd3e11b2",
+      "short_sha": "21a35de6",
+      "pushed_at": "2026-12-26",
+      "files_scanned": 10,
+      "runtime_status": "UNTESTED",
+      "no_reader": {
+        "commit": "21a35de604b16604d7ad53123bbb8555dd3e11b2"
+      },
+      "tx_lifecycle": {
+        "commit": "21a35de604b16604d7ad53123bbb8555dd3e11b2",
+        "role": "tx_sdk",
+        "reason": "TypeScript SDK that builds Meteora alpha vault transactions."
+      },
+      "source_score": 50,
+      "source_points": 25,
+      "runtime_points": 0,
+      "kib12_points": 0,
+      "pq_runtime_points": 0,
+      "score": 25,
+      "max_score": 100,
+      "grade": "SOURCE",
+      "checks": {
+        "off_curve": {
+          "status": "PASS",
+          "points": 20,
+          "summary": "No on-curve owner rejection or unsafe default ATA derivation detected in source.",
+          "fix": "",
+          "evidence": [
+            {
+              "file": "ts-client/src/alpha-vault/helper/index.ts",
+              "line": 293,
+              "url": "https://github.com/MeteoraAg/alpha-vault-sdk/blob/21a35de604b16604d7ad53123bbb8555dd3e11b2/ts-client/src/alpha-vault/helper/index.ts#L293",
+              "snippet": "const toAccount = getAssociatedTokenAddressSync("
+            }
+          ]
+        },
+        "wire_limit": {
+          "status": "PASS",
+          "points": 20,
+          "summary": "No hardcoded 1,232-byte transaction size limit found in source.",
+          "fix": "",
+          "evidence": []
+        },
+        "crypto_assumptions": {
+          "status": "PARTIAL",
+          "points": 10,
+          "summary": "No classical Ed25519 coupling found, but no post-quantum signature support detected in source.",
+          "fix": "Add or verify ML-DSA / post-quantum signature support where transactions or keys are handled.",
+          "evidence": []
+        },
+        "txv2_config": {
+          "status": "FAIL",
+          "points": 0,
+          "summary": "Found legacy compute budget instructions. The scanner found no direct transaction header configuration.",
+          "fix": "Migrate priority fee and CU limits to TxV2 header setters (setPriorityFeeLamports, setComputeUnitLimit, estimateAndSetResourceLimits) for post-quantum transactions.",
+          "evidence": [
+            {
+              "file": "ts-client/src/alpha-vault/helper/index.ts",
+              "line": 469,
+              "url": "https://github.com/MeteoraAg/alpha-vault-sdk/blob/21a35de604b16604d7ad53123bbb8555dd3e11b2/ts-client/src/alpha-vault/helper/index.ts#L469",
+              "snippet": "ComputeBudgetProgram.setComputeUnitLimit({"
+            }
+          ]
+        },
+        "sdk_readiness": {
+          "status": "FAIL",
+          "points": 0,
+          "summary": "Calls @solana/web3.js v1 APIs (.toBuffer() / findProgramAddressSync()) that web3.js 3.x no longer has.",
+          "fix": "Migrate to @solana/kit or web3.js 3.x using Uint8Array (.toBytes()) and async PDA derivation.",
+          "evidence": [
+            {
+              "file": "ts-client/src/alpha-vault/helper/index.ts",
+              "line": 232,
+              "url": "https://github.com/MeteoraAg/alpha-vault-sdk/blob/21a35de604b16604d7ad53123bbb8555dd3e11b2/ts-client/src/alpha-vault/helper/index.ts#L232",
+              "snippet": "return PublicKey.findProgramAddressSync("
+            },
+            {
+              "file": "ts-client/src/alpha-vault/helper/index.ts",
+              "line": 233,
+              "url": "https://github.com/MeteoraAg/alpha-vault-sdk/blob/21a35de604b16604d7ad53123bbb8555dd3e11b2/ts-client/src/alpha-vault/helper/index.ts#L233",
+              "snippet": "[Buffer.from(SEED.crankFeeWhitelist), cranker.toBuffer()],"
+            },
+            {
+              "file": "ts-client/src/alpha-vault/helper/index.ts",
+              "line": 242,
+              "url": "https://github.com/MeteoraAg/alpha-vault-sdk/blob/21a35de604b16604d7ad53123bbb8555dd3e11b2/ts-client/src/alpha-vault/helper/index.ts#L242",
+              "snippet": "return PublicKey.findProgramAddressSync("
+            }
+          ]
+        }
+      },
+      "scanner_inputs": {
+        "validator": false,
+        "reject": false,
+        "unsafeAta": false,
+        "safeAta": true,
+        "sizeSupport": false,
+        "hardCap": false,
+        "v1Only": false,
+        "partialSelector": false,
+        "newerCap": false,
+        "pqSource": false,
+        "pqDependency": false,
+        "legacyCrypto": false,
+        "fixedSignature": false,
+        "abstractSigner": false,
+        "header": false,
+        "directBudget": 1,
+        "optionalBudget": 0,
+        "modernSdk": true,
+        "sdkImported": false,
+        "legacyCall": true,
+        "legacySdk": true,
+        "jsManifest": true
+      },
+      "source_check": {
+        "files": 10,
+        "manifests": 4,
+        "sha256": "795426921c780b1a470fcb0aa498290c5fc40fe8dc8de020964a20665c282062"
       }
     },
     {
@@ -20108,6 +21283,153 @@
         "commit": "50b6ae4b70e75e4bf37c2bd31a6f8205b2271176",
         "role": "tx_sdk",
         "reason": "CLI tool that builds, signs, and submits Metaplex transactions."
+      }
+    },
+    {
+      "name": "Meteora Stake for Fee SDK",
+      "repo": "MeteoraAg/stake-for-fee-sdk",
+      "url": "https://github.com/MeteoraAg/stake-for-fee-sdk",
+      "category": "DEXs & Aggregators",
+      "stars": 10,
+      "language": "TypeScript",
+      "default_branch": "main",
+      "head_sha": "f47a354a9fb4b6fad2c3d1abb5c7d78995bdf112",
+      "short_sha": "f47a354a",
+      "pushed_at": "2026-11-05",
+      "files_scanned": 24,
+      "runtime_status": "UNTESTED",
+      "no_reader": {
+        "commit": "f47a354a9fb4b6fad2c3d1abb5c7d78995bdf112"
+      },
+      "tx_lifecycle": {
+        "commit": "f47a354a9fb4b6fad2c3d1abb5c7d78995bdf112",
+        "role": "tx_sdk",
+        "reason": "TypeScript SDK that builds Meteora stake-for-fee transactions."
+      },
+      "source_score": 40,
+      "source_points": 20,
+      "runtime_points": 0,
+      "kib12_points": 0,
+      "pq_runtime_points": 0,
+      "score": 20,
+      "max_score": 100,
+      "grade": "SOURCE",
+      "checks": {
+        "off_curve": {
+          "status": "PARTIAL",
+          "points": 10,
+          "summary": "Mixed ATA calls: passes allowOwnerOffCurve in some paths but omits it in 2+ call site(s).",
+          "fix": "Review the affected paths for PDA owners. Preserve signer checks and derive the ATA with the appropriate token program.",
+          "evidence": [
+            {
+              "file": "ts-client/src/stake-for-fee/helpers/tx.ts",
+              "line": 15,
+              "url": "https://github.com/MeteoraAg/stake-for-fee-sdk/blob/f47a354a9fb4b6fad2c3d1abb5c7d78995bdf112/ts-client/src/stake-for-fee/helpers/tx.ts#L15",
+              "snippet": "const wSolATAAccount = getAssociatedTokenAddressSync(NATIVE_MINT, owner);"
+            },
+            {
+              "file": "ts-client/src/stake-for-fee/index.ts",
+              "line": 1029,
+              "url": "https://github.com/MeteoraAg/stake-for-fee-sdk/blob/f47a354a9fb4b6fad2c3d1abb5c7d78995bdf112/ts-client/src/stake-for-fee/index.ts#L1029",
+              "snippet": "const userStakeTokenKey = getAssociatedTokenAddressSync("
+            }
+          ]
+        },
+        "wire_limit": {
+          "status": "PASS",
+          "points": 20,
+          "summary": "No hardcoded 1,232-byte transaction size limit found in source.",
+          "fix": "",
+          "evidence": []
+        },
+        "crypto_assumptions": {
+          "status": "PARTIAL",
+          "points": 10,
+          "summary": "No classical Ed25519 coupling found, but no post-quantum signature support detected in source.",
+          "fix": "Add or verify ML-DSA / post-quantum signature support where transactions or keys are handled.",
+          "evidence": []
+        },
+        "txv2_config": {
+          "status": "FAIL",
+          "points": 0,
+          "summary": "Found legacy compute budget instructions. The scanner found no direct transaction header configuration.",
+          "fix": "Migrate priority fee and CU limits to TxV2 header setters (setPriorityFeeLamports, setComputeUnitLimit, estimateAndSetResourceLimits) for post-quantum transactions.",
+          "evidence": [
+            {
+              "file": "ts-client/src/stake-for-fee/helpers/compute.ts",
+              "line": 24,
+              "url": "https://github.com/MeteoraAg/stake-for-fee-sdk/blob/f47a354a9fb4b6fad2c3d1abb5c7d78995bdf112/ts-client/src/stake-for-fee/helpers/compute.ts#L24",
+              "snippet": "ComputeBudgetProgram.setComputeUnitLimit({ units: MAX_COMPUTE_UNITS }),"
+            },
+            {
+              "file": "ts-client/src/stake-for-fee/helpers/compute.ts",
+              "line": 117,
+              "url": "https://github.com/MeteoraAg/stake-for-fee-sdk/blob/f47a354a9fb4b6fad2c3d1abb5c7d78995bdf112/ts-client/src/stake-for-fee/helpers/compute.ts#L117",
+              "snippet": "return ComputeBudgetProgram.setComputeUnitLimit({ units });"
+            },
+            {
+              "file": "ts-client/src/stake-for-fee/helpers/tx.ts",
+              "line": 9,
+              "url": "https://github.com/MeteoraAg/stake-for-fee-sdk/blob/f47a354a9fb4b6fad2c3d1abb5c7d78995bdf112/ts-client/src/stake-for-fee/helpers/tx.ts#L9",
+              "snippet": "return ComputeBudgetProgram.setComputeUnitLimit({"
+            }
+          ]
+        },
+        "sdk_readiness": {
+          "status": "FAIL",
+          "points": 0,
+          "summary": "Calls @solana/web3.js v1 APIs (.toBuffer() / findProgramAddressSync()) that web3.js 3.x no longer has.",
+          "fix": "Migrate to @solana/kit or web3.js 3.x using Uint8Array (.toBytes()) and async PDA derivation.",
+          "evidence": [
+            {
+              "file": "ts-client/src/stake-for-fee/helpers/pda.ts",
+              "line": 9,
+              "url": "https://github.com/MeteoraAg/stake-for-fee-sdk/blob/f47a354a9fb4b6fad2c3d1abb5c7d78995bdf112/ts-client/src/stake-for-fee/helpers/pda.ts#L9",
+              "snippet": "return PublicKey.findProgramAddressSync("
+            },
+            {
+              "file": "ts-client/src/stake-for-fee/helpers/pda.ts",
+              "line": 10,
+              "url": "https://github.com/MeteoraAg/stake-for-fee-sdk/blob/f47a354a9fb4b6fad2c3d1abb5c7d78995bdf112/ts-client/src/stake-for-fee/helpers/pda.ts#L10",
+              "snippet": "[Buffer.from(\"lock_escrow\"), pool.toBuffer(), owner.toBuffer()],"
+            },
+            {
+              "file": "ts-client/src/stake-for-fee/helpers/pda.ts",
+              "line": 16,
+              "url": "https://github.com/MeteoraAg/stake-for-fee-sdk/blob/f47a354a9fb4b6fad2c3d1abb5c7d78995bdf112/ts-client/src/stake-for-fee/helpers/pda.ts#L16",
+              "snippet": "return PublicKey.findProgramAddressSync("
+            }
+          ]
+        }
+      },
+      "scanner_inputs": {
+        "validator": false,
+        "reject": false,
+        "unsafeAta": true,
+        "safeAta": true,
+        "sizeSupport": false,
+        "hardCap": false,
+        "v1Only": false,
+        "partialSelector": false,
+        "newerCap": false,
+        "pqSource": false,
+        "pqDependency": false,
+        "legacyCrypto": false,
+        "fixedSignature": false,
+        "abstractSigner": false,
+        "header": false,
+        "directBudget": 3,
+        "optionalBudget": 0,
+        "modernSdk": false,
+        "sdkImported": false,
+        "legacyCall": true,
+        "legacySdk": true,
+        "jsManifest": true
+      },
+      "source_check": {
+        "files": 24,
+        "manifests": 4,
+        "sha256": "ffda00f6436c34a92b8bf8b507a0a3ba63d8d96cfd8e11627382f01f48f132c0"
       }
     },
     {
@@ -21832,6 +23154,161 @@
         "commit": "175c518afd3d03a5e0d34ca50acdcdebd2d3471d",
         "role": "tx_sdk",
         "reason": "Cross-chain swap SDK that builds and validates Solana swap transactions."
+      }
+    },
+    {
+      "name": "Meteora Invent",
+      "repo": "MeteoraAg/meteora-invent",
+      "url": "https://github.com/MeteoraAg/meteora-invent",
+      "category": "DEXs & Aggregators",
+      "stars": 38,
+      "language": "TypeScript",
+      "default_branch": "main",
+      "head_sha": "bdc994c3f9e91253a419fd27e6d9f95d77aaba7c",
+      "short_sha": "bdc994c3",
+      "pushed_at": "2026-12-09",
+      "files_scanned": 275,
+      "runtime_status": "UNTESTED",
+      "untested_reason": "We tested the library that reads its transactions, not its own code.",
+      "library_test": {
+        "package": "@solana/web3.js",
+        "version": "1.98.4",
+        "uses": "Its scaffold decodes the pool and signed transactions it sends with this version of web3.js.",
+        "fixtures": 4,
+        "passed": 0,
+        "tested_at": "2026-12-25T22:56+00:00"
+      },
+      "source_score": 20,
+      "source_points": 10,
+      "runtime_points": 0,
+      "kib12_points": 0,
+      "pq_runtime_points": 0,
+      "score": 10,
+      "max_score": 100,
+      "grade": "MINIMAL",
+      "checks": {
+        "off_curve": {
+          "status": "PARTIAL",
+          "points": 10,
+          "summary": "Mixed ATA calls: passes allowOwnerOffCurve in some paths but omits it in 1+ call site(s).",
+          "fix": "Review the affected paths for PDA owners. Preserve signer checks and derive the ATA with the appropriate token program.",
+          "evidence": [
+            {
+              "file": "studio/src/lib/lock/index.ts",
+              "line": 148,
+              "url": "https://github.com/MeteoraAg/meteora-invent/blob/bdc994c3f9e91253a419fd27e6d9f95d77aaba7c/studio/src/lib/lock/index.ts#L148",
+              "snippet": "const senderATA = getAssociatedTokenAddressSync("
+            }
+          ]
+        },
+        "wire_limit": {
+          "status": "FAIL",
+          "points": 0,
+          "summary": "Found a hardcoded 1,232-byte size cap. That path may reject larger TxV2 transactions.",
+          "fix": "Make max transaction size version-aware (1,232 B for legacy/v0, 8,192 B for TxV2) instead of hardcoding 1,232 B.",
+          "evidence": [
+            {
+              "file": "studio/src/helpers/transaction.ts",
+              "line": 207,
+              "url": "https://github.com/MeteoraAg/meteora-invent/blob/bdc994c3f9e91253a419fd27e6d9f95d77aaba7c/studio/src/helpers/transaction.ts#L207",
+              "snippet": "const MAX_TRANSACTION_SIZE = 1232;"
+            },
+            {
+              "file": "studio/src/utils/constants.ts",
+              "line": 17,
+              "url": "https://github.com/MeteoraAg/meteora-invent/blob/bdc994c3f9e91253a419fd27e6d9f95d77aaba7c/studio/src/utils/constants.ts#L17",
+              "snippet": "export const TX_SIZE_LIMIT_BYTES = 1232;"
+            }
+          ]
+        },
+        "crypto_assumptions": {
+          "status": "PARTIAL",
+          "points": 10,
+          "summary": "No classical Ed25519 coupling found, but no post-quantum signature support detected in source.",
+          "fix": "Add or verify ML-DSA / post-quantum signature support where transactions or keys are handled.",
+          "evidence": []
+        },
+        "txv2_config": {
+          "status": "FAIL",
+          "points": 0,
+          "summary": "Found legacy compute budget instructions. The scanner found no direct transaction header configuration.",
+          "fix": "Migrate priority fee and CU limits to TxV2 header setters (setPriorityFeeLamports, setComputeUnitLimit, estimateAndSetResourceLimits) for post-quantum transactions.",
+          "evidence": [
+            {
+              "file": "studio/src/helpers/token.ts",
+              "line": 148,
+              "url": "https://github.com/MeteoraAg/meteora-invent/blob/bdc994c3f9e91253a419fd27e6d9f95d77aaba7c/studio/src/helpers/token.ts#L148",
+              "snippet": "const addPriorityFeeIx = ComputeBudgetProgram.setComputeUnitPrice({"
+            },
+            {
+              "file": "studio/src/helpers/token.ts",
+              "line": 264,
+              "url": "https://github.com/MeteoraAg/meteora-invent/blob/bdc994c3f9e91253a419fd27e6d9f95d77aaba7c/studio/src/helpers/token.ts#L264",
+              "snippet": "const addPriorityFeeIx = ComputeBudgetProgram.setComputeUnitPrice({"
+            },
+            {
+              "file": "studio/src/helpers/transaction.ts",
+              "line": 71,
+              "url": "https://github.com/MeteoraAg/meteora-invent/blob/bdc994c3f9e91253a419fd27e6d9f95d77aaba7c/studio/src/helpers/transaction.ts#L71",
+              "snippet": "ComputeBudgetProgram.setComputeUnitPrice({"
+            }
+          ]
+        },
+        "sdk_readiness": {
+          "status": "FAIL",
+          "points": 0,
+          "summary": "Calls @solana/web3.js v1 APIs (.toBuffer() / findProgramAddressSync()) that web3.js 3.x no longer has.",
+          "fix": "Migrate to @solana/kit or web3.js 3.x using Uint8Array (.toBytes()) and async PDA derivation.",
+          "evidence": [
+            {
+              "file": "studio/src/helpers/accounts.ts",
+              "line": 10,
+              "url": "https://github.com/MeteoraAg/meteora-invent/blob/bdc994c3f9e91253a419fd27e6d9f95d77aaba7c/studio/src/helpers/accounts.ts#L10",
+              "snippet": "const [alphaVaultAddress] = PublicKey.findProgramAddressSync("
+            },
+            {
+              "file": "studio/src/helpers/accounts.ts",
+              "line": 11,
+              "url": "https://github.com/MeteoraAg/meteora-invent/blob/bdc994c3f9e91253a419fd27e6d9f95d77aaba7c/studio/src/helpers/accounts.ts#L11",
+              "snippet": "[Buffer.from(SEED.vault), base.toBuffer(), lbPair.toBuffer()],"
+            },
+            {
+              "file": "studio/src/helpers/accounts.ts",
+              "line": 22,
+              "url": "https://github.com/MeteoraAg/meteora-invent/blob/bdc994c3f9e91253a419fd27e6d9f95d77aaba7c/studio/src/helpers/accounts.ts#L22",
+              "snippet": "const [merkleRootConfig] = PublicKey.findProgramAddressSync("
+            }
+          ]
+        }
+      },
+      "scanner_inputs": {
+        "validator": false,
+        "reject": false,
+        "unsafeAta": true,
+        "safeAta": true,
+        "sizeSupport": false,
+        "hardCap": true,
+        "v1Only": false,
+        "partialSelector": false,
+        "newerCap": false,
+        "pqSource": false,
+        "pqDependency": false,
+        "legacyCrypto": false,
+        "fixedSignature": false,
+        "abstractSigner": true,
+        "header": false,
+        "directBudget": 5,
+        "optionalBudget": 5,
+        "modernSdk": false,
+        "sdkImported": false,
+        "legacyCall": true,
+        "legacySdk": true,
+        "jsManifest": true
+      },
+      "source_check": {
+        "files": 275,
+        "manifests": 8,
+        "sha256": "54be039fcef36b2d31fdd55f744b72db5f01a9a6ddb8f01186d9881bec422029"
       }
     },
     {
@@ -27952,6 +29429,105 @@
         "commit": "d057423a6999adf65f67710748ad5d1a3f083a80"
       },
       "source_only": true
+    },
+    {
+      "name": "Meteora Dynamic Fee Sharing",
+      "repo": "MeteoraAg/dynamic-fee-sharing",
+      "url": "https://github.com/MeteoraAg/dynamic-fee-sharing",
+      "category": "DEXs & Aggregators",
+      "stars": 2,
+      "language": "TypeScript",
+      "default_branch": "main",
+      "head_sha": "94880e2f2c70f8bb5d74202453254deb30a027a0",
+      "short_sha": "94880e2f",
+      "pushed_at": "2026-11-12",
+      "files_scanned": 21,
+      "runtime_status": "UNTESTED",
+      "no_reader": {
+        "commit": "94880e2f2c70f8bb5d74202453254deb30a027a0"
+      },
+      "source_only": true,
+      "source_score": 80,
+      "source_points": 80,
+      "runtime_points": 0,
+      "kib12_points": 0,
+      "pq_runtime_points": 0,
+      "score": 80,
+      "max_score": 100,
+      "grade": "SOURCE",
+      "checks": {
+        "off_curve": {
+          "status": "PASS",
+          "points": 20,
+          "summary": "No on-curve owner rejection or unsafe default ATA derivation detected in source.",
+          "fix": "",
+          "evidence": []
+        },
+        "wire_limit": {
+          "status": "PASS",
+          "points": 20,
+          "summary": "No hardcoded 1,232-byte transaction size limit found in source.",
+          "fix": "",
+          "evidence": []
+        },
+        "crypto_assumptions": {
+          "status": "PARTIAL",
+          "points": 10,
+          "summary": "No classical Ed25519 coupling found, but no post-quantum signature support detected in source.",
+          "fix": "Add or verify ML-DSA / post-quantum signature support where transactions or keys are handled.",
+          "evidence": []
+        },
+        "txv2_config": {
+          "status": "PASS",
+          "points": 20,
+          "summary": "Does not hardcode legacy ComputeBudgetProgram instructions in source.",
+          "fix": "",
+          "evidence": []
+        },
+        "sdk_readiness": {
+          "status": "PARTIAL",
+          "points": 10,
+          "summary": "Depends on legacy @solana/web3.js v1, though no direct .toBuffer() or findProgramAddressSync() calls were found.",
+          "fix": "Upgrade dependency from @solana/web3.js v1 to @solana/kit or web3.js 3.x. Only their experimental builds handle V2 so far.",
+          "evidence": [
+            {
+              "file": "package.json",
+              "line": 13,
+              "url": "https://github.com/MeteoraAg/dynamic-fee-sharing/blob/94880e2f2c70f8bb5d74202453254deb30a027a0/package.json#L13",
+              "snippet": "\"@solana/web3.js\": \"^1.98.2\","
+            }
+          ]
+        }
+      },
+      "scanner_inputs": {
+        "validator": false,
+        "reject": false,
+        "unsafeAta": false,
+        "safeAta": false,
+        "sizeSupport": false,
+        "hardCap": false,
+        "v1Only": false,
+        "partialSelector": false,
+        "newerCap": false,
+        "pqSource": false,
+        "pqDependency": false,
+        "legacyCrypto": false,
+        "fixedSignature": false,
+        "abstractSigner": true,
+        "header": false,
+        "directBudget": 0,
+        "optionalBudget": 0,
+        "modernSdk": false,
+        "sdkImported": false,
+        "legacyCall": false,
+        "legacySdk": true,
+        "jsManifest": true
+      },
+      "source_check": {
+        "files": 21,
+        "manifests": 5,
+        "sha256": "a13d503bdc35a53478be764fd66d774921083d7eb63d39458ed17c8e191fb97a"
+      }
     },
     {
       "name": "ORE Protocol",

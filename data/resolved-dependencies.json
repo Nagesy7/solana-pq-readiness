@@ -1,8 +1,8 @@
 {
   "counts": {
     "go_requirement": 3,
-    "multiple": 9,
-    "single": 34,
+    "multiple": 10,
+    "single": 35,
     "stale": 0,
     "unresolved": 17
   },
@@ -222,6 +222,60 @@
       "uses": "It decodes the transactions that apps send with this version of Kit.",
       "versions": [
         "8.3.0"
+      ]
+    },
+    {
+      "application_result": "untested",
+      "commit": "bdc994c3f9e91253a419fd27e6d9f95d77aaba7c",
+      "importers": [
+        {
+          "requirement": "^1.98.4",
+          "workspace": "scaffolds/fun-launch"
+        },
+        {
+          "requirement": "^1.98.4",
+          "workspace": "studio"
+        }
+      ],
+      "library_result": "0/4 V2 fixtures",
+      "package": "@solana/web3.js",
+      "path": "pnpm-lock.yaml",
+      "reason": "We tested the library that reads its transactions, not its own code.",
+      "repo": "MeteoraAg/meteora-invent",
+      "role_note": "library tested",
+      "sha256": "54cbc206e6633fdac857e5591930a1c10c5fc0e6e15dac643b65f7a3feef4e10",
+      "source": "https://github.com/MeteoraAg/meteora-invent/blob/bdc994c3f9e91253a419fd27e6d9f95d77aaba7c/pnpm-lock.yaml",
+      "status": "multiple",
+      "tested_version": "1.98.4",
+      "uses": "Its scaffold decodes the pool and signed transactions it sends with this version of web3.js.",
+      "versions": [
+        "1.77.4",
+        "1.98.0",
+        "1.98.4"
+      ]
+    },
+    {
+      "application_result": "untested",
+      "commit": "de60813c9b4a5b2647b963f5bf6155a3c7c01bec",
+      "importers": [
+        {
+          "requirement": "^1.98.2",
+          "workspace": "."
+        }
+      ],
+      "library_result": "0/4 V2 fixtures",
+      "package": "@solana/web3.js",
+      "path": "pnpm-lock.yaml",
+      "reason": "We tested the library that reads its transactions, not its own code.",
+      "repo": "MeteoraAg/presale-sdk",
+      "role_note": "library tested",
+      "sha256": "8e5681dad0f1eac5722b55a0c060488698b92a5fb7b7b3637ad7f2f3e64a0b82",
+      "source": "https://github.com/MeteoraAg/presale-sdk/blob/de60813c9b4a5b2647b963f5bf6155a3c7c01bec/pnpm-lock.yaml",
+      "status": "single",
+      "tested_version": "1.99.0",
+      "uses": "It decodes the partial signed transactions that the presale server returns with this version of web3.js.",
+      "versions": [
+        "1.99.0"
       ]
     },
     {

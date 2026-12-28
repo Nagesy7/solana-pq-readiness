@@ -129,15 +129,35 @@
   "role": "tx_sdk",
   "reason": "CLI tool that builds, signs, and submits Metaplex transactions."
  },
+ "MeteoraAg/alpha-vault-sdk": {
+  "commit": "21a35de604b16604d7ad53123bbb8555dd3e11b2",
+  "role": "tx_sdk",
+  "reason": "TypeScript SDK that builds Meteora alpha vault transactions."
+ },
  "MeteoraAg/damm-v1-sdk": {
   "commit": "5386170f55d32deed0b4a128a36fd6a34d339610",
   "role": "tx_sdk",
   "reason": "TypeScript SDK that builds Meteora DAMM v1 pool transactions."
  },
+ "MeteoraAg/damm-v2-go": {
+  "commit": "d678affe6cbea230c00de9dbba35f78bae055f50",
+  "role": "tx_sdk",
+  "reason": "Go SDK that builds Meteora DAMM v2 pool transactions."
+ },
  "MeteoraAg/damm-v2-sdk": {
   "commit": "8a4fd4f6d21a758cc3e7044e425f98f3cd4f27d0",
   "role": "tx_sdk",
   "reason": "TypeScript SDK that builds Meteora DAMM v2 pool transactions."
+ },
+ "MeteoraAg/dbc-go": {
+  "commit": "e37ee48ae05fe9250f64a900817df0b2fdee0cf0",
+  "role": "tx_sdk",
+  "reason": "Go SDK that builds Meteora bonding-curve transactions."
+ },
+ "MeteoraAg/dlmm-pro-sdk": {
+  "commit": "75625229d07d54552370a7786cf7faa8cf794ae0",
+  "role": "tx_sdk",
+  "reason": "TypeScript SDK that builds Meteora DLMM Pro liquidity and swap transactions."
  },
  "MeteoraAg/dlmm-sdk": {
   "commit": "60a7606d20dce8235679512a974482cef71836df",
@@ -148,6 +168,36 @@
   "commit": "3d6bdafa6a943058987dc2a218010cc4a45eb764",
   "role": "tx_sdk",
   "reason": "TypeScript SDK that builds Meteora bonding-curve transactions."
+ },
+ "MeteoraAg/dynamic-fee-sharing-sdk": {
+  "commit": "e94394066bf32f127e70973a00819f6c328bc172",
+  "role": "tx_sdk",
+  "reason": "TypeScript SDK that builds Meteora dynamic fee-sharing transactions."
+ },
+ "MeteoraAg/liquidity-distributor-sdk": {
+  "commit": "5d3bc65fc6a01cac052e8919e16f4a4f2d12e5a9",
+  "role": "tx_sdk",
+  "reason": "TypeScript SDK that builds Meteora liquidity distributor transactions."
+ },
+ "MeteoraAg/met-lock-sdk": {
+  "commit": "df3d824577ffb7e358bdb927669c8cc2fa6fe158",
+  "role": "tx_sdk",
+  "reason": "TypeScript SDK that builds Meteora token lock transactions."
+ },
+ "MeteoraAg/stake-for-fee-sdk": {
+  "commit": "f47a354a9fb4b6fad2c3d1abb5c7d78995bdf112",
+  "role": "tx_sdk",
+  "reason": "TypeScript SDK that builds Meteora stake-for-fee transactions."
+ },
+ "MeteoraAg/vault-sdk": {
+  "commit": "39687df74ec8dcd9072402b65cee7431e621abcf",
+  "role": "tx_sdk",
+  "reason": "TypeScript SDK that builds Meteora vault transactions."
+ },
+ "MeteoraAg/zap-sdk": {
+  "commit": "6ea614064089e231af8be22333d458859686a4c7",
+  "role": "tx_sdk",
+  "reason": "TypeScript SDK that builds Meteora zap-in and zap-out transactions."
  },
  "Mythic-Project/governance-sdk": {
   "commit": "7a36450c45ef52fd52b857df18a456cea9fa23fc",
