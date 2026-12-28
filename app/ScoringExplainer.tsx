@@ -22,9 +22,13 @@ export default function ScoringExplainer() {
     >
       <h2 id="pq-scoring-heading">How PQ scoring works</h2>
       <p>
-        SolPQ uses a Lean-verified <strong>two-track</strong> 100-point model so
-        transaction-handling infrastructure is never inflated by passive
-        programs, and PQ-native programs are never capped at 50/100.
+        Vardek publishes SolPQ. The <strong>two-track</strong> model scores
+        source checks and saved tests separately. A perfect score covers only
+        this track’s checks. It cannot establish network safety. Read the{" "}
+        <a href={source + "/blob/main/README.md"}>method</a>, review{" "}
+        <a href="/research/#data-providers">research support</a> or{" "}
+        <a href={source + "/issues/new"}>report a correction</a> with the public
+        repository, revision and evidence.
       </p>
 
       <h3 className="pq-track-heading">
@@ -33,10 +37,10 @@ export default function ScoringExplainer() {
       <p>
         Validators, wallets, signers, SDKs, explorers, indexers, and
         transaction-lifecycle repositories are scored out of 100, where{" "}
-        <strong>100/100</strong> means full quantum readiness across four
-        layers: 50 points for static source checks, 20 for V2 8 KiB runtime
-        tests, 10 for 12 KiB wire support, and 20 for verified PQ signing and
-        verification.
+        <strong>100/100</strong> awards all available points across four
+        categories. These include 50 points for static source checks, 20 for V2
+        8 KiB runtime tests, 10 for 12 KiB wire support, and 20 for verified PQ
+        signing and verification.
       </p>
 
       <div className="pq-score-breakdown">

@@ -79,6 +79,10 @@ export default function ReportPage({
       <MovedSections />
       <SiteHeader page={path} />
       <main id="content" className="long-report" tabIndex={-1}>
+        <nav className="report-origin" aria-label="Breadcrumb">
+          <a href="/">SolPQ</a> <span aria-hidden="true">/</span>{" "}
+          <span aria-current="page">{reportPages[path].name}</span>
+        </nav>
         <div className="report-intro">
           <div>
             <h1>

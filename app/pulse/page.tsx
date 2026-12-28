@@ -40,6 +40,18 @@ export default function Page() {
       }}
     >
       <div className={s.page}>
+        <div className={s.context} id="pulse-changes">
+          <strong>Network and project updates</strong>
+          <p>
+            Network &amp; readiness includes repository checks, Interop tests,
+            validator releases and protocol updates. A merged proposal still
+            needs cluster activation. SolPQ lists site changes. Only the
+            readiness comparison starts at {stamp(pulse.baseAt)}.
+          </p>
+          <a href="/sync/#sync-changes">Compare revisions and retests</a> ·{" "}
+          <a href="#sdk-history">SDK test history</a> ·{" "}
+          <a href="/roadmap/#upgrade-progress">Check activation</a>
+        </div>
         <section id="pulse-updates" className={s.grid}>
           <Timeline events={pulse.events} subjects={watchSubjects} />
           <aside>

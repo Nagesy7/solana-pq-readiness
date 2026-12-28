@@ -79,14 +79,10 @@ export function ReaderEvidence() {
   );
 }
 
-export default function DecisionDashboard() {
+export function DecisionLinks() {
   const model = readiness;
-  const topics = decisionTopics(model);
-  const passing = model.readers.rows.filter(
-    (row) => row.kind === "direct_pass",
-  );
   return (
-    <div className={styles.board} id="decision" tabIndex={-1}>
+    <>
       <div className={styles.heading}>
         <h2>Readiness evidence</h2>
         <a href="#repositories">Compare repositories</a>
@@ -124,7 +120,18 @@ export default function DecisionDashboard() {
           </a>
         </li>
       </ul>
+    </>
+  );
+}
 
+export default function DecisionDashboard() {
+  const model = readiness;
+  const topics = decisionTopics(model);
+  const passing = model.readers.rows.filter(
+    (row) => row.kind === "direct_pass",
+  );
+  return (
+    <div className={styles.board}>
       <section
         className={styles.section}
         id="network"
@@ -132,7 +139,8 @@ export default function DecisionDashboard() {
       >
         <h2 id="network-heading">Which clusters support V2?</h2>
         <p>
-          {topics.network.detail}{" "}
+          Edgenet gates describe which formats the cluster accepts. Mainnet
+          adoption needs separate observations. {topics.network.detail}{" "}
           <a href="/roadmap/#upgrade-progress">Explore the roadmap</a>
         </p>
         <details>
@@ -306,7 +314,10 @@ export default function DecisionDashboard() {
           Tests count for {model.provenance.freshness.maxAgeDays} days as of{" "}
           {model.provenance.freshness.asOf?.slice(0, 10) ?? "an unknown date"}.
           Direct tests cover {model.readers.coverage.display} eligible readers.
-          Of all eligible readers, {model.readers.verified.display} passed V2.{" "}
+          The same {model.readers.passed} readers passed in both counts. Among
+          direct tests, {model.readers.success.display} passed. Across the full
+          group, {model.readers.verified.display} passed V2. The larger group
+          includes {model.readers.indirect} with only a dependency test.{" "}
           {model.sizes.kib12.readers.numerator === 1
             ? "One reads 12 KiB."
             : model.sizes.kib12.readers.numerator + " read 12 KiB."}

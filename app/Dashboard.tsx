@@ -1,8 +1,12 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { lookup } from "../lib/repository";
+import { MapFilter } from "./MapFilter";
 import { flushSync } from "react-dom";
 import {
   csv,
+  tierOf,
+  tiers,
   runtimeLabels,
   constellationChecks,
   checks,
@@ -50,6 +54,9 @@ const managedParams = [
   "signal",
   "coverage",
   "sort",
+  "grade",
+  "layer",
+  "check",
 ] as const;
 
 function download(rows: Summary[], kind: IndexKind) {
@@ -65,16 +72,39 @@ function download(rows: Summary[], kind: IndexKind) {
 const shortList = 20;
 const nameCollator = new Intl.Collator("en");
 
+// Keep the focusable fragment inside a normal grid item. Chromium skips
+// descendants of a direct negative-tabindex child in grid reading order.
+function IndexBody({
+  isCon,
+  children,
+}: {
+  isCon: boolean;
+  children: React.ReactNode;
+}) {
+  if (isCon) return <div>{children}</div>;
+  return (
+    <div>
+      <div id="decision" tabIndex={-1}>
+        {children}
+      </div>
+    </div>
+  );
+}
+
 export default function Dashboard({
   rows,
   kind = "pq",
   intro,
+  decisionLinks,
+  detail,
   children,
   previews,
 }: {
   rows: Summary[];
   kind?: IndexKind;
   intro: React.ReactNode;
+  decisionLinks?: React.ReactNode;
+  detail?: React.ReactNode;
   children: React.ReactNode;
   previews?: PreviewVersions;
 }) {
@@ -91,10 +121,16 @@ export default function Dashboard({
   const [sort, setSort] = useState(initialSort);
   const [full, setFull] = useState(false);
   const [urlReady, setUrlReady] = useState(false);
+  const [cursor, setCursor] = useState("");
   const list = useRef<HTMLDivElement>(null);
   const columns = isCon ? constellationChecks : pqChecks;
   const signalIndex = columns.findIndex((c) => c.key === signal);
-  const query = search.trim().toLowerCase();
+  const match = lookup(search);
+  const query = match.query;
+  const [legacyCheck, setLegacyCheck] = useState("");
+  const [grade, setGrade] = useState("");
+  const [layer, setLayer] = useState("overall");
+  const validGrades = useMemo(() => new Set<string>(rows.map(tierOf)), [rows]);
   const trackCounts = useMemo(() => {
     let source = 0;
     for (const r of rows) {
@@ -128,6 +164,15 @@ export default function Dashboard({
       }),
     [rows],
   );
+  // Only public matches belong in a copied URL or the result history.
+  const publicQuery =
+    query &&
+    indexed.some(({ fields }) =>
+      fields.some((field) => field.includes(query)),
+    ) &&
+    (!match.slug || rows.some((r) => r.repo.toLowerCase() === query))
+      ? match.slug || search.trim()
+      : "";
   const categories = useMemo(
     () => Array.from(new Set(rows.map((r) => r.category))),
     [rows],
@@ -195,6 +240,17 @@ export default function Dashboard({
       const rawSort = params.get("sort") ?? "";
       const nextSort = validSorts.has(rawSort) ? rawSort : initialSort;
 
+      const rawGrade = params.get("grade") ?? "";
+      const rawLayer = params.get("layer") ?? "";
+      setLegacyCheck(
+        isCon && params.get("check") === nextSignal ? nextSignal : "",
+      );
+      setGrade(validGrades.has(rawGrade) ? rawGrade : "");
+      setLayer(
+        validSignals.has(rawLayer) || (!isCon && rawLayer === "runtime")
+          ? rawLayer
+          : "overall",
+      );
       setTrack(nextTrack);
       setUpstream(nextUpstream);
       setSearch(rawSearch);
@@ -206,11 +262,13 @@ export default function Dashboard({
       setUrlReady(true);
     }
 
+    // Keep an early keyboard visitor's row mounted when scripts arrive.
+    if (document.activeElement?.closest("#rows [data-extra]")) setFull(true);
     applyFromUrl(true);
     const onPopState = () => applyFromUrl(false);
     window.addEventListener("popstate", onPopState);
     return () => window.removeEventListener("popstate", onPopState);
-  }, [isCon, validCategories, validSignals, validCoverages]);
+  }, [isCon, validCategories, validSignals, validCoverages, validGrades]);
 
   const resultsQuery = useMemo(() => {
     const params = new URLSearchParams();
@@ -220,11 +278,13 @@ export default function Dashboard({
     if (!isCon && upstream && track !== "source") {
       params.set("upstream", upstream);
     }
-    const trimmedSearch = search.trim();
-    if (trimmedSearch) params.set("search", trimmedSearch);
+    if (publicQuery) params.set("search", publicQuery);
+    if (grade) params.set("grade", grade);
+    if (layer !== "overall") params.set("layer", layer);
     if (category) params.set("category", category);
     if (!isCon && runtime && track !== "source") params.set("runtime", runtime);
     if (signal) {
+      if (legacyCheck === signal) params.set("check", signal);
       params.set("signal", signal);
       if (coverage) params.set("coverage", coverage);
     }
@@ -234,7 +294,10 @@ export default function Dashboard({
     isCon,
     track,
     upstream,
-    search,
+    publicQuery,
+    grade,
+    layer,
+    legacyCheck,
     category,
     runtime,
     signal,
@@ -264,6 +327,7 @@ export default function Dashboard({
       indexed
         .filter(
           ({ row: r, upstreamKey, fields }) =>
+            (!grade || tierOf(r) === grade) &&
             (!track ||
               (track === "source" ? Boolean(r.source_only) : !r.source_only)) &&
             (!upstream ||
@@ -279,7 +343,10 @@ export default function Dashboard({
                 : r.statuses[signalIndex] !== "PASS")) &&
             (!runtime || runtime === r.runtime_status) &&
             (!category || category === r.category) &&
-            (!query || fields.some((s) => s.includes(query))),
+            (!query ||
+              (match.slug
+                ? r.repo.toLowerCase() === query
+                : fields.some((s) => s.includes(query)))),
         )
         .map(({ row }) => row)
         .sort((a, b) => {
@@ -293,6 +360,8 @@ export default function Dashboard({
         }),
     [
       indexed,
+      grade,
+      match.slug,
       track,
       upstream,
       signal,
@@ -310,8 +379,25 @@ export default function Dashboard({
       : -1;
   const showTrackDivider = firstTrack2Index > 0;
   useRestoreResult(urlReady, list, full, setFull);
-  const short = !full && visible.length > shortList;
+  const short = urlReady && !full && visible.length > shortList;
+  const current =
+    visible.find((row) => row.repo === cursor)?.repo ?? visible[0]?.repo;
+  useEffect(() => {
+    if (!short) return;
+    const narrow = matchMedia("(max-width: 900px)");
+    const sync = () => {
+      if (
+        narrow.matches &&
+        visible.findIndex((row) => row.repo === cursor) >= shortList
+      )
+        setFull(true);
+    };
+    sync();
+    narrow.addEventListener("change", sync);
+    return () => narrow.removeEventListener("change", sync);
+  }, [short, cursor, visible]);
   const hasFilters = Boolean(
+    grade ||
     search.trim() ||
     track ||
     upstream ||
@@ -330,6 +416,8 @@ export default function Dashboard({
   }
 
   function resetFilters(focusSearch = true) {
+    setLegacyCheck("");
+    setGrade("");
     setSearch("");
     setTrack("");
     setUpstream("");
@@ -356,6 +444,12 @@ export default function Dashboard({
     PASS: "Full match",
   };
   const chips: Array<{ key: string; label: string; remove: () => void }> = [];
+  if (grade)
+    chips.push({
+      key: "grade",
+      label: "Grade: " + tiers[grade as keyof typeof tiers].label,
+      remove: () => setGrade(""),
+    });
   if (!isCon && track) {
     chips.push({
       key: "track",
@@ -413,361 +507,522 @@ export default function Dashboard({
     });
   }
 
+  const active =
+    layer === "overall"
+      ? grade
+      : layer === "runtime"
+        ? runtime
+        : layer === signal
+          ? coverage
+          : "";
+  const matchSet = useMemo(
+    () =>
+      visible.length === rows.length
+        ? null
+        : new Set(visible.map((row) => row.repo)),
+    [visible, rows.length],
+  );
+  function toggle(state: string) {
+    const next = active === state ? "" : state;
+    if (layer !== "overall" && grade) setGrade("");
+    if (layer !== "runtime" && runtime) setRuntime("");
+    if (layer === "overall" || layer === "runtime") {
+      setSignal("");
+      setCoverage("");
+    }
+    if (layer === "overall") setGrade(next);
+    else if (layer === "runtime") {
+      if (track === "source") setTrack("");
+      setRuntime(next);
+    } else {
+      setSignal(next ? layer : "");
+      setCoverage(next);
+    }
+  }
+  const exact = rows.find((row) => row.repo.toLowerCase() === query);
   return (
-    <main id="content" tabIndex={-1}>
-      {intro}
-      <section id="repositories" aria-labelledby="repo-title" tabIndex={-1}>
-        <div className="repo-header">
-          <h2 id="repo-title">
-            Repositories{" "}
-            <span className="count" id="repo-count">
-              {visible.length}
-            </span>
-          </h2>
-          <div className="repo-actions flex">
-            {hasFilters && (
-              <button
-                id="reset-repositories"
-                type="button"
-                onClick={() => resetFilters(true)}
-              >
-                Reset
-              </button>
-            )}
-            <CopyResults
-              ready={urlReady}
-              key={resultsQuery}
-              query={resultsQuery}
-            />
-            <button
-              type="button"
-              id="export"
-              disabled={!urlReady || !visible.length}
-              onClick={() => download(visible, kind)}
-              aria-label="Export CSV"
-              title="Export visible repositories as CSV"
-            >
-              <Icon path="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5" />
-              <span>Export CSV</span>
-            </button>
-          </div>
-        </div>
-        {!isCon && (
-          <div className="track-bar">
-            <div className="track-tabs" role="group" aria-label="Scoring track">
-              {(
-                [
-                  ["", `All (${rows.length})`],
-                  ["tx", `Transaction-handling (${trackCounts.tx})`],
-                  ["source", `Programs & tools (${trackCounts.source})`],
-                ] as const
-              ).map(([value, label]) => (
-                <button
-                  key={value || "all"}
-                  type="button"
-                  data-track={value || "all"}
-                  disabled={!urlReady}
-                  aria-pressed={track === value}
-                  onClick={() => selectTrack(value)}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-            <p className="track-note">{trackNotes[track]}</p>
-          </div>
-        )}
-        <div className="toolbar">
-          <label className="search-box">
-            <Icon path="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6" />
-            <input
-              ref={input}
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              id="search-input"
-              disabled={!urlReady}
-              type="search"
-              placeholder="Search repositories or packages"
-              aria-label="Search repositories"
-              autoComplete="off"
-            />
-          </label>
-          <select
-            id="category"
-            disabled={!urlReady}
-            value={category}
-            onChange={(e) => setCategory(e.target.value)}
-            aria-label="Category"
-          >
-            <option value="">All categories</option>
-            {categories.map((c) => (
-              <option key={c}>{c}</option>
-            ))}
-          </select>
-          <select
-            id="sort"
-            disabled={!urlReady}
-            value={sort}
-            onChange={(e) => setSort(e.target.value)}
-            aria-label="Sort"
-          >
-            <option value="low">Lowest score</option>
-            <option value="high">Highest score</option>
-            <option value="name">Name A-Z</option>
-          </select>
-        </div>
-        <div className="legend flex" id="legend">
-          <span id="legend-summary" role="status">
-            {visible.length} of {rows.length} audited repositories
-            <span className="assistive">
-              {[
-                track === "tx"
-                  ? "Transaction-handling"
-                  : track === "source"
-                    ? "Programs & tools"
-                    : "",
-                upstream ? UPSTREAM_FILTER_LABELS[upstream] : "",
-                category,
-                runtimeLabels[runtime],
-                columns[signalIndex]?.column,
-                signal &&
-                  (coverage ||
-                    (isCon ? "partial or unobserved" : "partial or failed")),
-              ]
-                .filter(Boolean)
-                .join(", ")}
-            </span>
-          </span>
-          <select
-            aria-label={isCon ? "Constellation check" : "PQ source check"}
-            disabled={!urlReady}
-            value={signal}
-            onChange={(e) => {
-              setSignal(e.target.value);
-              setCoverage("");
-            }}
-          >
-            <option value="">All checks</option>
-            {columns.map((c) => (
-              <option key={c.key} value={c.key}>
-                {c.column}
-              </option>
-            ))}
-          </select>
-          {signal && (
-            <select
-              aria-label="Evidence level"
-              value={coverage}
-              onChange={(e) => setCoverage(e.target.value)}
-            >
-              <option value="">
-                {isCon ? "Partial or unobserved" : "Partial or failed"}
-              </option>
-              {isCon ? (
-                <option value="UNOBSERVED">Unobserved</option>
-              ) : (
-                <option value="FAIL">Failed</option>
-              )}
-              <option value="PARTIAL">Partial</option>
-              <option value="PASS">Full match</option>
-            </select>
+    <main
+      id="content"
+      className={isCon ? undefined : "home-overview"}
+      tabIndex={-1}
+    >
+      <MapFilter.Provider
+        value={{
+          layer,
+          selectLayer: setLayer,
+          active,
+          toggle,
+          matches: matchSet,
+          reset: () => resetFilters(false),
+          ready: urlReady,
+        }}
+      >
+        {intro}
+      </MapFilter.Provider>
+      <IndexBody isCon={isCon}>
+        {decisionLinks}
+        <section id="repositories" aria-labelledby="repo-title" tabIndex={-1}>
+          {!urlReady && (
+            <p className="index-notice" role="status">
+              Full index · filters are waiting for JavaScript. Use Find in page
+              and open any report below.
+            </p>
           )}
+          <div className="repo-header">
+            <h2 id="repo-title">
+              Repositories{" "}
+              <span className="count" id="repo-count">
+                {urlReady ? visible.length : "Full index"}
+              </span>
+            </h2>
+            <div className="repo-actions flex">
+              {hasFilters && (
+                <button
+                  id="reset-repositories"
+                  type="button"
+                  onClick={() => resetFilters(true)}
+                >
+                  Reset
+                </button>
+              )}
+              <CopyResults
+                ready={urlReady}
+                key={resultsQuery}
+                query={resultsQuery}
+              />
+              <button
+                type="button"
+                id="export"
+                disabled={!urlReady || !visible.length}
+                onClick={() => download(visible, kind)}
+                aria-label="Export CSV"
+                title="Export visible repositories as CSV"
+              >
+                <Icon path="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5" />
+                <span>Export CSV</span>
+              </button>
+            </div>
+          </div>
           {!isCon && (
+            <div className="track-bar">
+              <div
+                className="track-tabs"
+                role="group"
+                aria-label="Scoring track"
+              >
+                {(
+                  [
+                    ["", `All (${rows.length})`],
+                    ["tx", `Transaction-handling (${trackCounts.tx})`],
+                    ["source", `Programs & tools (${trackCounts.source})`],
+                  ] as const
+                ).map(([value, label]) => (
+                  <button
+                    key={value || "all"}
+                    type="button"
+                    data-track={value || "all"}
+                    disabled={!urlReady}
+                    aria-pressed={track === value}
+                    onClick={() => selectTrack(value)}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+              <p className="track-note">{trackNotes[track]}</p>
+            </div>
+          )}
+          <div className="toolbar">
+            <label className="search-box">
+              <Icon path="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6" />
+              <input
+                ref={input}
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                onKeyDown={(event) => {
+                  if (
+                    event.key === "Enter" &&
+                    !event.nativeEvent.isComposing &&
+                    visible.length === 1
+                  )
+                    list.current
+                      ?.querySelector<HTMLAnchorElement>(".report-link")
+                      ?.click();
+                }}
+                id="search-input"
+                disabled={!urlReady}
+                type="search"
+                placeholder="Search repositories or packages"
+                aria-label="Search repositories"
+                autoComplete="off"
+              />
+            </label>
             <select
-              aria-label="V2 runtime status"
-              value={track === "source" ? "" : runtime}
-              disabled={!urlReady || track === "source"}
-              title={
-                track === "source"
-                  ? "V2 runtime tests do not apply to Track 2 source-only repositories"
-                  : undefined
-              }
-              onChange={(e) => setRuntime(e.target.value)}
+              id="category"
+              disabled={!urlReady}
+              value={category}
+              onChange={(e) => setCategory(e.target.value)}
+              aria-label="Category"
             >
-              <option value="">
-                {track === "source"
-                  ? "V2 runtime: N/A (source-only)"
-                  : "All V2 results"}
-              </option>
-              {Object.entries(runtimeLabels).map(([key, label]) => (
-                <option key={key} value={key}>
-                  {label} ({runtimeCounts[key] ?? 0})
+              <option value="">All categories</option>
+              {categories.map((c) => (
+                <option key={c}>{c}</option>
+              ))}
+            </select>
+            <select
+              id="sort"
+              disabled={!urlReady}
+              value={sort}
+              onChange={(e) => setSort(e.target.value)}
+              aria-label="Sort"
+            >
+              <option value="low">Lowest score</option>
+              <option value="high">Highest score</option>
+              <option value="name">Name A-Z</option>
+            </select>
+          </div>
+          {match.message && <p className="index-notice">{match.message}</p>}
+          <div className="legend flex" id="legend">
+            <span id="legend-summary" role="status">
+              {urlReady
+                ? visible.length +
+                  " of " +
+                  rows.length +
+                  " audited repositories"
+                : "All repositories · unfiltered"}
+              <span className="assistive">
+                {[
+                  sort === "name"
+                    ? "Sorted by name"
+                    : sort === "high"
+                      ? "Highest score first"
+                      : "Lowest score first",
+                  grade,
+                  track === "tx"
+                    ? "Transaction-handling"
+                    : track === "source"
+                      ? "Programs & tools"
+                      : "",
+                  upstream ? UPSTREAM_FILTER_LABELS[upstream] : "",
+                  category,
+                  runtimeLabels[runtime],
+                  columns[signalIndex]?.column,
+                  signal &&
+                    (coverage ||
+                      (isCon ? "partial or unobserved" : "partial or failed")),
+                ]
+                  .filter(Boolean)
+                  .join(", ")}
+              </span>
+            </span>
+            <select
+              aria-label={isCon ? "Constellation check" : "PQ source check"}
+              disabled={!urlReady}
+              value={signal}
+              onChange={(e) => {
+                setSignal(e.target.value);
+                setCoverage("");
+              }}
+            >
+              <option value="">All checks</option>
+              {columns.map((c) => (
+                <option key={c.key} value={c.key}>
+                  {c.column}
                 </option>
               ))}
             </select>
-          )}
-          {["Pass", "Partial", isCon ? "Unobserved" : "Fail"].map((s) => (
-            <div className="flex" key={s}>
-              <Badge status={s.toUpperCase()} />
-              {s}
-            </div>
-          ))}
-          {!isCon && (
-            <div className="flex">
-              <span aria-hidden="true">–</span>
-              Doesn’t apply
-            </div>
-          )}
-        </div>
-        {chips.length > 0 && (
-          <div
-            className="active-filters"
-            role="region"
-            aria-label="Active filters"
-          >
-            {chips.map((chip) => (
-              <button
-                key={chip.key}
-                type="button"
-                className="filter-chip"
-                onClick={chip.remove}
-                aria-label={`Remove ${chip.label} filter`}
+            {signal && (
+              <select
+                aria-label="Evidence level"
+                value={coverage}
+                onChange={(e) => setCoverage(e.target.value)}
               >
-                <span>{chip.label}</span>
-                <span className="filter-chip-x" aria-hidden="true">
-                  ×
-                </span>
-              </button>
+                <option value="">
+                  {isCon ? "Partial or unobserved" : "Partial or failed"}
+                </option>
+                {isCon ? (
+                  <option value="UNOBSERVED">Unobserved</option>
+                ) : (
+                  <option value="FAIL">Failed</option>
+                )}
+                <option value="PARTIAL">Partial</option>
+                <option value="PASS">Full match</option>
+              </select>
+            )}
+            {!isCon && (
+              <select
+                aria-label="V2 runtime status"
+                value={track === "source" ? "" : runtime}
+                disabled={!urlReady || track === "source"}
+                title={
+                  track === "source"
+                    ? "V2 runtime tests do not apply to Track 2 source-only repositories"
+                    : undefined
+                }
+                onChange={(e) => setRuntime(e.target.value)}
+              >
+                <option value="">
+                  {track === "source"
+                    ? "V2 runtime: N/A (source-only)"
+                    : "All V2 results"}
+                </option>
+                {Object.entries(runtimeLabels).map(([key, label]) => (
+                  <option key={key} value={key}>
+                    {label} ({runtimeCounts[key] ?? 0})
+                  </option>
+                ))}
+              </select>
+            )}
+            {["Pass", "Partial", isCon ? "Unobserved" : "Fail"].map((s) => (
+              <div className="flex" key={s}>
+                <Badge status={s.toUpperCase()} />
+                {s}
+              </div>
             ))}
-            <button
-              type="button"
-              className="filter-chip-reset"
-              onClick={() => resetFilters(true)}
-            >
-              Reset all
-            </button>
+            {!isCon && (
+              <div className="flex">
+                <span aria-hidden="true">–</span>
+                Doesn’t apply
+              </div>
+            )}
           </div>
-        )}
-        {visible.map((row) =>
-          row.source_note ? (
-            <p className="source-note" key={row.repo}>
-              <strong>{row.name}</strong> · {row.source_note}
-            </p>
-          ) : null,
-        )}
-        <a
-          id="skip-repos"
-          className="skip-results"
-          href={isCon ? "#scoring" : "#mainnet-elf-layer"}
-        >
-          Skip repository results
-        </a>
-        <div
-          className="table"
-          data-index={kind}
-          role="region"
-          aria-label="Audited repositories"
-        >
-          <div className="grid head">
-            <span className="head-label">
-              <span>Repository</span>
-              <a href="#repositories" aria-label="Back to repository filters">
-                Filters ↑
-              </a>
-            </span>
-            {!isCon &&
-              supportColumns.map((c) => (
-                <span className="head-answer" key={c.key}>
+          {chips.length > 0 && (
+            <div
+              className="active-filters"
+              role="region"
+              aria-label="Active filters"
+            >
+              {chips.map((chip) => (
+                <button
+                  key={chip.key}
+                  type="button"
+                  className="filter-chip"
+                  onClick={chip.remove}
+                  aria-label={`Remove ${chip.label} filter`}
+                >
+                  <span>{chip.label}</span>
+                  <span className="filter-chip-x" aria-hidden="true">
+                    ×
+                  </span>
+                </button>
+              ))}
+              <button
+                type="button"
+                className="filter-chip-reset"
+                onClick={() => resetFilters(true)}
+              >
+                Reset all
+              </button>
+            </div>
+          )}
+          {visible.map((row) =>
+            row.source_note ? (
+              <p className="source-note" key={row.repo}>
+                <strong>{row.name}</strong> · Archived scanner note ·{" "}
+                {row.source_note} The reason for the response is unknown.
+              </p>
+            ) : null,
+          )}
+          <a
+            id="skip-repos"
+            className="skip-results"
+            href={isCon ? "#scoring" : "#mainnet-elf-layer"}
+          >
+            Skip repository results
+          </a>
+          <p className="index-notice">
+            Use ↑ and ↓ to move between rows, Enter to expand evidence and Tab
+            to reach the report. Page Up and Page Down move ten rows.
+          </p>
+          <div
+            className="table"
+            data-index={kind}
+            role="region"
+            aria-label="Audited repositories"
+          >
+            <div
+              className="grid head"
+              role="group"
+              aria-label="Repository columns"
+            >
+              <span className="head-label">
+                <span>Repository</span>
+                <a href="#search-input" aria-label="Back to repository filters">
+                  Filters ↑
+                </a>
+              </span>
+              {!isCon &&
+                supportColumns.map((c) => (
+                  <span className="head-answer" key={c.key}>
+                    {c.column}
+                  </span>
+                ))}
+              {columns.map((c) => (
+                <span
+                  className="head-check"
+                  key={c.key}
+                  data-filtered={c.key === signal}
+                >
                   {c.column}
                 </span>
               ))}
-            {columns.map((c) => (
-              <span
-                className="head-check"
-                key={c.key}
-                data-filtered={c.key === signal}
-              >
-                {c.column}
-              </span>
-            ))}
-            <span className="head-score">Score</span>
-            <span aria-hidden="true" />
-          </div>
-          <div
-            id="rows"
-            data-query={resultsQuery}
-            ref={list}
-            data-short={short || undefined}
-          >
-            {visible.length ? (
-              showTrackDivider ? (
-                <>
-                  <div
-                    role="list"
-                    aria-label="Transaction-handling repositories"
-                  >
-                    {visible.slice(0, firstTrack2Index).map((row, index) => (
+              <span className="head-score">Score</span>
+              <span aria-hidden="true" />
+            </div>
+            <div
+              id="rows"
+              data-query={resultsQuery}
+              ref={list}
+              onFocus={(event) => {
+                const line = event.target.closest<HTMLElement>(".repo-line");
+                if (line?.dataset.slug) setCursor(line.dataset.slug);
+              }}
+              onKeyDown={(event) => {
+                const target = event.target as HTMLElement;
+                if (!target.matches(".row,.report-link")) return;
+                const entries = Array.from(
+                  event.currentTarget.querySelectorAll<HTMLElement>(
+                    ".repo-line",
+                  ),
+                ).filter((node) => node.getClientRects().length);
+                const pos = entries.indexOf(target.closest(".repo-line")!);
+                const next = {
+                  ArrowDown: pos + 1,
+                  ArrowUp: pos - 1,
+                  Home: 0,
+                  End: entries.length - 1,
+                  PageDown: Math.min(entries.length - 1, pos + 10),
+                  PageUp: Math.max(0, pos - 10),
+                }[event.key];
+                if (next === undefined) return;
+                event.preventDefault();
+                entries[next]
+                  ?.querySelector<HTMLElement>(
+                    target.matches("a") ? "a" : "button",
+                  )
+                  ?.focus();
+              }}
+              data-short={short || undefined}
+            >
+              {visible.length ? (
+                showTrackDivider ? (
+                  <>
+                    <div
+                      role="list"
+                      aria-label="Transaction-handling repositories"
+                    >
+                      {visible.slice(0, firstTrack2Index).map((row, index) => (
+                        <RepositoryRow
+                          key={row.repo}
+                          row={row}
+                          first={row.repo === current}
+                          ready={urlReady}
+                          extra={index >= shortList}
+                          previews={previews}
+                        />
+                      ))}
+                    </div>
+                    <div
+                      className="track-divider"
+                      data-after-short={
+                        firstTrack2Index >= shortList || undefined
+                      }
+                    >
+                      <span>
+                        Track 2 · Programs, IDLs &amp; frameworks (source-only,
+                        excluded from Track 1 avg)
+                      </span>
+                      <a href="#scoring">Scoring rules</a>
+                    </div>
+                    <div
+                      role="list"
+                      aria-label="Programs, IDLs, and frameworks (source-only)"
+                    >
+                      {visible.slice(firstTrack2Index).map((row, offset) => (
+                        <RepositoryRow
+                          key={row.repo}
+                          row={row}
+                          first={row.repo === current}
+                          ready={urlReady}
+                          extra={firstTrack2Index + offset >= shortList}
+                          previews={previews}
+                        />
+                      ))}
+                    </div>
+                  </>
+                ) : (
+                  <div role="list" aria-label="Repositories">
+                    {visible.map((row, index) => (
                       <RepositoryRow
                         key={row.repo}
                         row={row}
+                        first={row.repo === current}
+                        ready={urlReady}
                         extra={index >= shortList}
                         previews={previews}
                       />
                     ))}
                   </div>
-                  <div
-                    className="track-divider"
-                    data-after-short={
-                      firstTrack2Index >= shortList || undefined
-                    }
-                  >
-                    <span>
-                      Track 2 · Programs, IDLs &amp; frameworks (source-only,
-                      excluded from Track 1 avg)
-                    </span>
-                    <a href="#scoring">Scoring rules</a>
-                  </div>
-                  <div
-                    role="list"
-                    aria-label="Programs, IDLs, and frameworks (source-only)"
-                  >
-                    {visible.slice(firstTrack2Index).map((row, offset) => (
-                      <RepositoryRow
-                        key={row.repo}
-                        row={row}
-                        extra={firstTrack2Index + offset >= shortList}
-                        previews={previews}
-                      />
-                    ))}
-                  </div>
-                </>
+                )
               ) : (
-                <div role="list" aria-label="Repositories">
-                  {visible.map((row, index) => (
-                    <RepositoryRow
-                      key={row.repo}
-                      row={row}
-                      extra={index >= shortList}
-                      previews={previews}
-                    />
-                  ))}
+                <div className="details empty-state" role="status">
+                  <strong>No matching repositories</strong>
+                  <p>
+                    {exact
+                      ? "This indexed repository is hidden by the active filters."
+                      : match.url && !match.slug
+                        ? "Check the GitHub address."
+                        : search.startsWith("@")
+                          ? "No matching package. Try its GitHub repository."
+                          : match.slug
+                            ? "Unlisted repository. This search stays local."
+                            : "No audited repositories match your current filters."}{" "}
+                    Reset to see all {rows.length} repositories.
+                    {exact && (
+                      <a
+                        href={
+                          "/repositories/" +
+                          exact.repo.toLowerCase() +
+                          "/" +
+                          (isCon ? "#constellation" : "")
+                        }
+                      >
+                        {" "}
+                        Open {exact.repo}
+                      </a>
+                    )}
+                    {match.slug && !exact && (
+                      <a
+                        href={
+                          "/developers/?custom=1#local-check?repo=" +
+                          encodeURIComponent(match.slug)
+                        }
+                      >
+                        {" "}
+                        Check locally
+                      </a>
+                    )}
+                  </p>
+                  <button
+                    type="button"
+                    className="empty-reset-btn"
+                    onClick={() => resetFilters(true)}
+                  >
+                    Reset all filters
+                  </button>
                 </div>
-              )
-            ) : (
-              <div className="details empty-state" role="status">
-                <strong>No matching repositories</strong>
-                <p>
-                  No audited repositories match your current filters. Change
-                  your search or reset the filters to see all {rows.length}{" "}
-                  repositories.
-                </p>
-                <button
-                  type="button"
-                  className="empty-reset-btn"
-                  onClick={() => resetFilters(true)}
-                >
-                  Reset all filters
-                </button>
-              </div>
-            )}
+              )}
+            </div>
           </div>
+          {/* Outside the sticky header's scroll area so both actions stay reachable. */}
           {short && (
             <button type="button" className="show-all" onClick={showAll}>
               Show all {visible.length} repositories
             </button>
           )}
-        </div>
-      </section>
+        </section>
+        {detail}
+      </IndexBody>
       {children}
     </main>
   );

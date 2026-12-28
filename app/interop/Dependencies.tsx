@@ -161,6 +161,18 @@ export default function Dependencies({ rows }: { rows: ProjectLock[] }) {
               </div>
             </div>
             <p>{row.uses}</p>
+            <p>
+              Upstream · {row.upstream || "Unknown"} · library tested{" "}
+              {row.tested_at.slice(0, 10)}.{" "}
+              {row.releases.some((release) => release.review)
+                ? "Reviewed SDK results are available below. Check which build the application loads."
+                : row.releases.length
+                  ? "A locked version awaits review. A retest command is available below."
+                  : "No exact reviewed release match. Confirm the application’s dependency first."}{" "}
+              <a href={plan.links.report + "#changes"}>
+                Review an upstream request
+              </a>
+            </p>
             {row.repo === reader.repo && row.commit === reader.commit && (
               <a href="#allbridge-reader">
                 Inspect the isolated Jupiter reader replay ↑

@@ -28,6 +28,14 @@ export default function Page() {
       }}
     >
       <ReadinessStrip focus="software" />
+      <p className="index-notice">
+        Direct failures refer to a tested reader. Downstream counts describe
+        projects that depend on a tested library.{" "}
+        <a href="/interop/#resolved-dependencies">
+          Check the exact dependency path
+        </a>{" "}
+        before assigning a fix.
+      </p>
       <UpstreamBlockers />
       <ValidatorClients />
       <WalletCustody />

@@ -9,7 +9,7 @@ export default function ReadinessStrip({
   const text = decisionTopics()[focus].detail;
   return (
     <p className={styles.strip}>
-      {text} <a href={"/#" + focus}>Open the decision dashboard</a>
+      {text} <a href="/#decision">Open the decision dashboard</a>
     </p>
   );
 }

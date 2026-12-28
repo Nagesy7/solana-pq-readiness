@@ -43,6 +43,14 @@ export default function Page() {
       }}
     >
       <ReadinessStrip focus="adoption" />
+      <p className="index-notice">
+        The weekly sample spans {study.start} through {study.days.at(-1)?.date}{" "}
+        UTC. Peak windows select busier blocks. Compare results only when the
+        time window, transaction group and signer assumptions match.{" "}
+        <a href="/transactions/#saved-replay">
+          Inspect the separate replay sample
+        </a>
+      </p>
       <p className="subtitle">
         <a href="/research/infrastructure/">Infrastructure Lab →</a> Compare
         modeled ledger demand and inspect a local validator I/O report.

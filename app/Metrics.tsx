@@ -71,7 +71,7 @@ const metrics = [
       </>
     ),
     sub:
-      "Star-weighted " +
+      "Mean points, separate from the V2 pass rate. Star-weighted " +
       starAverage +
       "/100 across " +
       runtimeSummary.scoredReaders +

@@ -1,12 +1,14 @@
 "use client";
 
 import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { lookup } from "../lib/repository";
 import { indexSections, reportPages } from "../lib/sections";
 import Icon from "./Icon";
 import styles from "./QuickSearch.module.css";
 
 type Result = {
   title: string;
+  branch?: string;
   detail: string;
   href: string;
   kind: "Section" | "Page" | "Report" | "Project" | "Validator" | "Protocol";
@@ -14,6 +16,7 @@ type Result = {
 
 type SearchIndex = {
   schemaVersion: 1;
+  briefs?: Record<string, string>;
   decisions?: Omit<Result, "kind">[];
   branches?: Array<[repo: string, name: string, branch: string]>;
   nodes: Array<[repo: string, pq: number | null, layer: string]>;
@@ -140,13 +143,34 @@ export default function QuickSearch() {
   const [unavailable, setUnavailable] = useState(false);
   const [active, setActive] = useState(0);
 
-  const needle = normalise(query);
+  const match = lookup(query);
+  const scope = match.pkg ? query.trim() : match.query;
+  const needle = normalise(scope);
+  const owner = (item: Result) =>
+    item.title.toLowerCase() === match.slug.toLowerCase() &&
+    item.kind === "Report";
   const rank = (item: Result) =>
-    Number(!normalise(item.title).startsWith(needle)) +
-    Number(!normalise(item.title).includes(needle));
-  const terms = query.split(/\s+/).map(normalise).filter(Boolean);
+    owner(item)
+      ? -1
+      : Number(!normalise(item.title).startsWith(needle)) +
+        Number(!normalise(item.title).includes(needle));
+  const terms = scope.split(/\s+/).map(normalise).filter(Boolean);
   const results = (needle ? [...pages, ...sectionResults, ...remote] : pages)
     .filter((item) => {
+      if (match.url && !match.slug) return false;
+      if (owner(item)) return true;
+      // Raw branch names can look like repository slugs. Only match an
+      // indexed branch literally, never a branch from a pasted URL.
+      if (match.slug && !match.pkg)
+        return (
+          item.title.toLowerCase() === match.query ||
+          (!match.url && item.branch?.toLowerCase() === match.query)
+        );
+      if (scope.startsWith("@"))
+        return (
+          item.title.toLowerCase() === scope.toLowerCase() ||
+          item.title.toLowerCase().startsWith(scope.toLowerCase() + "@")
+        );
       if (!needle) return true;
       const text = normalise(item.title + item.detail);
       return (
@@ -193,7 +217,9 @@ export default function QuickSearch() {
         .filter(([, pq]) => pq !== null)
         .map(([repo, pq]) => ({
           title: repo,
-          detail: "PQ report · " + pq + "/100",
+          detail: ["PQ report · " + pq + "/100", data.briefs?.[repo]]
+            .filter(Boolean)
+            .join(" · "),
           kind: "Report" as const,
           href: "/repositories/" + repo.toLowerCase() + "/",
         }));
@@ -206,6 +232,7 @@ export default function QuickSearch() {
         })),
         ...(data.branches ?? []).map(([repo, name, branch]) => ({
           title: name + " · " + branch,
+          branch,
           detail: "Experimental ML-DSA-44 source · " + repo,
           kind: "Section" as const,
           href: "/interop/#branch-" + repo.replace("/", "_"),
@@ -357,6 +384,7 @@ export default function QuickSearch() {
           />
         </div>
         <p className={styles.hint} aria-live="polite">
+          {match.message && match.message + " "}
           {loading
             ? "Loading infrastructure index…"
             : unavailable
@@ -391,10 +419,31 @@ export default function QuickSearch() {
           ))}
           {!loading && !results.length && (
             <p className={styles.empty}>
-              No matches. Try a page name, project or SIMD number.
+              {match.url && !match.slug
+                ? "Check the address and try again."
+                : scope.startsWith("@")
+                  ? "No indexed package. Try its GitHub repository."
+                  : match.slug
+                    ? "Unlisted repository. Use the local check in Developers. Your search stays in this tab."
+                    : "No matches. Try a page name, project or SIMD number."}
             </p>
           )}
         </div>
+        {!loading &&
+          !unavailable &&
+          !results.length &&
+          match.slug &&
+          !match.pkg && (
+            <a
+              className={styles.hint}
+              href={
+                "/developers/?custom=1#local-check?repo=" +
+                encodeURIComponent(match.slug)
+              }
+            >
+              Check locally · Only the URL fragment carries this name
+            </a>
+          )}
       </dialog>
     </>
   );

@@ -4,12 +4,15 @@ import {
   type CSSProperties,
   type PointerEvent,
   useState,
+  useContext,
+  useRef,
   useEffect,
   useMemo,
 } from "react";
 import { checksFor, tierOf, tiers, type Summary } from "../lib/audit";
 import { reportPath } from "../lib/site";
 import { useOptionalProject } from "./Start";
+import { MapFilter } from "./MapFilter";
 import Icon from "./Icon";
 import styles from "./ReadinessMap.module.css";
 
@@ -46,13 +49,49 @@ function tilePosition(index: number) {
 }
 
 export default function ReadinessMap({ rows: all }: { rows: Summary[] }) {
-  const [layer, setLayer] = useState("overall");
+  const filter = useContext(MapFilter)!;
+  const { layer, selectLayer: setLayer } = filter;
+  const slider = useRef<HTMLDivElement>(null);
   const [repo, setRepo] = useState(all[0]?.repo ?? "");
   const project = useOptionalProject();
   const known = project?.known;
   useEffect(() => {
     if (known) setRepo(known);
   }, [known]);
+  useEffect(() => {
+    function reveal() {
+      const toggle = document.querySelector<HTMLInputElement>(
+        '[aria-controls="pq-map"]',
+      );
+      if (!toggle) return;
+      if (location.hash === "#pq-map") toggle.checked = true;
+      toggle.dataset.ready = "true";
+    }
+    reveal();
+    window.addEventListener("hashchange", reveal);
+    function restore() {
+      const saved = history.state?.mapRepo;
+      if (!all.some((row) => row.repo === saved)) return;
+      const state = { ...history.state };
+      delete state.mapRepo;
+      history.replaceState(state, "");
+      setRepo(saved);
+      const toggle = document.querySelector<HTMLInputElement>(
+        '[aria-controls="pq-map"]',
+      );
+      if (toggle) toggle.checked = true;
+      requestAnimationFrame(() => slider.current?.focus());
+    }
+    restore();
+    window.addEventListener("pageshow", restore);
+    return () => {
+      window.removeEventListener("pageshow", restore);
+      window.removeEventListener("hashchange", reveal);
+    };
+  }, [all]);
+  function remember() {
+    history.replaceState({ ...history.state, mapRepo: repo }, "");
+  }
   const [highlight, setHighlight] = useState<string>();
   const kind = all[0]?.kind ?? "pq";
   const isCon = kind === "constellation";
@@ -90,16 +129,44 @@ export default function ReadinessMap({ rows: all }: { rows: Summary[] }) {
     const rows = groups.flatMap((group) => group.items);
     return { rows, states: rows.map(stateOf), groups };
   }, [all, check, runtime, overall, isCon]);
-  if (!rows.length) return null;
   const index = Math.max(
     0,
     rows.findIndex((row) => row.repo === repo),
   );
+  const matches = filter.matches;
+  const tiles = useMemo(
+    () =>
+      rows.map((row, i) => (
+        <span
+          key={row.repo}
+          style={tilePosition(i)}
+          data-repo={row.repo}
+          data-state={states[i]}
+          data-side={i % 25 < 8 ? "left" : i % 25 > 16 ? "right" : "center"}
+          data-selected={i === index || undefined}
+          data-dim={
+            (highlight
+              ? highlight !== states[i]
+              : matches && !matches.has(row.repo)) || undefined
+          }
+          data-tip={
+            row.name +
+            " · " +
+            row.repo +
+            " · " +
+            labels[states[i]] +
+            (overall ? ` · ${row.score}/${row.max_score ?? 100}` : "")
+          }
+        />
+      )),
+    [rows, states, index, highlight, matches, overall],
+  );
+  if (!rows.length) return null;
   const selected = rows[index];
   const value =
     labels[states[index]] +
     (overall ? ` · ${selected.score}/${selected.max_score ?? 100}` : "");
-  const description = selected.name + " " + value;
+  const description = selected.name + " · " + selected.repo + " · " + value;
   const last = rows.length - 1;
   const step = (direction: number) =>
     setRepo(rows[Math.max(0, Math.min(last, index + direction))].repo);
@@ -122,12 +189,13 @@ export default function ReadinessMap({ rows: all }: { rows: Summary[] }) {
       <div className={styles.heading}>
         <div>
           <strong>Repository map</strong>
-          <span>{rows.length} projects · Select a tile</span>
+          <span>{rows.length} projects · Full index · Filter by legend</span>
         </div>
         <label className={styles.mode}>
           <span>Color by</span>
           <select
             aria-label="Color by"
+            disabled={!filter.ready}
             value={layer}
             onChange={(event) => setLayer(event.target.value)}
           >
@@ -144,8 +212,10 @@ export default function ReadinessMap({ rows: all }: { rows: Summary[] }) {
       <div className={styles.plot}>
         <div
           className={styles.mark}
+          ref={slider}
           role="slider"
-          tabIndex={0}
+          tabIndex={filter.ready ? 0 : -1}
+          aria-disabled={!filter.ready}
           aria-label="Repository"
           aria-valuemin={1}
           aria-valuemax={rows.length}
@@ -173,12 +243,19 @@ export default function ReadinessMap({ rows: all }: { rows: Summary[] }) {
           onKeyDown={(event) => {
             if (event.key === "Enter") {
               event.preventDefault();
+              remember();
               location.assign(
                 reportPath(selected.repo) + (isCon ? "#constellation" : ""),
               );
               return;
             }
             switch (event.key) {
+              case "PageDown":
+                step(25);
+                break;
+              case "PageUp":
+                step(-25);
+                break;
               case "Home":
                 setRepo(rows[0].repo);
                 break;
@@ -199,23 +276,7 @@ export default function ReadinessMap({ rows: all }: { rows: Summary[] }) {
             event.preventDefault();
           }}
         >
-          {rows.map((row, i) => (
-            <span
-              key={row.repo}
-              style={tilePosition(i)}
-              data-repo={row.repo}
-              data-state={states[i]}
-              data-side={i % 25 < 8 ? "left" : i % 25 > 16 ? "right" : "center"}
-              data-selected={i === index || undefined}
-              data-dim={(highlight && highlight !== states[i]) || undefined}
-              data-tip={
-                row.name +
-                " · " +
-                labels[states[i]] +
-                (overall ? ` · ${row.score}/${row.max_score ?? 100}` : "")
-              }
-            />
-          ))}
+          {tiles}
         </div>
         <dl className={styles.key}>
           {groups.map(({ state, items }) => (
@@ -232,7 +293,9 @@ export default function ReadinessMap({ rows: all }: { rows: Summary[] }) {
               <dt>
                 <button
                   type="button"
-                  disabled={!items.length}
+                  disabled={!items.length || !filter.ready}
+                  aria-pressed={filter.active === state}
+                  aria-controls="rows"
                   aria-label={
                     labels[state] +
                     ", " +
@@ -244,6 +307,7 @@ export default function ReadinessMap({ rows: all }: { rows: Summary[] }) {
                   onFocus={() => setHighlight(state)}
                   onBlur={() => setHighlight(undefined)}
                   onClick={() => {
+                    filter.toggle(state);
                     setRepo(items[0].repo);
                     setHighlight(undefined);
                   }}
@@ -256,6 +320,30 @@ export default function ReadinessMap({ rows: all }: { rows: Summary[] }) {
           ))}
         </dl>
       </div>
+      <div className={styles.filterBar}>
+        {filter.matches ? (
+          <>
+            <button
+              type="button"
+              onClick={() => {
+                location.hash = "repositories";
+                document.getElementById("repositories")?.focus();
+              }}
+            >
+              View {filter.matches.size} matches
+            </button>
+            <button type="button" onClick={filter.reset}>
+              Reset filters
+            </button>
+          </>
+        ) : (
+          <span>
+            {filter.ready
+              ? "Arrow keys move one tile. Page Up and Page Down move 25."
+              : "Static map · all reports are in the repository list."}
+          </span>
+        )}
+      </div>
       <div className={styles.readout} data-state={states[index]}>
         <div aria-live="polite" aria-atomic="true">
           <span id={mapId + "-hint"}>
@@ -264,9 +352,16 @@ export default function ReadinessMap({ rows: all }: { rows: Summary[] }) {
           <a
             href={reportPath(selected.repo) + (isCon ? "#constellation" : "")}
             data-state={states[index]}
+            onClick={(event) => {
+              if (!event.metaKey && !event.ctrlKey && !event.shiftKey)
+                remember();
+            }}
             title={"View report for " + selected.name}
           >
-            <b>{selected.name}</b>{" "}
+            <b>
+              {selected.name}
+              <small>{selected.repo}</small>
+            </b>{" "}
             <span>
               {value} <Icon path="M6 18 18 6M6 6h12v12" size={15} />
             </span>
@@ -275,6 +370,7 @@ export default function ReadinessMap({ rows: all }: { rows: Summary[] }) {
         {project && (
           <button
             className={styles.choose}
+            disabled={!filter.ready}
             type="button"
             aria-label={"Use " + selected.repo + " for checks"}
             title="Use this project for checks and CI"
@@ -293,7 +389,7 @@ export default function ReadinessMap({ rows: all }: { rows: Summary[] }) {
         <button
           type="button"
           aria-label="Previous repository"
-          disabled={index === 0}
+          disabled={!filter.ready || index === 0}
           onClick={() => step(-1)}
         >
           <Icon path="m15 6-6 6 6 6" size={20} />
@@ -301,7 +397,7 @@ export default function ReadinessMap({ rows: all }: { rows: Summary[] }) {
         <button
           type="button"
           aria-label="Next repository"
-          disabled={index === last}
+          disabled={!filter.ready || index === last}
           onClick={() => step(1)}
         >
           <Icon path="m9 6 6 6-6 6" size={20} />

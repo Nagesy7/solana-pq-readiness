@@ -17,6 +17,7 @@ export function cardVersion(read = (path: string) => readFileSync(path)) {
         .filter((name) => /\.tsx?$/.test(name))
         .map((name) => join(dir, name)),
     ),
+    "compat/c/probe.py",
     "pnpm-lock.yaml",
   ];
   const version = createHash("sha256");

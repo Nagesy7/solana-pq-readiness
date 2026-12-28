@@ -75,12 +75,21 @@ export function useRestoreResult(
     let frame = 0;
     function restore() {
       const url = new URL(location.href);
-      const repo = resultFrom(url);
-      if (!repo) return;
+      // The visible URL loses its transient marker on the first return. Keep
+      // only a validated public row on this entry for subsequent traversals.
+      const saved = history.state?.solpqRow;
+      const previous =
+        url.hash === "#repositories" &&
+        saved?.query === list.current?.dataset.query
+          ? saved
+          : undefined;
+      const repo = resultFrom(url) ?? previous?.repo;
+      if (typeof repo !== "string") return;
       const link = Array.from(
         list.current?.querySelectorAll<HTMLAnchorElement>(".report-link") ?? [],
       ).find((a) => a.pathname === reportPath(repo));
       const expanded =
+        previous?.full ||
         new URLSearchParams(url.hash.slice(1)).get("full") === "1";
       // React may defer rendering the expanded list past the next frame.
       // Keep the marker until this effect runs again after that commit.
@@ -89,7 +98,16 @@ export function useRestoreResult(
         return;
       }
       url.hash = "repositories";
-      history.replaceState(history.state, "", url);
+      history.replaceState(
+        {
+          ...history.state,
+          solpqRow: link
+            ? { repo, full, query: list.current?.dataset.query }
+            : undefined,
+        },
+        "",
+        url,
+      );
       const target = link ?? document.getElementById("repositories");
       frame = requestAnimationFrame(() => {
         target?.focus({ preventScroll: true });
@@ -119,7 +137,26 @@ function previousResults(
 ): { href: string; key?: string } | undefined {
   try {
     const entry = sessionStorage.getItem(returnKey);
-    if (!entry) return;
+    if (!entry) {
+      const previous = history.state?.solpqIndex;
+      if (
+        previous?.key &&
+        previous.key === previousKey() &&
+        previous.repo === repo
+      ) {
+        const url = new URL(previous.href, location.origin);
+        if (
+          url.origin === location.origin &&
+          ["/", "/constellation/"].includes(url.pathname) &&
+          resultFrom(url) === repo
+        )
+          return {
+            href: url.pathname + url.search + url.hash,
+            key: previous.key as string,
+          };
+      }
+      return;
+    }
     sessionStorage.removeItem(returnKey);
     const { expires, path, key } = JSON.parse(entry);
     if (
@@ -135,7 +172,13 @@ function previousResults(
       resultFrom(url) !== repo
     )
       return;
-    return { href: url.pathname + url.search + url.hash, key };
+    const href = url.pathname + url.search + url.hash;
+    if (key)
+      history.replaceState(
+        { ...history.state, solpqIndex: { href, key, repo } },
+        "",
+      );
+    return { href, key };
   } catch {
     return;
   }
@@ -143,37 +186,74 @@ function previousResults(
 
 export function ResultsBackLink({
   repo,
+  track,
   children,
 }: {
   repo: string;
+  track: "source" | "runtime";
   children: ReactNode;
 }) {
   const [results, setResults] = useState<ReturnType<typeof previousResults>>();
   useEffect(() => {
-    setResults(previousResults(repo));
+    const previous = previousResults(repo);
+    if (previous) setResults(previous);
   }, [repo]);
+  const [constellation, setConstellation] = useState(false);
+  useEffect(() => {
+    const sync = () => setConstellation(location.hash === "#constellation");
+    sync();
+    window.addEventListener("hashchange", sync);
+    return () => window.removeEventListener("hashchange", sync);
+  }, []);
+  const trackUrl = new URL(results?.href ?? "/", "https://solpq.xyz");
+  const sameIndex = trackUrl.pathname === "/" && !!results;
+  const params = sameIndex ? trackUrl.searchParams : new URLSearchParams();
+  params.set("track", track);
   return (
-    <a
-      href={results?.href || "/#repositories"}
-      onClick={(event) => {
-        if (
-          results?.key &&
-          plainClick(event) &&
-          previousKey() === results.key
-        ) {
-          event.preventDefault();
-          history.back();
+    <>
+      <a
+        href={
+          results?.href ||
+          (constellation ? "/constellation/#repositories" : "/#repositories")
         }
-      }}
-    >
-      {results ? (
-        <>
-          <span aria-hidden="true">←&nbsp;</span>Back to results
-        </>
-      ) : (
-        children
-      )}
-    </a>
+        onClick={(event) => {
+          if (
+            results?.key &&
+            plainClick(event) &&
+            previousKey() === results.key
+          ) {
+            event.preventDefault();
+            history.back();
+          }
+        }}
+      >
+        {results ? (
+          <>
+            <span aria-hidden="true">←&nbsp;</span>Back to results
+          </>
+        ) : constellation ? (
+          "Constellation repositories"
+        ) : (
+          children
+        )}
+      </a>
+      <span className="report-sep" aria-hidden="true">
+        /
+      </span>
+      <a
+        className="report-track-link"
+        data-track={track}
+        href={
+          "/?" +
+          params.toString() +
+          (sameIndex ? trackUrl.hash : "#repositories")
+        }
+      >
+        {track === "source"
+          ? "Track 2: Programs & tools"
+          : "Track 1: Transaction-handling"}
+      </a>
+    </>
   );
 }
 

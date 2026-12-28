@@ -386,6 +386,7 @@ export type Summary = Pick<
   | "max_score"
   | "no_client"
 > & {
+  brief?: string;
   statuses: string[];
   kind?: IndexKind;
   untested_label?: string;

@@ -150,7 +150,12 @@ export function Evidence({
           </a>
         </div>
       </div>
-      {repo.source_note && <p className="check-summary">{repo.source_note}</p>}
+      {repo.source_note && (
+        <p className="check-summary">
+          Archived scanner note · {repo.source_note} The response alone does not
+          establish why the host was unavailable.
+        </p>
+      )}
       {kind === "pq" && (
         <dl className="support check-summary">
           {supportColumns.map(({ key, column }) => {
@@ -274,7 +279,7 @@ export function Evidence({
               ))}
               <details>
                 <summary>V2 results by transaction size</summary>
-                <ul>
+                <ul id={nextStepsId ? "fixture-results" : undefined}>
                   {repo.runtime_evidence.outcomes.map((item) => (
                     <li key={item.transaction}>
                       {item.bytes.toLocaleString("en-US")} B ·{" "}

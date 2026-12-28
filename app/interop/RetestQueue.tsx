@@ -7,6 +7,8 @@ export default function RetestQueue() {
   const projects = new Set(
     retestQueue.flatMap((r) => r.projects.map((p) => p.repo)),
   );
+  const memberships = retestQueue.flatMap((r) => r.projects);
+  const revisions = new Set(memberships.map((p) => p.repo + "@" + p.commit));
   return (
     <section className={s.block} id="retest-queue">
       <div className={s.head}>
@@ -16,7 +18,10 @@ export default function RetestQueue() {
       <p>
         {projects.size} projects list {retestCoverage.total} Kit or web3.js
         versions. The queue ranks versions by project count. A lockfile can
-        include several versions. Confirm which one the application imports.
+        include several versions. Confirm which one the application imports. The{" "}
+        {memberships.length} project and version pairs cover {revisions.size}{" "}
+        distinct repository revisions. A reviewed SDK still needs an application
+        test.
       </p>
       <div className={s.coverage}>
         <strong>

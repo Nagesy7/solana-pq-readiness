@@ -24,6 +24,11 @@ export default function Page() {
       }}
     >
       <ReadinessStrip focus="network" />
+      <p className="index-notice">
+        A merged proposal records a design decision. Check the{" "}
+        <a href="/sync/#protocol-map">protocol map</a> for implementation and
+        cluster activation before planning a rollout.
+      </p>
       <Roadmap />
     </ReportPage>
   );

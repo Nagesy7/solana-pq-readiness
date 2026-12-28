@@ -7,6 +7,7 @@ import { follows } from "./watch";
 import { revision } from "../../lib/pulseHistory";
 import s from "./pulse.module.css";
 const categories = [
+  "network",
   "all",
   "readiness",
   "interop",
@@ -15,6 +16,7 @@ const categories = [
   "project",
 ] as const;
 const labels = {
+  network: "Network & readiness",
   all: "All",
   readiness: "Readiness",
   interop: "Interop",
@@ -50,7 +52,14 @@ export default function Timeline({
     function read() {
       const params = new URLSearchParams(location.search);
       setCategory(
-        categories.find((k) => k === params.get("category")) ?? "all",
+        categories.find((k) => k === params.get("category")) ??
+          (params.has("q") ||
+          params.has("watch") ||
+          params.has("archive") ||
+          params.has("subject") ||
+          location.hash.startsWith("#update-")
+            ? "all"
+            : "network"),
       );
       setQ(params.get("q") ?? "");
       const hash = location.hash.slice(1);
@@ -103,8 +112,7 @@ export default function Timeline({
     else url.searchParams.delete("watch");
     if (past) url.searchParams.set("archive", "1");
     else url.searchParams.delete("archive");
-    if (key === "all") url.searchParams.delete("category");
-    else url.searchParams.set("category", key);
+    url.searchParams.set("category", key);
     if (query) url.searchParams.set("q", query);
     else url.searchParams.delete("q");
     if (url.href !== location.href) {
@@ -119,7 +127,10 @@ export default function Timeline({
   const found = rows.filter(
     (e) =>
       (!watching || follows(e, watch.prefs.subjects)) &&
-      (category === "all" || category === e.category) &&
+      (category === "all" ||
+        (category === "network"
+          ? e.category !== "project"
+          : category === e.category)) &&
       [
         e.title,
         e.retests?.map((r) => r.version).join(" "),
@@ -134,6 +145,7 @@ export default function Timeline({
         .toLowerCase()
         .includes(term),
   );
+  const days = found.map((event) => event.at.slice(0, 10)).sort();
   const fragment = (e: PulseEvent) =>
     e.id.split("#")[1] + (archive ? "-" + Date.parse(e.at) : "");
   useEffect(() => {
@@ -163,7 +175,18 @@ export default function Timeline({
               aria-pressed={category === k}
               onClick={() => change(k, q)}
             >
-              {labels[k]}
+              <span>{labels[k]}</span>
+              <small aria-hidden="true">
+                {archive && !saved
+                  ? "…"
+                  : rows.filter(
+                      (e) =>
+                        k === "all" ||
+                        (k === "network"
+                          ? e.category !== "project"
+                          : k === e.category),
+                    ).length}
+              </small>
             </button>
           ))}
         </div>
@@ -269,6 +292,13 @@ export default function Timeline({
       <div className={s.count}>
         <span role="status">
           {found.length} of {rows.length} updates · UTC
+          {days.length > 0 && (
+            <>
+              {" "}
+              · {archive ? "Archive" : "Feed"} · {days[0]}
+              {days[0] !== days.at(-1) && " to " + days.at(-1)}
+            </>
+          )}
         </span>
         {(watching || category !== "all" || q) && (
           <button onClick={() => change("all", "", false, false)}>
@@ -312,6 +342,17 @@ export default function Timeline({
                 <time dateTime={e.at}>{e.at.slice(11, 16)}</time>
               </a>
               <span>{labels[e.category]}</span>
+              <small>
+                {
+                  {
+                    project: "Merged",
+                    readiness: "Snapshot",
+                    interop: "Tested",
+                    protocol: "PR updated",
+                    validators: "Released",
+                  }[e.category]
+                }
+              </small>
             </div>
             <div>
               <h4>{e.title}</h4>

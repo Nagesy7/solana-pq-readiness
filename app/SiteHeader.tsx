@@ -18,6 +18,9 @@ const primary: ReportPath[] = [
   "/research/",
   "/pulse/",
   "/developers/",
+  "/roadmap/",
+  "/ecosystem/",
+  "/transactions/",
 ];
 const symbols = {
   Readiness: "M3 19V9m6 10V4m6 15v-7m6 7V6",
@@ -38,6 +41,9 @@ function pageLinks(
   if (page === "report")
     return {
       "Post-quantum checks": "#content",
+      "PQ evidence": "#pq-evidence",
+      "Next steps": "#next-steps",
+      "What changed": "#changes",
       ...(hasConstellation ? { "Constellation checks": "#constellation" } : {}),
       "PQ scoring rules": "/#scoring",
       "PQ repositories": "/#repositories",
@@ -132,6 +138,10 @@ export default function SiteHeader({
           {reports.map((path) => (
             <a
               key={path}
+              data-extra={
+                ["/roadmap/", "/ecosystem/", "/transactions/"].includes(path) ||
+                undefined
+              }
               data-core={
                 ["/sync/", "/interop/", "/developers/"].includes(path) ||
                 undefined

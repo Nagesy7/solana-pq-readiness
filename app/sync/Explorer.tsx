@@ -113,7 +113,8 @@ export default function Explorer({
           </a>{" "}
           → <a href="/data.json">{stamp(feed.generatedAt)}</a> UTC. These
           snapshots track commits and test results. A retest can leave the
-          outcome unchanged.
+          outcome unchanged. The baseline has no comparable score or rubric
+          history. <a href="/pulse/#pulse-changes">Follow changes in Pulse</a>.
         </p>
         <div className={s.stats}>
           <div>

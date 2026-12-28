@@ -23,6 +23,9 @@ export default function ResearchSupport() {
           </li>
         ))}
       </ul>
+      <a className={s.details} href="#scoring">
+        Method and corrections
+      </a>
       <a className={s.details} href="/research/#data-providers">
         Support details <Icon size={15} path="M4 12h16m-6-6 6 6-6 6" />
       </a>
