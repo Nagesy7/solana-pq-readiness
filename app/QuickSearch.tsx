@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { readResource } from "../lib/readResource";
+import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import { lookup } from "../lib/repository";
 import { indexSections, reportPages } from "../lib/sections";
 import Icon from "./Icon";
@@ -130,19 +131,7 @@ sectionResults.push(
   ),
 );
 
-export default function QuickSearch() {
-  const dialog = useRef<HTMLDialogElement>(null);
-  const localTarget = useRef<HTMLElement | null>(null);
-  const field = useRef<HTMLInputElement>(null);
-  const trigger = useRef<HTMLButtonElement>(null);
-  const [shortcutLabel, setShortcutLabel] = useState("⌘ K");
-  const [ready, setReady] = useState(false);
-  const [query, setQuery] = useState("");
-  const [remote, setRemote] = useState<Result[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [unavailable, setUnavailable] = useState(false);
-  const [active, setActive] = useState(0);
-
+function search(query: string, remote: Result[]) {
   const match = lookup(query);
   const scope = match.pkg ? query.trim() : match.query;
   const needle = normalise(scope);
@@ -180,7 +169,108 @@ export default function QuickSearch() {
     .sort((a, b) => rank(a) - rank(b))
     .slice(0, 12);
 
-  const open = async () => {
+  return { match, scope, results };
+}
+
+async function loadIndex(signal: AbortSignal): Promise<Result[]> {
+  const data = await readResource<SearchIndex>(
+    "/search.json",
+    (res) => res.json(),
+    signal,
+  );
+  if (data.schemaVersion !== 1 || !data.nodes?.length)
+    throw new Error("Missing index");
+  const projectResults = data.nodes.map(([repo, pq, layer]) => ({
+    title: repo,
+    detail: `${layer}${pq === null ? " · unscored source" : ` · PQ ${pq}/100`}`,
+    href: `/sync/?project=${encodeURIComponent(repo)}#infrastructure`,
+    kind: "Project" as const,
+  }));
+  const validatorResults = data.validators.map(([repo, names]) => ({
+    title: names.join(" / "),
+    detail: repo,
+    href: `/sync/?client=${encodeURIComponent(repo)}#validator-upgrades`,
+    kind: "Validator" as const,
+  }));
+  const protocolResults = data.gates.map(([id, title, status]) => ({
+    title: `SIMD-${id} · ${title ?? "Protocol reference"}`,
+    detail: status ?? "Status not recorded",
+    href: `/sync/?simd=${id}#protocol-map`,
+    kind: "Protocol" as const,
+  }));
+  const reports = data.nodes
+    .filter(([, pq]) => pq !== null)
+    .map(([repo, pq]) => ({
+      title: repo,
+      detail: ["PQ report · " + pq + "/100", data.briefs?.[repo]]
+        .filter(Boolean)
+        .join(" · "),
+      kind: "Report" as const,
+      href: "/repositories/" + repo.toLowerCase() + "/",
+    }));
+  return [
+    // A branch name may contain a SIMD number. Prefer the protocol on ties.
+    ...protocolResults,
+    ...(data.decisions ?? []).map((item) => ({
+      ...item,
+      kind: "Section" as const,
+    })),
+    ...(data.branches ?? []).map(([repo, name, branch]) => ({
+      title: name + " · " + branch,
+      branch,
+      detail: "Experimental ML-DSA-44 source · " + repo,
+      kind: "Section" as const,
+      href: "/interop/#branch-" + repo.replace("/", "_"),
+    })),
+    ...validatorResults,
+    ...projectResults,
+    ...reports,
+  ];
+}
+
+export default function QuickSearch() {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const localTarget = useRef<HTMLElement | null>(null);
+  const field = useRef<HTMLInputElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const [shortcutLabel, setShortcutLabel] = useState("⌘ K");
+  const [ready, setReady] = useState(false);
+  const [query, setQuery] = useState("");
+  const [index, setIndex] = useState<
+    "idle" | "loading" | "unavailable" | Result[]
+  >("idle");
+  const [active, setActive] = useState(0);
+  const loading = index === "loading";
+  const unavailable = index === "unavailable";
+  // Leave the closed dialog out of the initial results render on every page.
+  const { match, scope, results } = useMemo(
+    () =>
+      index === "idle"
+        ? { match: lookup(""), scope: "", results: [] }
+        : search(query, Array.isArray(index) ? index : []),
+    [query, index],
+  );
+
+  useEffect(() => {
+    if (!loading) return;
+    const controller = new AbortController();
+    loadIndex(controller.signal).then(
+      (items) => {
+        if (!controller.signal.aborted) setIndex(items);
+      },
+      () => {
+        if (!controller.signal.aborted) setIndex("unavailable");
+      },
+    );
+    return () => controller.abort();
+  }, [loading]);
+
+  function retry() {
+    setIndex("loading");
+    field.current?.focus();
+  }
+
+  const open = () => {
     document.getElementById("sections")?.hidePopover?.();
     if (!dialog.current?.open) dialog.current?.showModal();
     if (dialog.current) dialog.current.scrollTop = 0;
@@ -188,64 +278,7 @@ export default function QuickSearch() {
     setQuery("");
     setActive(0);
     requestAnimationFrame(() => field.current?.focus());
-    if (remote.length || loading) return;
-    setLoading(true);
-    setUnavailable(false);
-    try {
-      const response = await fetch("/search.json");
-      if (!response.ok) throw new Error("Unavailable");
-      const data = (await response.json()) as SearchIndex;
-      const projectResults = data.nodes.map(([repo, pq, layer]) => ({
-        title: repo,
-        detail: `${layer}${pq === null ? " · unscored source" : ` · PQ ${pq}/100`}`,
-        href: `/sync/?project=${encodeURIComponent(repo)}#infrastructure`,
-        kind: "Project" as const,
-      }));
-      const validatorResults = data.validators.map(([repo, names]) => ({
-        title: names.join(" / "),
-        detail: repo,
-        href: `/sync/?client=${encodeURIComponent(repo)}#validator-upgrades`,
-        kind: "Validator" as const,
-      }));
-      const protocolResults = data.gates.map(([id, title, status]) => ({
-        title: `SIMD-${id} · ${title ?? "Protocol reference"}`,
-        detail: status ?? "Status not recorded",
-        href: `/sync/?simd=${id}#protocol-map`,
-        kind: "Protocol" as const,
-      }));
-      const reports = data.nodes
-        .filter(([, pq]) => pq !== null)
-        .map(([repo, pq]) => ({
-          title: repo,
-          detail: ["PQ report · " + pq + "/100", data.briefs?.[repo]]
-            .filter(Boolean)
-            .join(" · "),
-          kind: "Report" as const,
-          href: "/repositories/" + repo.toLowerCase() + "/",
-        }));
-      setRemote([
-        // A branch name may contain a SIMD number. Prefer the protocol on ties.
-        ...protocolResults,
-        ...(data.decisions ?? []).map((item) => ({
-          ...item,
-          kind: "Section" as const,
-        })),
-        ...(data.branches ?? []).map(([repo, name, branch]) => ({
-          title: name + " · " + branch,
-          branch,
-          detail: "Experimental ML-DSA-44 source · " + repo,
-          kind: "Section" as const,
-          href: "/interop/#branch-" + repo.replace("/", "_"),
-        })),
-        ...validatorResults,
-        ...projectResults,
-        ...reports,
-      ]);
-    } catch {
-      setUnavailable(true);
-    } finally {
-      setLoading(false);
-    }
+    if (!Array.isArray(index)) setIndex("loading");
   };
 
   useEffect(() => {
@@ -309,6 +342,8 @@ export default function QuickSearch() {
         className={styles.dialog}
         aria-labelledby="search-title"
         onClose={() => {
+          if (dialog.current?.open) return;
+          if (!Array.isArray(index)) setIndex("idle");
           const target = localTarget.current;
           localTarget.current = null;
           if (!target) {
@@ -391,11 +426,17 @@ export default function QuickSearch() {
               ? "Infrastructure unavailable. Search pages and sections."
               : `${results.length} results · ↑ ↓ to move · Enter to open`}
         </p>
+        {unavailable && (
+          <button type="button" className={styles.retry} onClick={retry}>
+            Retry search
+          </button>
+        )}
         <div
           className={styles.results}
           id="quick-list"
           role="listbox"
           aria-label="Search results"
+          aria-busy={loading}
         >
           {results.map((item, index) => (
             <button
@@ -417,7 +458,7 @@ export default function QuickSearch() {
               <Icon path="m5 12h14m-6-6 6 6-6 6" />
             </button>
           ))}
-          {!loading && !results.length && (
+          {Array.isArray(index) && !results.length && (
             <p className={styles.empty}>
               {match.url && !match.slug
                 ? "Check the address and try again."
@@ -429,8 +470,7 @@ export default function QuickSearch() {
             </p>
           )}
         </div>
-        {!loading &&
-          !unavailable &&
+        {Array.isArray(index) &&
           !results.length &&
           match.slug &&
           !match.pkg && (

@@ -1,3 +1,4 @@
+import { readResource } from "../../lib/readResource";
 import { useEffect, useState } from "react";
 import type { PulseEvent } from "../../lib/pulse";
 import type { Archive } from "../../lib/pulseHistory";
@@ -5,6 +6,7 @@ import { source } from "../../lib/site";
 
 export function useArchive(enabled: boolean) {
   const [saved, setSaved] = useState<PulseEvent[]>();
+  const [attempt, setAttempt] = useState(0);
   const [failed, setFailed] = useState(false);
   useEffect(() => {
     if (!enabled || saved) return;
@@ -12,11 +14,11 @@ export function useArchive(enabled: boolean) {
     setFailed(false);
     async function fetchHistory() {
       try {
-        const response = await fetch("/pulse-history.json", {
-          signal: controller.signal,
-        });
-        if (!response.ok) throw Error();
-        const data: Archive = await response.json();
+        const data = await readResource<Archive>(
+          "/pulse-history.json",
+          (res) => res.json(),
+          controller.signal,
+        );
         if (data.schemaVersion !== 1) throw Error();
         const rows = data.events.map((e) => {
           const file = {
@@ -47,6 +49,6 @@ export function useArchive(enabled: boolean) {
     }
     void fetchHistory();
     return () => controller.abort();
-  }, [enabled, saved]);
-  return { saved, failed };
+  }, [enabled, saved, attempt]);
+  return { saved, failed, retry: () => setAttempt((n) => n + 1) };
 }

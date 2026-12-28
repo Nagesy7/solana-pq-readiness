@@ -1,4 +1,5 @@
 "use client";
+import { readResource } from "../../lib/readResource";
 import { useState } from "react";
 import styles from "./CompareSlots.module.css";
 
@@ -20,9 +21,12 @@ export function CompareSlots({
     setStatus("Comparing slots…");
     try {
       const other = slots(await file.text());
-      const res = await fetch(url);
-      if (!res.ok) throw Error("Could not load the reference CSV.");
-      const reference = slots(await res.text());
+      const csv = await readResource(url, (res) => res.text()).catch(() => {
+        throw new Error(
+          "Could not load the reference CSV. Select your file again to retry.",
+        );
+      });
+      const reference = slots(csv);
       let shared = 0,
         different = 0;
       const examples: number[] = [];

@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  cloneElement,
   type CSSProperties,
   type PointerEvent,
   useState,
@@ -143,7 +144,6 @@ export default function ReadinessMap({ rows: all }: { rows: Summary[] }) {
           data-repo={row.repo}
           data-state={states[i]}
           data-side={i % 25 < 8 ? "left" : i % 25 > 16 ? "right" : "center"}
-          data-selected={i === index || undefined}
           data-dim={
             (highlight
               ? highlight !== states[i]
@@ -159,9 +159,12 @@ export default function ReadinessMap({ rows: all }: { rows: Summary[] }) {
           }
         />
       )),
-    [rows, states, index, highlight, matches, overall],
+    [rows, states, highlight, matches, overall],
   );
   if (!rows.length) return null;
+  // Reuse unchanged elements while the slider moves through the layer.
+  const visibleTiles = tiles.slice();
+  visibleTiles[index] = cloneElement(tiles[index], { "data-selected": true });
   const selected = rows[index];
   const value =
     labels[states[index]] +
@@ -276,7 +279,7 @@ export default function ReadinessMap({ rows: all }: { rows: Summary[] }) {
             event.preventDefault();
           }}
         >
-          {tiles}
+          {visibleTiles}
         </div>
         <dl className={styles.key}>
           {groups.map(({ state, items }) => (
