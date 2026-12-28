@@ -1,26 +1,26 @@
 # Solana Post-Quantum Readiness Audit Summary
 
-- **Audit Date:** Dec 26, 2026 (Solana Edgenet `5.0.0-alpha.2` baseline)
-- **Repositories Audited:** 250
-- **Transaction-Handling Average:** 28.5 / 100 (star-weighted 27.8 / 100) over 115 tested reader repositories
-- **Programs & Tools (Source-Only Track):** 85 repositories, 76.4 / 100 avg, 56 source-clean, 2 PQ-native at 100/100
-- **Readiness:** BROAD (0), MODERATE (2), LIMITED (98), MINIMAL (15), SOURCE CHECKS ONLY (135)
+- **Audit Date:** Dec 28, 2026 (Solana Edgenet `5.0.0-alpha.2` baseline)
+- **Repositories Audited:** 263
+- **Transaction-Handling Average:** 28.3 / 100 (star-weighted 27.8 / 100) over 117 tested reader repositories
+- **Programs & Tools (Source-Only Track):** 86 repositories, 76.4 / 100 avg, 57 source-clean, 2 PQ-native at 100/100
+- **Readiness:** BROAD (0), MODERATE (2), LIMITED (99), MINIMAL (16), SOURCE CHECKS ONLY (146)
 
 ## Failure Rates Across the 5 Checks
 
 | Check | FAIL | PARTIAL | PASS | Fail % | Non-Pass % |
 |---|---:|---:|---:|---:|---:|
-| Off-Curve ML-DSA-44 ATA/PDA | 4 | 21 | 225 | 1.6% | 10.0% |
-| Transaction size limits (1,232 B and 4,096 B) | 32 | 29 | 189 | 12.8% | 24.4% |
-| Ed25519 vs PQ Crypto Coupling | 49 | 198 | 3 | 19.6% | 98.8% |
-| ComputeBudget vs TxV2 Header Config | 50 | 8 | 192 | 20.0% | 23.2% |
-| Web3.js v2+ / Kit / ML-DSA Readiness | 34 | 81 | 135 | 13.6% | 46.0% |
+| Off-Curve ML-DSA-44 ATA/PDA | 4 | 25 | 234 | 1.5% | 11.0% |
+| Transaction size limits (1,232 B and 4,096 B) | 33 | 29 | 201 | 12.5% | 23.6% |
+| Ed25519 vs PQ Crypto Coupling | 49 | 211 | 3 | 18.6% | 98.9% |
+| ComputeBudget vs TxV2 Header Config | 54 | 8 | 201 | 20.5% | 23.6% |
+| Web3.js v2+ / Kit / ML-DSA Readiness | 43 | 82 | 138 | 16.3% | 47.5% |
 
 ## V2 parser results
 
 Track 1 (transaction-handling repositories: validators, wallets, SDKs, explorers, indexers, and tx-lifecycle repos) scores 50 points from static source checks (10/5/0), 20 points for passing every valid V2 8 KiB fixture on the newest stable build, 10 points for passing 12 KiB wire probes without an 8 KiB cap (requires a V2 pass), and 20 points for verified end-to-end post-quantum signing and verification tests. A build that reads no V2 fixtures scores at most 30 overall, and so does a project whose transaction library reads none. Track 2 (on-chain programs, IDLs, and frameworks with no wire reader) scores its five applicable source checks out of 100 (20/10/0), caps at 60/100 on any breakage FAIL (off_curve, wire_limit, or crypto_assumptions), receives grade SOURCE, and is excluded from the transaction-handling average.
 
-2 passed, 0 partial, 50 failed and 198 without a comparable test.
+2 passed, 0 partial, 50 failed and 211 without a comparable test.
 
 - Solana Explorer (Solana Explorer parsers c3a7400e) passed 4/4 fixtures.
 - Agave Edgenet (PQ Baseline) (agave-transaction-view c166a83a) passed 4/4 fixtures.
@@ -91,8 +91,11 @@ Track 1 (transaction-handling repositories: validators, wallets, SDKs, explorers
 | Kit Plugins | `anza-xyz/kit-plugins` (`2a165a9a`) | Core SDKs & Frameworks | Tx-handling | 28 | **45/100** | SOURCE | 45/50 | 0 | 0 | 0 | UNTESTED | PASS | PASS | PARTIAL | PASS | PASS |
 | Substreams Solana | `streamingfast/substreams-solana` (`f000294c`) | Wallets, Infra & Core Baseline | Tx-handling | 19 | **45/100** | SOURCE | 45/50 | 0 | 0 | 0 | UNTESTED | PASS | PASS | PARTIAL | PASS | PASS |
 | bloXroute Solana Gateway | `bloXroute-Labs/solana-gateway` (`6768347d`) | Wallets, Infra & Core Baseline | Tx-handling | 15 | **45/100** | SOURCE | 45/50 | 0 | 0 | 0 | UNTESTED | PASS | PASS | PARTIAL | PASS | PASS |
+| Meteora DBC Go | `MeteoraAg/dbc-go` (`e37ee48a`) | DEXs & Aggregators | Tx-handling | 15 | **45/100** | SOURCE | 45/50 | 0 | 0 | 0 | UNTESTED | PASS | PASS | PARTIAL | PASS | PASS |
 | Yellowstone Whirligig Client | `rpcpool/yellowstone-whirligig-client` (`3c0f6df9`) | Wallets, Infra & Core Baseline | Tx-handling | 12 | **45/100** | SOURCE | 45/50 | 0 | 0 | 0 | UNTESTED | PASS | PASS | PARTIAL | PASS | PASS |
 | Anza SVM | `anza-xyz/svm` (`11d56df5`) | Validators & Runtime | Tx-handling | 9 | **45/100** | SOURCE | 45/50 | 0 | 0 | 0 | UNTESTED | PASS | PASS | PARTIAL | PASS | PASS |
+| Meteora DAMM v2 Go | `MeteoraAg/damm-v2-go` (`d678affe`) | DEXs & Aggregators | Tx-handling | 9 | **45/100** | SOURCE | 45/50 | 0 | 0 | 0 | UNTESTED | PASS | PASS | PARTIAL | PASS | PASS |
+| Meteora DLMM Pro SDK | `MeteoraAg/dlmm-pro-sdk` (`75625229`) | DEXs & Aggregators | Tx-handling | 3 | **45/100** | SOURCE | 45/50 | 0 | 0 | 0 | UNTESTED | PASS | PASS | PARTIAL | PASS | PASS |
 | Solana Wallet Adapter | `anza-xyz/wallet-adapter` (`36634161`) | Core SDKs & Frameworks | Tx-handling | 2,037 | **40/100** | SOURCE | 40/50 | 0 | 0 | 0 | UNTESTED | PASS | PASS | PARTIAL | PASS | PARTIAL |
 | SQD Solana SDK | `subsquid/squid-sdk` (`3e2f053a`) | Wallets, Infra & Core Baseline | Tx-handling | 1,346 | **40/100** | SOURCE | 40/50 | 0 | 0 | 0 | UNTESTED | PASS | PASS | PARTIAL | PASS | PARTIAL |
 | Magic Solana Extension | `magiclabs/magic-js` (`cd41433d`) | Wallets, Infra & Core Baseline | Tx-handling | 475 | **40/100** | SOURCE | 40/50 | 0 | 0 | 0 | UNTESTED | PASS | PASS | PARTIAL | PASS | PARTIAL |
@@ -112,12 +115,15 @@ Track 1 (transaction-handling repositories: validators, wallets, SDKs, explorers
 | Metaboss | `samuelvanderwaal/metaboss` (`923db032`) | Core SDKs & Frameworks | Tx-handling | 715 | **35/100** | SOURCE | 35/50 | 0 | 0 | 0 | UNTESTED | PASS | PASS | PARTIAL | FAIL | PASS |
 | Meteora DLMM SDK | `MeteoraAg/dlmm-sdk` (`60a7606d`) | DEXs & Aggregators | Tx-handling | 316 | **35/100** | SOURCE | 35/50 | 0 | 0 | 0 | UNTESTED | PASS | PASS | PARTIAL | FAIL | PASS |
 | Kamino Lend SDK | `Kamino-Finance/klend-sdk` (`6a26d6f1`) | Perps, Lending & Staking | Tx-handling | 60 | **35/100** | SOURCE | 35/50 | 0 | 0 | 0 | UNTESTED | PASS | PASS | PARTIAL | FAIL | PASS |
+| Meteora Vault SDK | `MeteoraAg/vault-sdk` (`39687df7`) | DEXs & Aggregators | Tx-handling | 35 | **35/100** | SOURCE | 35/50 | 0 | 0 | 0 | UNTESTED | PASS | PASS | PARTIAL | PASS | FAIL |
 | Kamino Farms SDK | `Kamino-Finance/farms-sdk` (`cbfc6677`) | Perps, Lending & Staking | Tx-handling | 5 | **35/100** | SOURCE | 35/50 | 0 | 0 | 0 | UNTESTED | PASS | PASS | PARTIAL | FAIL | PASS |
 | Governance SDK | `Mythic-Project/governance-sdk` (`7a36450c`) | Multisigs, Oracles & Bridges | Tx-handling | 5 | **35/100** | SOURCE | 35/50 | 0 | 0 | 0 | UNTESTED | PASS | PASS | PARTIAL | PASS | FAIL |
+| Meteora Dynamic Fee Sharing SDK | `MeteoraAg/dynamic-fee-sharing-sdk` (`e9439406`) | DEXs & Aggregators | Tx-handling | 3 | **35/100** | SOURCE | 35/50 | 0 | 0 | 0 | UNTESTED | PASS | PASS | PARTIAL | PASS | FAIL |
 | Orca Transaction Sender | `orca-so/tx-sender` (`0ec3c1ab`) | DEXs & Aggregators | Tx-handling | 3 | **35/100** | SOURCE | 35/50 | 0 | 0 | 0 | UNTESTED | PASS | PASS | PARTIAL | FAIL | PASS |
 | Seeker Connect | `solana-mobile/seeker-connect` (`86cce47a`) | Wallets, Infra & Core Baseline | Tx-handling | 3 | **35/100** | SOURCE | 35/50 | 0 | 0 | 0 | UNTESTED | PASS | PASS | FAIL | PASS | PARTIAL |
 | Nozomi QUIC Client | `temporalxyz/nozomi-quic-client` (`a3a8c37e`) | Wallets, Infra & Core Baseline | Tx-handling | 2 | **35/100** | SOURCE | 35/50 | 0 | 0 | 0 | UNTESTED | PASS | FAIL | PARTIAL | PASS | PASS |
 | Kamino Limit Orders SDK | `Kamino-Finance/limo-sdk` (`a88fb0f0`) | DEXs & Aggregators | Tx-handling | 1 | **35/100** | SOURCE | 35/50 | 0 | 0 | 0 | UNTESTED | PASS | PASS | PARTIAL | FAIL | PASS |
+| Meteora Liquidity Distributor SDK | `MeteoraAg/liquidity-distributor-sdk` (`5d3bc65f`) | DEXs & Aggregators | Tx-handling | 0 | **35/100** | SOURCE | 35/50 | 0 | 0 | 0 | UNTESTED | PASS | PASS | PARTIAL | PASS | FAIL |
 | x402 Solana Payments | `x402-foundation/x402` (`dcd6d4f6`) | Wallets, Infra & Core Baseline | Tx-handling | 6,887 | **30/100** | LIMITED | 35/50 | 0 | 0 | 0 | FAILED | PASS | PARTIAL | FAIL | PASS | PASS |
 | Anchor Framework | `solana-foundation/anchor` (`bcc23b3d`) | Core SDKs & Frameworks | Tx-handling | 5,178 | **30/100** | LIMITED | 35/50 | 0 | 0 | 0 | UNTESTED | PASS | PASS | PARTIAL | PASS | FAIL |
 | Trust Wallet Core | `trustwallet/wallet-core` (`71059267`) | Wallets, Infra & Core Baseline | Tx-handling | 3,607 | **30/100** | LIMITED | 45/50 | 0 | 0 | 0 | FAILED | PASS | PASS | PARTIAL | PASS | PASS |
@@ -210,18 +216,22 @@ Track 1 (transaction-handling repositories: validators, wallets, SDKs, explorers
 | FireBAM | `jito-foundation/firebam` (`d6879384`) | Validators & Runtime | Tx-handling | 5 | **30/100** | LIMITED | 35/50 | 0 | 0 | 0 | FAILED | PASS | PARTIAL | PARTIAL | PASS | PARTIAL |
 | Privy Node SDK | `privy-io/node-sdk` (`b7392fac`) | Wallets, Infra & Core Baseline | Tx-handling | 4 | **30/100** | LIMITED | 45/50 | 0 | 0 | 0 | UNTESTED | PASS | PASS | PARTIAL | PASS | PASS |
 | JupUSD Program | `jup-ag/jupusd-program` (`d3c5d079`) | Perps, Lending & Staking | Tx-handling | 3 | **30/100** | LIMITED | 45/50 | 0 | 0 | 0 | UNTESTED | PASS | PASS | PARTIAL | PASS | PASS |
+| Meteora Zap SDK | `MeteoraAg/zap-sdk` (`6ea61406`) | DEXs & Aggregators | Tx-handling | 3 | **30/100** | SOURCE | 30/50 | 0 | 0 | 0 | UNTESTED | PARTIAL | PASS | PARTIAL | PASS | FAIL |
 | Quicknode SDK | `quicknode/sdk` (`8344bd08`) | Wallets, Infra & Core Baseline | Tx-handling | 3 | **30/100** | SOURCE | 30/50 | 0 | 0 | 0 | UNTESTED | PASS | PASS | PARTIAL | FAIL | PARTIAL |
 | Triton Preconfs Client | `rpcpool/preconfs-client` (`f5d65664`) | Wallets, Infra & Core Baseline | Tx-handling | 3 | **30/100** | LIMITED | 45/50 | 0 | 0 | 0 | FAILED | PASS | PASS | PARTIAL | PASS | PASS |
 | Agave Block Production | `anza-xyz/agave-block-production` (`cfa33f36`) | Validators & Runtime | Tx-handling | 2 | **30/100** | LIMITED | 40/50 | 0 | 0 | 0 | FAILED | PASS | PARTIAL | PARTIAL | PASS | PASS |
 | LazorKit Protocol | `lazor-kit/lazorkit-protocol` (`78c85f39`) | Wallets, Infra & Core Baseline | Tx-handling | 2 | **30/100** | LIMITED | 30/50 | 0 | 0 | 0 | UNTESTED | PASS | PARTIAL | FAIL | PASS | PARTIAL |
 | MetaMask Solana Snap | `MetaMask/internal-snaps` (`37588020`) | Wallets, Infra & Core Baseline | Tx-handling | 2 | **30/100** | LIMITED | 35/50 | 0 | 0 | 0 | UNTESTED | PASS | PASS | PARTIAL | FAIL | PASS |
 | Tether WDK Solana | `tetherto/wdk-wallet-solana` (`90b46515`) | Wallets, Infra & Core Baseline | Tx-handling | 1 | **30/100** | LIMITED | 40/50 | 0 | 0 | 0 | UNTESTED | PASS | PASS | FAIL | PASS | PASS |
+| Meteora Lock SDK | `MeteoraAg/met-lock-sdk` (`df3d8245`) | DEXs & Aggregators | Tx-handling | 0 | **30/100** | SOURCE | 30/50 | 0 | 0 | 0 | UNTESTED | PARTIAL | PASS | PARTIAL | PASS | FAIL |
 | Nozomi SDK | `temporalxyz/nozomi-sdk` (`5fcb664e`) | Wallets, Infra & Core Baseline | Tx-handling | 0 | **30/100** | SOURCE | 30/50 | 0 | 0 | 0 | UNTESTED | PASS | FAIL | PARTIAL | PASS | PARTIAL |
 | Streamflow SDK | `streamflow-finance/js-sdk` (`52898b21`) | Perps, Lending & Staking | Tx-handling | 168 | **25/100** | LIMITED | 25/50 | 0 | 0 | 0 | FAILED | PARTIAL | PASS | PARTIAL | PARTIAL | FAIL |
 | Meteora DAMM v1 SDK | `MeteoraAg/damm-v1-sdk` (`5386170f`) | DEXs & Aggregators | Tx-handling | 126 | **25/100** | SOURCE | 25/50 | 0 | 0 | 0 | UNTESTED | PASS | PASS | PARTIAL | FAIL | FAIL |
 | micro-sol-signer | `paulmillr/micro-sol-signer` (`e721ac0b`) | Core SDKs & Frameworks | Tx-handling | 84 | **25/100** | LIMITED | 25/50 | 0 | 0 | 0 | FAILED | PASS | FAIL | FAIL | PASS | PARTIAL |
 | Jupiter RFQ Toolkit | `jup-ag/rfq-webhook-toolkit` (`845dee63`) | DEXs & Aggregators | Tx-handling | 31 | **25/100** | LIMITED | 25/50 | 0 | 0 | 0 | UNTESTED | PASS | FAIL | PARTIAL | FAIL | PASS |
 | Project 0 TS SDK | `0dotxyz/p0-ts-sdk` (`4e33b951`) | Perps, Lending & Staking | Tx-handling | 7 | **25/100** | SOURCE | 25/50 | 0 | 0 | 0 | UNTESTED | PASS | FAIL | PARTIAL | FAIL | PASS |
+| Meteora Presale SDK | `MeteoraAg/presale-sdk` (`de60813c`) | DEXs & Aggregators | Tx-handling | 7 | **25/100** | LIMITED | 25/50 | 0 | 0 | 0 | UNTESTED | PASS | PASS | PARTIAL | FAIL | FAIL |
+| Meteora Alpha Vault SDK | `MeteoraAg/alpha-vault-sdk` (`21a35de6`) | DEXs & Aggregators | Tx-handling | 4 | **25/100** | SOURCE | 25/50 | 0 | 0 | 0 | UNTESTED | PASS | PASS | PARTIAL | FAIL | FAIL |
 | Reown AppKit Solana | `reown-com/appkit` (`6ee9c0af`) | Wallets, Infra & Core Baseline | Tx-handling | 5,458 | **20/100** | MINIMAL | 20/50 | 0 | 0 | 0 | UNTESTED | FAIL | PASS | FAIL | FAIL | PASS |
 | BitGo Solana SDK | `BitGo/BitGoJS` (`b18240cf`) | Wallets, Infra & Core Baseline | Tx-handling | 406 | **20/100** | MINIMAL | 20/50 | 0 | 0 | 0 | FAILED | PARTIAL | PARTIAL | FAIL | PASS | FAIL |
 | Helium Program Library | `helium/helium-program-library` (`abf491d0`) | Wallets, Infra & Core Baseline | Tx-handling | 163 | **20/100** | MINIMAL | 20/50 | 0 | 0 | 0 | FAILED | FAIL | PARTIAL | FAIL | PASS | PARTIAL |
@@ -231,6 +241,7 @@ Track 1 (transaction-handling repositories: validators, wallets, SDKs, explorers
 | Solayer CLI & SDK | `solayer-labs/solayer-cli` (`3ddf68db`) | Perps, Lending & Staking | Tx-handling | 45 | **20/100** | MINIMAL | 20/50 | 0 | 0 | 0 | FAILED | PARTIAL | PASS | PARTIAL | FAIL | FAIL |
 | LazorKit Passkey Wallet | `lazor-kit/lazor-kit` (`20fd18a0`) | Wallets, Infra & Core Baseline | Tx-handling | 36 | **20/100** | MINIMAL | 20/50 | 0 | 0 | 0 | UNTESTED | PASS | FAIL | PARTIAL | PARTIAL | FAIL |
 | Metaplex CLI | `metaplex-foundation/cli` (`50b6ae4b`) | Core SDKs & Frameworks | Tx-handling | 11 | **20/100** | SOURCE | 20/50 | 0 | 0 | 0 | UNTESTED | PASS | FAIL | PARTIAL | FAIL | PARTIAL |
+| Meteora Stake for Fee SDK | `MeteoraAg/stake-for-fee-sdk` (`f47a354a`) | DEXs & Aggregators | Tx-handling | 10 | **20/100** | SOURCE | 20/50 | 0 | 0 | 0 | UNTESTED | PARTIAL | PASS | PARTIAL | FAIL | FAIL |
 | Solana Playground | `solana-playground/solana-playground` (`2a8bdb48`) | Core SDKs & Frameworks | Tx-handling | 986 | **15/100** | MINIMAL | 15/50 | 0 | 0 | 0 | UNTESTED | FAIL | FAIL | PARTIAL | PARTIAL | PARTIAL |
 | Orca Whirlpools | `orca-so/whirlpools` (`044d0828`) | DEXs & Aggregators | Tx-handling | 576 | **15/100** | SOURCE | 15/50 | 0 | 0 | 0 | UNTESTED | PARTIAL | FAIL | PARTIAL | FAIL | PARTIAL |
 | OKX Solana Wallet SDK | `okx/js-wallet-sdk` (`8d5e8089`) | Wallets, Infra & Core Baseline | Tx-handling | 384 | **15/100** | MINIMAL | 15/50 | 0 | 0 | 0 | FAILED | PARTIAL | PASS | FAIL | FAIL | FAIL |
@@ -241,6 +252,7 @@ Track 1 (transaction-handling repositories: validators, wallets, SDKs, explorers
 | Light Protocol | `Lightprotocol/light-protocol` (`bec7b830`) | Wallets, Infra & Core Baseline | Tx-handling | 341 | **10/100** | MINIMAL | 10/50 | 0 | 0 | 0 | UNTESTED | PARTIAL | FAIL | FAIL | FAIL | PARTIAL |
 | Helium Tuktuk | `helium/tuktuk` (`482e9afe`) | Wallets, Infra & Core Baseline | Tx-handling | 94 | **10/100** | SOURCE | 10/50 | 0 | 0 | 0 | UNTESTED | PASS | FAIL | FAIL | FAIL | FAIL |
 | Mayan Swap SDK | `mayan-finance/swap-sdk` (`175c518a`) | Multisigs, Oracles & Bridges | Tx-handling | 84 | **10/100** | SOURCE | 10/50 | 0 | 0 | 0 | UNTESTED | PARTIAL | FAIL | PARTIAL | FAIL | FAIL |
+| Meteora Invent | `MeteoraAg/meteora-invent` (`bdc994c3`) | DEXs & Aggregators | Tx-handling | 38 | **10/100** | MINIMAL | 10/50 | 0 | 0 | 0 | UNTESTED | PARTIAL | FAIL | PARTIAL | FAIL | FAIL |
 | Allbridge Core Solana SDK | `allbridge-io/allbridge-core-js-sdk` (`430762bf`) | Multisigs, Oracles & Bridges | Tx-handling | 32 | **10/100** | MINIMAL | 10/50 | 0 | 0 | 0 | UNTESTED | PARTIAL | FAIL | PARTIAL | FAIL | FAIL |
 | Drift Protocol v2 | `velocity-exchange/protocol-v2` (`13e8e9b8`) | Perps, Lending & Staking | Tx-handling | 409 | **5/100** | MINIMAL | 5/50 | 0 | 0 | 0 | FAILED | PARTIAL | FAIL | FAIL | FAIL | FAIL |
 | marginfi TS SDK | `mrgnlabs/mrgn-ts` (`adcfdae4`) | Perps, Lending & Staking | Tx-handling | 100 | **5/100** | MINIMAL | 5/50 | 0 | 0 | 0 | FAILED | PARTIAL | FAIL | FAIL | FAIL | FAIL |
@@ -300,6 +312,7 @@ Track 1 (transaction-handling repositories: validators, wallets, SDKs, explorers
 | Marinade Validator Bonds | `marinade-finance/validator-bonds` (`27b03972`) | Perps, Lending & Staking | Source-only | 11 | **80/100** | SOURCE | 80/100 | 0 | 0 | 0 | UNTESTED | PASS | PASS | PARTIAL | PASS | PARTIAL |
 | SPL Transfer Hook | `solana-program/transfer-hook` (`31aedef1`) | Core SDKs & Frameworks | Source-only | 11 | **80/100** | SOURCE | 80/100 | 0 | 0 | 0 | UNTESTED | PASS | PASS | PARTIAL | PASS | PARTIAL |
 | Sanctum INF 1.5 | `igneous-labs/inf-1.5` (`d057423a`) | Perps, Lending & Staking | Source-only | 6 | **80/100** | SOURCE | 80/100 | 0 | 0 | 0 | UNTESTED | PASS | PASS | PARTIAL | PASS | PARTIAL |
+| Meteora Dynamic Fee Sharing | `MeteoraAg/dynamic-fee-sharing` (`94880e2f`) | DEXs & Aggregators | Source-only | 2 | **80/100** | SOURCE | 80/100 | 0 | 0 | 0 | UNTESTED | PASS | PASS | PARTIAL | PASS | PARTIAL |
 | ORE Protocol | `regolith-labs/ore` (`0dcb5c73`) | Perps, Lending & Staking | Source-only | 835 | **70/100** | SOURCE | 70/100 | 0 | 0 | 0 | UNTESTED | PASS | PASS | PARTIAL | FAIL | PASS |
 | Manifest CLOB | `Bonasa-Tech/manifest` (`10054177`) | DEXs & Aggregators | Source-only | 161 | **70/100** | SOURCE | 70/100 | 0 | 0 | 0 | UNTESTED | PASS | PASS | PARTIAL | PASS | FAIL |
 | Metaplex Bubblegum (cNFTs) | `metaplex-foundation/mpl-bubblegum` (`5f9a9476`) | Core SDKs & Frameworks | Source-only | 129 | **70/100** | SOURCE | 70/100 | 0 | 0 | 0 | UNTESTED | PASS | PASS | PARTIAL | PASS | FAIL |

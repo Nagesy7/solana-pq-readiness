@@ -532,6 +532,18 @@
     "links": [],
     "path": "package.json"
   },
+  "MeteoraAg/alpha-vault-sdk": {
+    "commit": "21a35de604b16604d7ad53123bbb8555dd3e11b2",
+    "links": [
+      {
+        "package": "@coral-xyz/anchor",
+        "requirement": "^0.31.1",
+        "scope": "dependencies",
+        "upstream": "solana-foundation/anchor"
+      }
+    ],
+    "path": "package.json"
+  },
   "MeteoraAg/damm-v1-sdk": {
     "commit": "5386170f55d32deed0b4a128a36fd6a34d339610",
     "links": [],
@@ -598,6 +610,30 @@
     ],
     "path": "package.json"
   },
+  "MeteoraAg/dlmm-pro-sdk": {
+    "commit": "75625229d07d54552370a7786cf7faa8cf794ae0",
+    "links": [
+      {
+        "package": "@solana/kit",
+        "requirement": "^8.6.0",
+        "scope": "devDependencies",
+        "upstream": "anza-xyz/kit"
+      },
+      {
+        "package": "litesvm",
+        "requirement": "1.6.1",
+        "scope": "devDependencies",
+        "upstream": "LiteSVM/litesvm"
+      },
+      {
+        "package": "@solana/kit",
+        "requirement": "^8.6.0",
+        "scope": "peerDependencies",
+        "upstream": "anza-xyz/kit"
+      }
+    ],
+    "path": "package.json"
+  },
   "MeteoraAg/dlmm-sdk": {
     "commit": "60a7606d20dce8235679512a974482cef71836df",
     "links": [],
@@ -642,6 +678,191 @@
   "MeteoraAg/dynamic-bonding-curve-sdk": {
     "commit": "3d6bdafa6a943058987dc2a218010cc4a45eb764",
     "links": [],
+    "path": "package.json"
+  },
+  "MeteoraAg/dynamic-fee-sharing": {
+    "commit": "94880e2f2c70f8bb5d74202453254deb30a027a0",
+    "links": [
+      {
+        "package": "@anchor-lang/core",
+        "requirement": "^1.0.0",
+        "scope": "dependencies",
+        "upstream": "solana-foundation/anchor"
+      },
+      {
+        "package": "@solana/spl-token",
+        "requirement": "^0.4.13",
+        "scope": "dependencies",
+        "upstream": "solana-program/token"
+      },
+      {
+        "package": "@solana/web3.js",
+        "requirement": "^1.98.2",
+        "scope": "dependencies",
+        "upstream": "solana-foundation/solana-web3.js"
+      },
+      {
+        "package": "litesvm",
+        "requirement": "^0.1.0",
+        "scope": "dependencies",
+        "upstream": "LiteSVM/litesvm"
+      }
+    ],
+    "path": "package.json"
+  },
+  "MeteoraAg/dynamic-fee-sharing-sdk": {
+    "commit": "e94394066bf32f127e70973a00819f6c328bc172",
+    "links": [
+      {
+        "package": "@coral-xyz/anchor",
+        "requirement": "^0.31.0",
+        "scope": "dependencies",
+        "upstream": "solana-foundation/anchor"
+      },
+      {
+        "package": "@solana/spl-token",
+        "requirement": "^0.4.13",
+        "scope": "dependencies",
+        "upstream": "solana-program/token"
+      },
+      {
+        "package": "@solana/web3.js",
+        "requirement": "^1.98.0",
+        "scope": "dependencies",
+        "upstream": "solana-foundation/solana-web3.js"
+      },
+      {
+        "package": "litesvm",
+        "requirement": "0.1.0",
+        "scope": "devDependencies",
+        "upstream": "LiteSVM/litesvm"
+      }
+    ],
+    "path": "package.json"
+  },
+  "MeteoraAg/liquidity-distributor-sdk": {
+    "commit": "5d3bc65fc6a01cac052e8919e16f4a4f2d12e5a9",
+    "links": [
+      {
+        "package": "@coral-xyz/anchor",
+        "requirement": "^0.31.1",
+        "scope": "dependencies",
+        "upstream": "solana-foundation/anchor"
+      },
+      {
+        "package": "@solana/spl-token",
+        "requirement": "^0.4.14",
+        "scope": "dependencies",
+        "upstream": "solana-program/token"
+      },
+      {
+        "package": "@solana/web3.js",
+        "requirement": "^1.98.4",
+        "scope": "dependencies",
+        "upstream": "solana-foundation/solana-web3.js"
+      }
+    ],
+    "path": "package.json"
+  },
+  "MeteoraAg/met-lock-sdk": {
+    "commit": "df3d824577ffb7e358bdb927669c8cc2fa6fe158",
+    "links": [
+      {
+        "package": "@coral-xyz/anchor",
+        "requirement": "^0.31.0",
+        "scope": "dependencies",
+        "upstream": "solana-foundation/anchor"
+      },
+      {
+        "package": "@solana/spl-token",
+        "requirement": "^0.4.13",
+        "scope": "dependencies",
+        "upstream": "solana-program/token"
+      },
+      {
+        "package": "@solana/web3.js",
+        "requirement": "^1.98.0",
+        "scope": "dependencies",
+        "upstream": "solana-foundation/solana-web3.js"
+      }
+    ],
+    "path": "package.json"
+  },
+  "MeteoraAg/meteora-invent": {
+    "commit": "bdc994c3f9e91253a419fd27e6d9f95d77aaba7c",
+    "links": [],
+    "path": "package.json"
+  },
+  "MeteoraAg/presale-sdk": {
+    "commit": "de60813c9b4a5b2647b963f5bf6155a3c7c01bec",
+    "links": [
+      {
+        "package": "@coral-xyz/anchor",
+        "requirement": "^0.31.1",
+        "scope": "dependencies",
+        "upstream": "solana-foundation/anchor"
+      },
+      {
+        "package": "@solana/spl-token",
+        "requirement": "^0.4.13",
+        "scope": "dependencies",
+        "upstream": "solana-program/token"
+      },
+      {
+        "package": "@solana/web3.js",
+        "requirement": "^1.98.2",
+        "scope": "dependencies",
+        "upstream": "solana-foundation/solana-web3.js"
+      }
+    ],
+    "path": "package.json"
+  },
+  "MeteoraAg/stake-for-fee-sdk": {
+    "commit": "f47a354a9fb4b6fad2c3d1abb5c7d78995bdf112",
+    "links": [],
+    "missing": true,
+    "path": "package.json"
+  },
+  "MeteoraAg/vault-sdk": {
+    "commit": "39687df74ec8dcd9072402b65cee7431e621abcf",
+    "links": [],
+    "missing": true,
+    "path": "package.json"
+  },
+  "MeteoraAg/zap-sdk": {
+    "commit": "6ea614064089e231af8be22333d458859686a4c7",
+    "links": [
+      {
+        "package": "@anchor-lang/core",
+        "requirement": "^1.2.1",
+        "scope": "dependencies",
+        "upstream": "solana-foundation/anchor"
+      },
+      {
+        "package": "@solana/spl-token",
+        "requirement": "^0.4.15",
+        "scope": "dependencies",
+        "upstream": "solana-program/token"
+      },
+      {
+        "package": "@solana/web3.js",
+        "requirement": "^1.99.0",
+        "scope": "dependencies",
+        "upstream": "solana-foundation/solana-web3.js"
+      },
+      {
+        "package": "@solana/kit",
+        "requirement": "^8.5.0",
+        "scope": "devDependencies",
+        "upstream": "anza-xyz/kit"
+      },
+      {
+        "package": "litesvm",
+        "requirement": "1.6.1",
+        "scope": "devDependencies",
+        "upstream": "LiteSVM/litesvm"
+      }
+    ],
     "path": "package.json"
   },
   "Mythic-Project/governance-sdk": {

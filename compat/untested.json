@@ -309,6 +309,26 @@
       "uses": "It asks RPC servers for transactions up to v1 only and holds them in this type."
     }
   },
+  "MeteoraAg/meteora-invent": {
+    "commit": "bdc994c3f9e91253a419fd27e6d9f95d77aaba7c",
+    "reason": "We tested the library that reads its transactions, not its own code.",
+    "label": "library tested",
+    "library": {
+      "package": "@solana/web3.js",
+      "version": "1.98.4",
+      "uses": "Its scaffold decodes the pool and signed transactions it sends with this version of web3.js."
+    }
+  },
+  "MeteoraAg/presale-sdk": {
+    "commit": "de60813c9b4a5b2647b963f5bf6155a3c7c01bec",
+    "reason": "We tested the library that reads its transactions, not its own code.",
+    "label": "library tested",
+    "library": {
+      "package": "@solana/web3.js",
+      "version": "1.99.0",
+      "uses": "It decodes the partial signed transactions that the presale server returns with this version of web3.js."
+    }
+  },
   "okx/go-wallet-sdk": {
     "commit": "89c5153f4669b0d81658b37bae902b62d495d574",
     "reason": "We tested the library that reads its transactions, not its own code.",
