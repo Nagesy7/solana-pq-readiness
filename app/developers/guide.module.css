@@ -354,7 +354,17 @@
   background: var(--ink);
   color: var(--canvas);
 }
-.command[data-block] code.block {
+.command textarea.block {
+  width: 100%;
+  min-width: 0;
+  max-height: 42vh;
+  border: 0;
+  color: var(--ink);
+  font: var(--text-data) var(--mono-font);
+  resize: vertical;
+  outline-offset: -3px;
+}
+.command[data-block] .block {
   grid-column: 1/-1;
   grid-row: 2;
   padding: var(--space-4);

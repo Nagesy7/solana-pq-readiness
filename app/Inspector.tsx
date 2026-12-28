@@ -1,4 +1,5 @@
 "use client";
+import { readResource } from "../lib/readResource";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   EDGENET_LIMIT,
@@ -47,11 +48,17 @@ type Result = {
 
 async function savedExample(signature: string) {
   try {
-    const response = await fetch("/replay-examples.json");
-    if (!response.ok) return undefined;
-    const saved: Record<string, Fetched> = await response.json();
+    const saved = await readResource<Record<string, Fetched>>(
+      "/replay-examples.json",
+      (res) => res.json(),
+    );
     return saved[signature];
-  } catch {
+  } catch (error) {
+    // A slow local sample should never initiate an RPC request.
+    if (error instanceof DOMException && error.name === "AbortError")
+      throw new Error(
+        "The saved transaction timed out. Select Check size to retry.",
+      );
     return undefined;
   }
 }

@@ -46,7 +46,7 @@ export default function Timeline({
   const [subject, setSubject] = useState("");
   const [target, setTarget] = useState("");
   const [limit, setLimit] = useState(40);
-  const { saved, failed } = useArchive(archive);
+  const { saved, failed, retry } = useArchive(archive);
   const editing = useRef(false);
   useEffect(() => {
     function read() {
@@ -281,25 +281,34 @@ export default function Timeline({
       </div>
       {archive && (
         <p className={s.archive}>
-          Saved revisions ·{" "}
-          {failed
-            ? "Archive unavailable. Return to the current feed or retry."
-            : saved
-              ? "Each source link opens the reviewed snapshot."
-              : "Loading archive…"}
+          <span role="status">
+            Saved revisions ·{" "}
+            {failed
+              ? "Archive unavailable."
+              : saved
+                ? "Each source link opens the reviewed snapshot."
+                : "Loading archive…"}
+          </span>{" "}
+          {failed && (
+            <button type="button" onClick={retry}>
+              Retry archive
+            </button>
+          )}
         </p>
       )}
       <div className={s.count}>
-        <span role="status">
-          {found.length} of {rows.length} updates · UTC
-          {days.length > 0 && (
-            <>
-              {" "}
-              · {archive ? "Archive" : "Feed"} · {days[0]}
-              {days[0] !== days.at(-1) && " to " + days.at(-1)}
-            </>
-          )}
-        </span>
+        {(!archive || saved) && (
+          <span role="status">
+            {found.length} of {rows.length} updates · UTC
+            {days.length > 0 && (
+              <>
+                {" "}
+                · {archive ? "Archive" : "Feed"} · {days[0]}
+                {days[0] !== days.at(-1) && " to " + days.at(-1)}
+              </>
+            )}
+          </span>
+        )}
         {(watching || category !== "all" || q) && (
           <button onClick={() => change("all", "", false, false)}>
             Clear filters

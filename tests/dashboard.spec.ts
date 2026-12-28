@@ -579,8 +579,11 @@ test.describe("readiness dashboard", () => {
       await route.continue();
     });
     await row.click();
-    await expect(page.getByRole("button", { name: /retry/i })).toBeVisible();
-    await page.getByRole("button", { name: /retry/i }).click();
+    const retry = page
+      .locator("#rows")
+      .getByRole("button", { name: "Retry", exact: true });
+    await expect(retry).toBeVisible();
+    await retry.click();
     await expect(page.locator("#rows .check")).toHaveCount(5);
     expect(requests).toBe(2);
 
@@ -622,10 +625,13 @@ test.describe("readiness dashboard", () => {
     });
 
     await row.click();
-    await expect(page.getByRole("button", { name: /retry/i })).toBeVisible();
-    await page.getByRole("button", { name: /retry/i }).click();
-    await expect(page.getByRole("button", { name: /retry/i })).toBeVisible();
-    await page.getByRole("button", { name: /retry/i }).click();
+    const retry = page
+      .locator("#rows")
+      .getByRole("button", { name: "Retry", exact: true });
+    await expect(retry).toBeVisible();
+    await retry.click();
+    await expect(retry).toBeVisible();
+    await retry.click();
     await expect(page.locator("#rows .check")).toHaveCount(5);
     expect(requests).toBe(3);
   });

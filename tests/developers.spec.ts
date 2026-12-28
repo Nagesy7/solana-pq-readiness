@@ -185,3 +185,42 @@ test("ranks top unblockers and links each one to its workflow", async ({
     ).toHaveValue(first.upstreamRepo!);
   }
 });
+
+test("keyboard fallback selects the whole workflow and inline command when clipboard access fails", async ({
+  page,
+}) => {
+  await page.addInitScript(() =>
+    Object.defineProperty(navigator, "clipboard", { value: undefined }),
+  );
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto("/developers/?repo=anza-xyz%2Fagave#local-check");
+  const inline = page
+    .getByRole("button", {
+      name: "Copy: python3 solpq.py report anza-xyz/agave",
+      exact: true,
+    })
+    .first();
+  await inline.press("Enter");
+  await expect
+    .poll(() => page.evaluate(() => getSelection()?.toString()))
+    .toBe("python3 solpq.py report anza-xyz/agave");
+  const ci = page.locator("#ci-check");
+  const workflow = ci.getByRole("group", { name: "Workflow file" });
+  const expected = await workflow.textContent();
+  expect(expected).toMatch(/\n$/);
+  await ci.getByRole("button", { name: "Copy: Workflow file" }).press("Enter");
+  const field = ci.getByRole("textbox", {
+    name: "Copy manually: Workflow file",
+  });
+  await expect(field).toBeFocused();
+  expect(
+    await field.evaluate((el: HTMLTextAreaElement) =>
+      el.value.slice(el.selectionStart, el.selectionEnd),
+    ),
+  ).toBe(expected);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    320,
+  );
+  await ci.getByRole("button", { name: "Close: Workflow file" }).press("Enter");
+  await expect(workflow).toBeVisible();
+});

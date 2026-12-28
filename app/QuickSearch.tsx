@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useEffectEvent, useRef, useState } from "react";
-import { lookup } from "../lib/repository";
+import { readResource } from "../lib/readResource";
+import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
+import { lookup, repositorySlug } from "../lib/repository";
 import { indexSections, reportPages } from "../lib/sections";
 import Icon from "./Icon";
 import styles from "./QuickSearch.module.css";
@@ -17,7 +18,7 @@ type Result = {
 type SearchIndex = {
   schemaVersion: 1;
   briefs?: Record<string, string>;
-  decisions?: Omit<Result, "kind">[];
+  decisions?: Pick<Result, "title" | "detail" | "href">[];
   branches?: Array<[repo: string, name: string, branch: string]>;
   nodes: Array<[repo: string, pq: number | null, layer: string]>;
   validators: Array<[repo: string, names: string[]]>;
@@ -130,19 +131,7 @@ sectionResults.push(
   ),
 );
 
-export default function QuickSearch() {
-  const dialog = useRef<HTMLDialogElement>(null);
-  const localTarget = useRef<HTMLElement | null>(null);
-  const field = useRef<HTMLInputElement>(null);
-  const trigger = useRef<HTMLButtonElement>(null);
-  const [shortcutLabel, setShortcutLabel] = useState("⌘ K");
-  const [ready, setReady] = useState(false);
-  const [query, setQuery] = useState("");
-  const [remote, setRemote] = useState<Result[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [unavailable, setUnavailable] = useState(false);
-  const [active, setActive] = useState(0);
-
+function search(query: string, remote: Result[]) {
   const match = lookup(query);
   const scope = match.pkg ? query.trim() : match.query;
   const needle = normalise(scope);
@@ -180,7 +169,195 @@ export default function QuickSearch() {
     .sort((a, b) => rank(a) - rank(b))
     .slice(0, 12);
 
-  const open = async () => {
+  return { match, scope, results };
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function hasText(value: unknown): value is string {
+  return typeof value === "string" && value.trim().length > 0;
+}
+
+function isRepo(value: unknown) {
+  return hasText(value) && repositorySlug(value) === value;
+}
+
+// Reject the entire feed if a row is unusable. Dropping just that row could
+// incorrectly label a listed repository as unlisted.
+function isSearchIndex(data: unknown): data is SearchIndex {
+  if (!isRecord(data) || data.schemaVersion !== 1) return false;
+  const { nodes, validators, gates, decisions, branches, briefs } = data;
+  return (
+    Array.isArray(nodes) &&
+    nodes.length > 0 &&
+    nodes.every(
+      (row) =>
+        Array.isArray(row) &&
+        row.length === 3 &&
+        isRepo(row[0]) &&
+        (row[1] === null ||
+          (Number.isInteger(row[1]) && row[1] >= 0 && row[1] <= 100)) &&
+        hasText(row[2]),
+    ) &&
+    Array.isArray(validators) &&
+    validators.every(
+      (row) =>
+        Array.isArray(row) &&
+        row.length === 2 &&
+        isRepo(row[0]) &&
+        Array.isArray(row[1]) &&
+        row[1].length > 0 &&
+        row[1].every(hasText),
+    ) &&
+    Array.isArray(gates) &&
+    gates.every(
+      (row) =>
+        Array.isArray(row) &&
+        row.length === 3 &&
+        hasText(row[0]) &&
+        /^\d+$/.test(row[0]) &&
+        (row[1] === null || hasText(row[1])) &&
+        (row[2] === null || hasText(row[2])),
+    ) &&
+    (briefs === undefined ||
+      (isRecord(briefs) && Object.values(briefs).every(hasText))) &&
+    (branches === undefined ||
+      (Array.isArray(branches) &&
+        branches.every(
+          (row) =>
+            Array.isArray(row) &&
+            row.length === 3 &&
+            isRepo(row[0]) &&
+            hasText(row[1]) &&
+            hasText(row[2]),
+        ))) &&
+    (decisions === undefined ||
+      (Array.isArray(decisions) &&
+        decisions.every(
+          (item) =>
+            isRecord(item) &&
+            hasText(item.title) &&
+            hasText(item.detail) &&
+            hasText(item.href) &&
+            /^\/[a-z0-9/-]*#[a-z0-9-]+$/i.test(item.href) &&
+            !item.href.startsWith("//"),
+        )))
+  );
+}
+
+async function loadIndex(signal: AbortSignal): Promise<Result[]> {
+  const data = await readResource<unknown>(
+    "/search.json",
+    (res) => res.json(),
+    signal,
+  );
+  if (!isSearchIndex(data)) throw new Error("Invalid search index");
+  const projectResults = data.nodes.map(([repo, pq, layer]) => ({
+    title: repo,
+    detail: `${layer}${pq === null ? " · unscored source" : ` · PQ ${pq}/100`}`,
+    href: `/sync/?project=${encodeURIComponent(repo)}#infrastructure`,
+    kind: "Project" as const,
+  }));
+  const validatorResults = data.validators.map(([repo, names]) => ({
+    title: names.join(" / "),
+    detail: repo,
+    href: `/sync/?client=${encodeURIComponent(repo)}#validator-upgrades`,
+    kind: "Validator" as const,
+  }));
+  const protocolResults = data.gates.map(([id, title, status]) => ({
+    title: `SIMD-${id} · ${title ?? "Protocol reference"}`,
+    detail: status ?? "Status not recorded",
+    href: `/sync/?simd=${id}#protocol-map`,
+    kind: "Protocol" as const,
+  }));
+  const reports = data.nodes
+    .filter(([, pq]) => pq !== null)
+    .map(([repo, pq]) => ({
+      title: repo,
+      detail: ["PQ report · " + pq + "/100", data.briefs?.[repo]]
+        .filter(Boolean)
+        .join(" · "),
+      kind: "Report" as const,
+      href: "/repositories/" + repo.toLowerCase() + "/",
+    }));
+  return [
+    // A branch name may contain a SIMD number. Prefer the protocol on ties.
+    ...protocolResults,
+    ...(data.decisions ?? []).map(({ title, detail, href }) => ({
+      title,
+      detail,
+      href,
+      kind: "Section" as const,
+    })),
+    ...(data.branches ?? []).map(([repo, name, branch]) => ({
+      title: name + " · " + branch,
+      branch,
+      detail: "Experimental ML-DSA-44 source · " + repo,
+      kind: "Section" as const,
+      href: "/interop/#branch-" + repo.replace("/", "_"),
+    })),
+    ...validatorResults,
+    ...projectResults,
+    ...reports,
+  ];
+}
+
+export default function QuickSearch() {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const localTarget = useRef<HTMLElement | null>(null);
+  const field = useRef<HTMLInputElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const [shortcutLabel, setShortcutLabel] = useState("⌘ K");
+  const [ready, setReady] = useState(false);
+  const [query, setQuery] = useState("");
+  const [index, setIndex] = useState<
+    "idle" | "loading" | "unavailable" | Result[]
+  >("idle");
+  const [active, setActive] = useState(0);
+  const loading = index === "loading";
+  const unavailable = index === "unavailable";
+  // Leave the closed dialog out of the initial results render on every page.
+  const { match, scope, results } = useMemo(
+    () =>
+      index === "idle"
+        ? { match: lookup(""), scope: "", results: [] }
+        : search(query, Array.isArray(index) ? index : []),
+    [query, index],
+  );
+
+  // The dialog's close event is queued. A reopen in the same task must
+  // replace the pending request even if React batches both loading states.
+  const request = useRef<AbortController | null>(null);
+  function cancelRequest() {
+    request.current?.abort();
+    request.current = null;
+  }
+
+  useEffect(() => () => request.current?.abort(), []);
+
+  function startRequest() {
+    cancelRequest();
+    const controller = new AbortController();
+    request.current = controller;
+    setIndex("loading");
+    loadIndex(controller.signal).then(
+      (items) => {
+        if (!controller.signal.aborted) setIndex(items);
+      },
+      () => {
+        if (!controller.signal.aborted) setIndex("unavailable");
+      },
+    );
+  }
+
+  function retry() {
+    startRequest();
+    field.current?.focus();
+  }
+
+  const open = () => {
     document.getElementById("sections")?.hidePopover?.();
     if (!dialog.current?.open) dialog.current?.showModal();
     if (dialog.current) dialog.current.scrollTop = 0;
@@ -188,64 +365,7 @@ export default function QuickSearch() {
     setQuery("");
     setActive(0);
     requestAnimationFrame(() => field.current?.focus());
-    if (remote.length || loading) return;
-    setLoading(true);
-    setUnavailable(false);
-    try {
-      const response = await fetch("/search.json");
-      if (!response.ok) throw new Error("Unavailable");
-      const data = (await response.json()) as SearchIndex;
-      const projectResults = data.nodes.map(([repo, pq, layer]) => ({
-        title: repo,
-        detail: `${layer}${pq === null ? " · unscored source" : ` · PQ ${pq}/100`}`,
-        href: `/sync/?project=${encodeURIComponent(repo)}#infrastructure`,
-        kind: "Project" as const,
-      }));
-      const validatorResults = data.validators.map(([repo, names]) => ({
-        title: names.join(" / "),
-        detail: repo,
-        href: `/sync/?client=${encodeURIComponent(repo)}#validator-upgrades`,
-        kind: "Validator" as const,
-      }));
-      const protocolResults = data.gates.map(([id, title, status]) => ({
-        title: `SIMD-${id} · ${title ?? "Protocol reference"}`,
-        detail: status ?? "Status not recorded",
-        href: `/sync/?simd=${id}#protocol-map`,
-        kind: "Protocol" as const,
-      }));
-      const reports = data.nodes
-        .filter(([, pq]) => pq !== null)
-        .map(([repo, pq]) => ({
-          title: repo,
-          detail: ["PQ report · " + pq + "/100", data.briefs?.[repo]]
-            .filter(Boolean)
-            .join(" · "),
-          kind: "Report" as const,
-          href: "/repositories/" + repo.toLowerCase() + "/",
-        }));
-      setRemote([
-        // A branch name may contain a SIMD number. Prefer the protocol on ties.
-        ...protocolResults,
-        ...(data.decisions ?? []).map((item) => ({
-          ...item,
-          kind: "Section" as const,
-        })),
-        ...(data.branches ?? []).map(([repo, name, branch]) => ({
-          title: name + " · " + branch,
-          branch,
-          detail: "Experimental ML-DSA-44 source · " + repo,
-          kind: "Section" as const,
-          href: "/interop/#branch-" + repo.replace("/", "_"),
-        })),
-        ...validatorResults,
-        ...projectResults,
-        ...reports,
-      ]);
-    } catch {
-      setUnavailable(true);
-    } finally {
-      setLoading(false);
-    }
+    if (!Array.isArray(index)) startRequest();
   };
 
   useEffect(() => {
@@ -255,6 +375,7 @@ export default function QuickSearch() {
         ?.scrollIntoView({ block: "nearest" });
   }, [active, query]);
   const close = () => {
+    cancelRequest();
     dialog.current?.close();
   };
 
@@ -308,7 +429,11 @@ export default function QuickSearch() {
         ref={dialog}
         className={styles.dialog}
         aria-labelledby="search-title"
+        onCancel={cancelRequest}
         onClose={() => {
+          if (dialog.current?.open) return;
+          cancelRequest();
+          if (!Array.isArray(index)) setIndex("idle");
           const target = localTarget.current;
           localTarget.current = null;
           if (!target) {
@@ -391,11 +516,17 @@ export default function QuickSearch() {
               ? "Infrastructure unavailable. Search pages and sections."
               : `${results.length} results · ↑ ↓ to move · Enter to open`}
         </p>
+        {unavailable && (
+          <button type="button" className={styles.retry} onClick={retry}>
+            Retry search
+          </button>
+        )}
         <div
           className={styles.results}
           id="quick-list"
           role="listbox"
           aria-label="Search results"
+          aria-busy={loading}
         >
           {results.map((item, index) => (
             <button
@@ -417,7 +548,7 @@ export default function QuickSearch() {
               <Icon path="m5 12h14m-6-6 6 6-6 6" />
             </button>
           ))}
-          {!loading && !results.length && (
+          {Array.isArray(index) && !results.length && (
             <p className={styles.empty}>
               {match.url && !match.slug
                 ? "Check the address and try again."
@@ -429,8 +560,7 @@ export default function QuickSearch() {
             </p>
           )}
         </div>
-        {!loading &&
-          !unavailable &&
+        {Array.isArray(index) &&
           !results.length &&
           match.slug &&
           !match.pkg && (

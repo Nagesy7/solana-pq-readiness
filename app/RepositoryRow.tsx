@@ -1,4 +1,5 @@
 "use client";
+import { readResource } from "../lib/readResource";
 import { memo, useEffect, useRef, useState } from "react";
 import {
   answers,
@@ -129,17 +130,14 @@ function Details({
     if (repo) return;
     const controller = new AbortController();
     async function load() {
-      const response = await fetch(
+      const data = await readResource<Repository>(
         (kind === "constellation" ? "/constellation" : "") +
           "/evidence/" +
           row.head_sha +
           ".json",
-        {
-          signal: controller.signal,
-        },
+        (res) => res.json(),
+        controller.signal,
       );
-      if (!response.ok) throw Error();
-      const data: Repository = await response.json();
       if (!matchesRow(data, row)) throw Error();
       if (controller.signal.aborted) return;
       evidence.set(row, data);
