@@ -156,8 +156,7 @@ function v2Steps(repo: Repository, previews: PreviewVersions): Step[] {
     title: "Pass the V2 test with your own code",
     detail: repo.untested_reason?.startsWith("We tested the library")
       ? `${repo.untested_reason} Send us the function that turns raw bytes into a transaction and we will test it.`
-      : `Nothing in this project can run our V2 test yet. ${repo.untested_reason ?? ""}`.trim() +
-        " If that changes, send us the code that turns raw bytes into a transaction.",
+      : `${repo.untested_reason ?? "SolPQ has no recorded V2 test for this project."} Run the saved transactions through the reader and compare the serialized bytes with the originals.`,
   };
   const library = repo.library_test;
   if (!library) return [own];
