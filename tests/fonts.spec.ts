@@ -13,15 +13,40 @@ for (const path of ["/", "/developers/", "/research/", "/transactions/"])
           w.shift += (entry as unknown as { value: number }).value;
       }).observe({ type: "layout-shift", buffered: true });
     });
-    let fonts = 0;
+    const delayed = new Set<string>();
     await page.route("**/*.woff2", async (route) => {
-      fonts++;
+      delayed.add(route.request().url());
       await new Promise((done) => setTimeout(done, 700));
       await route.continue();
     });
     await page.goto(path);
-    await expect.poll(() => fonts).toBeGreaterThan(0);
-    await page.waitForTimeout(1200); // past the delay, when a swap would move the text
+    // A request alone can be a 503. Wait for the two preloaded fonts to
+    // finish, then give any swap and its layout-shift entry time to render.
+    const fonts = await page
+      .locator('link[rel="preload"][as="font"]')
+      .evaluateAll((links) =>
+        links.map((link) => (link as HTMLLinkElement).href),
+      );
+    expect(new Set(fonts).size).toBe(2);
+    await page.waitForFunction(
+      (urls) =>
+        urls.every(
+          (url) => performance.getEntriesByName(url, "resource").length,
+        ),
+      fonts,
+    );
+    for (const url of fonts) expect(delayed).toContain(url);
+    const statuses = await page.evaluate(async (urls) => {
+      await document.fonts.ready;
+      await new Promise<void>((done) =>
+        requestAnimationFrame(() => requestAnimationFrame(() => done())),
+      );
+      return urls.map((url) => {
+        const [resource] = performance.getEntriesByName(url, "resource");
+        return (resource as PerformanceResourceTiming).responseStatus;
+      });
+    }, fonts);
+    expect(statuses).toEqual([200, 200]);
     expect(
       await page.evaluate(() => (window as unknown as { shift: number }).shift),
     ).toBeLessThan(0.02);
