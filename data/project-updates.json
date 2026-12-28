@@ -1,5 +1,230 @@
 [
   {
+    "pr": 292,
+    "mergedAt": "2026-12-27T20:41:23Z",
+    "title": "Verify Yarn distribution bytes before excluding branch files",
+    "detail": "Merged into main at bca0ecd.",
+    "href": "/pulse/?category=project",
+    "action": "All project updates",
+    "commit": "bca0ecdcba33a8ba93b50bf5dfbd8e8347aa8d86"
+  },
+  {
+    "pr": 291,
+    "mergedAt": "2026-12-27T20:36:50Z",
+    "title": "Make evidence links distinguishable and easier to tap",
+    "detail": "Merged into main at 9bd6747.",
+    "href": "/pulse/?category=project",
+    "action": "All project updates",
+    "commit": "9bd67475e7edc6127818c0046707a2915bedb551"
+  },
+  {
+    "pr": 290,
+    "mergedAt": "2026-12-27T20:31:45Z",
+    "title": "Protect scoring averages against inconsistent client exclusions",
+    "detail": "Merged into main at 2aa4567.",
+    "href": "/pulse/?category=project",
+    "action": "All project updates",
+    "commit": "2aa4567468541ab54ace21be541c2a98242a40c9"
+  },
+  {
+    "pr": 289,
+    "mergedAt": "2026-12-27T20:22:19Z",
+    "title": "Recover large branch source files within refresh limits",
+    "detail": "Merged into main at bee01b5.",
+    "href": "/pulse/?category=project",
+    "action": "All project updates",
+    "commit": "bee01b5a54419671708efb4175ae7cb8bfbe859e"
+  },
+  {
+    "pr": 288,
+    "mergedAt": "2026-12-27T20:05:07Z",
+    "title": "Avoid rescanning unchanged branches for vendored Yarn executables",
+    "detail": "Merged into main at 892379a.",
+    "href": "/pulse/?category=project",
+    "action": "All project updates",
+    "commit": "892379a030f2d062876d0783bc378f71256becc5"
+  },
+  {
+    "pr": 287,
+    "mergedAt": "2026-12-27T19:58:39Z",
+    "title": "Find experimental branches and inspect Payment Channels evidence",
+    "detail": "Merged into main at 1498340.",
+    "href": "/pulse/?category=project",
+    "action": "All project updates",
+    "commit": "1498340e930bae6ae428495706bd2d60c55a845a"
+  },
+  {
+    "pr": 285,
+    "mergedAt": "2026-12-27T19:48:44Z",
+    "title": "Keep scanning when a tracked repository is inaccessible",
+    "detail": "Merged into main at 71cfddd.",
+    "href": "/pulse/?category=project",
+    "action": "All project updates",
+    "commit": "71cfddd9825130a06ca06fc6f49adf0d52b831c0"
+  },
+  {
+    "pr": 284,
+    "mergedAt": "2026-12-27T19:38:25Z",
+    "title": "Check public branch tips daily and surface experimental web3.js and Pay Kit evidence",
+    "detail": "Merged into main at a82aaa2.",
+    "href": "/pulse/?category=project",
+    "action": "All project updates",
+    "commit": "a82aaa2834e782596a82acc7d2a546a7091a75e6"
+  },
+  {
+    "pr": 283,
+    "mergedAt": "2026-12-27T16:58:34Z",
+    "title": "Automate Infrastructure Lab storage, Agave and observation runs",
+    "detail": "Merged into main at 9d919e8.",
+    "href": "/pulse/?category=project",
+    "action": "All project updates",
+    "commit": "9d919e87405428dcc1b641ff47e6d8a8086f2f31"
+  },
+  {
+    "pr": 282,
+    "mergedAt": "2026-12-27T07:44:11Z",
+    "title": "Refresh the partial LaserStream benchmark at a fixed UTC cutoff",
+    "detail": "Merged into main at 49f6be5.",
+    "href": "/pulse/?category=project",
+    "action": "All project updates",
+    "commit": "49f6be5239ea392c486a46458ba7e04f8a129dc6"
+  },
+  {
+    "pr": 281,
+    "mergedAt": "2026-12-27T07:39:21Z",
+    "title": "Align SolPQ agent and workflow pins with batch report support",
+    "detail": "Merged into main at 43f7da9.",
+    "href": "/pulse/?category=project",
+    "action": "All project updates",
+    "commit": "43f7da915100c010a1e9f284eb99d733883c5369"
+  },
+  {
+    "pr": 280,
+    "mergedAt": "2026-12-27T07:39:09Z",
+    "title": "Build private validator manifests directly from collector reports",
+    "detail": "Merged into main at 4dea321.",
+    "href": "/pulse/?category=project",
+    "action": "All project updates",
+    "commit": "4dea32143541aaeb811c4bc5a0db8ad5be633824"
+  },
+  {
+    "pr": 279,
+    "mergedAt": "2026-12-27T07:33:09Z",
+    "title": "Compare modeled ledger demand over the next three hours of LaserStream blocks",
+    "detail": "Merged into main at d4f047f.",
+    "href": "/pulse/?category=project",
+    "action": "All project updates",
+    "commit": "d4f047f547816854d1484a69521f00be6adb139a"
+  },
+  {
+    "pr": 278,
+    "mergedAt": "2026-12-27T07:33:01Z",
+    "title": "Validate paired validator storage captures before comparing disk activity",
+    "detail": "Merged into main at 932f43a.",
+    "href": "/pulse/?category=project",
+    "action": "All project updates",
+    "commit": "932f43ab6b4ed33151175f93f75db3ace48659d7"
+  },
+  {
+    "pr": 233,
+    "mergedAt": "2026-12-27T06:53:06Z",
+    "title": "Explore block losses and Token-2022 sensitivity on the research page",
+    "detail": "Merged into main at ae595ab.",
+    "href": "/pulse/?category=project",
+    "action": "All project updates",
+    "commit": "ae595ab39a65718e2d4501f5955343547fca5707"
+  },
+  {
+    "pr": 234,
+    "mergedAt": "2026-12-27T06:52:58Z",
+    "title": "Credit active research infrastructure providers below the SolPQ hero",
+    "detail": "Merged into main at 696a7a3.",
+    "href": "/pulse/?category=project",
+    "action": "All project updates",
+    "commit": "696a7a3ddbbdfb8dbd7570e8175914d98e20cb28"
+  },
+  {
+    "pr": 237,
+    "mergedAt": "2026-12-27T06:52:50Z",
+    "title": "Show where modeled 8 and 12 KiB overflows cluster across sampled blocks",
+    "detail": "Merged into main at 9e11d61.",
+    "href": "/pulse/?category=project",
+    "action": "All project updates",
+    "commit": "9e11d615ea2316a50bdaef4d81693115e3327540"
+  },
+  {
+    "pr": 261,
+    "mergedAt": "2026-12-27T06:52:42Z",
+    "title": "Compare Token-2022 volume and modeled overflow across 15,000 subsequent blocks",
+    "detail": "Merged into main at 889f47a.",
+    "href": "/pulse/?category=project",
+    "action": "All project updates",
+    "commit": "889f47a0cc1972d8a6776f08f3273557ec2e2a34"
+  },
+  {
+    "pr": 260,
+    "mergedAt": "2026-12-27T06:52:34Z",
+    "title": "Compare Token-2022 peaks with ten workload-matched blocks",
+    "detail": "Merged into main at e0d2567.",
+    "href": "/pulse/?category=project",
+    "action": "All project updates",
+    "commit": "e0d25679007dd718f44067b055c51095c19fa31e"
+  },
+  {
+    "pr": 259,
+    "mergedAt": "2026-12-27T06:52:25Z",
+    "title": "Measure mixed signer capacity in the ten Token-2022 peak blocks",
+    "detail": "Merged into main at e4f57de.",
+    "href": "/pulse/?category=project",
+    "action": "All project updates",
+    "commit": "e4f57de27135022928cffc354badde5a9c6c429e"
+  },
+  {
+    "pr": 273,
+    "mergedAt": "2026-12-27T06:52:17Z",
+    "title": "Compare modeled packing losses by block byte pressure at both caps",
+    "detail": "Merged into main at 271962c.",
+    "href": "/pulse/?category=project",
+    "action": "All project updates",
+    "commit": "271962c4b52b19b704473e1e60fa466917e19313"
+  },
+  {
+    "pr": 263,
+    "mergedAt": "2026-12-27T06:52:09Z",
+    "title": "Synchronize the section navigation test with menu hydration",
+    "detail": "Merged into main at 8119b5b.",
+    "href": "/pulse/?category=project",
+    "action": "All project updates",
+    "commit": "8119b5b674ca6482db594d3e74d16a0d8df8a263"
+  },
+  {
+    "pr": 275,
+    "mergedAt": "2026-12-27T06:52:01Z",
+    "title": "Select Pulse provenance cards by immutable pull request links",
+    "detail": "Merged into main at 4283afa.",
+    "href": "/pulse/?category=project",
+    "action": "All project updates",
+    "commit": "4283afa0a5aa3630d12df73d207b746987dd6d77"
+  },
+  {
+    "pr": 277,
+    "mergedAt": "2026-12-27T06:51:52Z",
+    "title": "Build Infrastructure Lab for modeled ledger demand and local validator reports",
+    "detail": "Merged into main at de23324.",
+    "href": "/pulse/?category=project",
+    "action": "All project updates",
+    "commit": "de23324b3363313e07dd407b2ecfcada6bae428c"
+  },
+  {
+    "pr": 276,
+    "mergedAt": "2026-12-27T06:51:19Z",
+    "title": "Measure validator disk I/O with an anonymous Linux collector",
+    "detail": "Merged into main at a1c9df5.",
+    "href": "/pulse/?category=project",
+    "action": "All project updates",
+    "commit": "a1c9df5bb6ad738c96daba74a2714b164db7936c"
+  },
+  {
     "pr": 268,
     "mergedAt": "2026-12-27T06:07:55Z",
     "title": "Measure shared writable accounts and burn mint references across batches",
