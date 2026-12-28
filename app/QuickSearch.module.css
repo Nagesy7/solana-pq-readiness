@@ -1,4 +1,5 @@
-.trigger {
+.trigger,
+.retry {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -17,7 +18,8 @@
   opacity: 0.6;
   cursor: wait;
 }
-.trigger:enabled:hover {
+.trigger:enabled:hover,
+.retry:hover {
   color: var(--ink);
   border-color: var(--lattice);
   background: var(--raised);
@@ -103,7 +105,6 @@
   font: var(--text-caption) var(--mono-font);
 }
 .retry {
-  composes: trigger;
   margin: 0 var(--space-5) var(--space-2);
 }
 .results {

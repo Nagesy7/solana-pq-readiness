@@ -398,6 +398,9 @@
     justify-content: center;
   }
   .status a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--target);
     float: none;
   }
   .strip {

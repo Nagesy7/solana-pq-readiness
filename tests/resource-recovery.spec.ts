@@ -36,10 +36,16 @@ for (const path of ["/", "/constellation/"]) {
 test("Pulse retries the archive without losing the selected category", async ({
   page,
 }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
   const { started } = await stallOnce(page, "**/pulse-history.json");
   await page.goto("/pulse/?category=project&archive=1");
   await started;
   await expect(page.getByText("Loading archive")).toBeVisible();
+  const status = page.getByRole("link", {
+    name: "Solana Status ↗",
+    exact: true,
+  });
+  expect((await status.boundingBox())?.height).toBeGreaterThanOrEqual(44);
   await reachTimeout(page);
   const retry = page.getByRole("button", { name: "Retry archive" });
   await expect(retry).toBeVisible();

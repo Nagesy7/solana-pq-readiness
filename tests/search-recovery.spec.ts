@@ -20,6 +20,7 @@ test.describe("quick search feed recovery", () => {
   test("does not call an indexed repository unlisted when the feed returns 503", async ({
     page,
   }) => {
+    await page.setViewportSize({ width: 320, height: 800 });
     const requests: string[] = [];
     page.on("request", (request) => requests.push(request.url()));
     await page.route("**/search.json", (route) =>
@@ -32,6 +33,15 @@ test.describe("quick search feed recovery", () => {
 
     await expect(dialog.getByText("Infrastructure unavailable.")).toBeVisible();
     await expect(dialog).not.toContainText("Unlisted repository");
+    const retry = dialog.getByRole("button", { name: "Retry search" });
+    // The compact header's icon-only width must not clip the retry label.
+    expect(
+      await retry.evaluate((button) => {
+        const label = document.createRange();
+        label.selectNodeContents(button);
+        return label.getClientRects().length;
+      }),
+    ).toBe(1);
     await expect(
       dialog.getByRole("link", { name: /Check locally/ }),
     ).toHaveCount(0);
