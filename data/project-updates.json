@@ -1,5 +1,68 @@
 [
   {
+    "pr": 299,
+    "mergedAt": "2026-12-28T04:08:28Z",
+    "title": "Recover stalled SolPQ tools and reduce search work across pages",
+    "detail": "Merged into main at f035770.",
+    "href": "/pulse/?category=project",
+    "action": "All project updates",
+    "commit": "f0357708ae43079d795d408e063df80afceba215"
+  },
+  {
+    "pr": 298,
+    "mergedAt": "2026-12-28T01:20:30Z",
+    "title": "Connect repository lookup, readiness evidence and maintainer follow-up",
+    "detail": "Merged into main at dad7908.",
+    "href": "/pulse/?category=project",
+    "action": "All project updates",
+    "commit": "dad7908854a8f26d849d8c6002c255edef9c9dd4"
+  },
+  {
+    "pr": 297,
+    "mergedAt": "2026-12-28T00:05:48Z",
+    "title": "Make repository checks the first action on the SolPQ homepage",
+    "detail": "Merged into main at 444112c.",
+    "href": "/pulse/?category=project",
+    "action": "All project updates",
+    "commit": "444112cab6b7c8e08b4066beea7b938b70c6b6dd"
+  },
+  {
+    "pr": 296,
+    "mergedAt": "2026-12-27T23:41:38Z",
+    "title": "Restore the SolPQ readiness index hero and keyboard access before hydration",
+    "detail": "Merged into main at 2728e23.",
+    "href": "/pulse/?category=project",
+    "action": "All project updates",
+    "commit": "2728e23d0f098b67b7472d6d8972f49c7dae8711"
+  },
+  {
+    "pr": 295,
+    "mergedAt": "2026-12-27T23:16:02Z",
+    "title": "Show release and cluster evidence across SolPQ and stabilize report navigation",
+    "detail": "Merged into main at c2d7117.",
+    "href": "/pulse/?category=project",
+    "action": "All project updates",
+    "commit": "c2d71174949f4de22b99dca6ff9dd60cc8b774e3"
+  },
+  {
+    "pr": 294,
+    "mergedAt": "2026-12-27T21:46:55Z",
+    "title": "Identify tested reader source separately from the scanned project",
+    "detail": "Merged into main at 5d97407.",
+    "href": "/pulse/?category=project",
+    "action": "All project updates",
+    "commit": "5d97407fbd6990bca68050bd3d28fdc18edbbd68"
+  },
+  {
+    "pr": 293,
+    "mergedAt": "2026-12-27T21:37:48Z",
+    "title": "Check every exported page and surface three experimental integrations",
+    "detail": "Merged into main at 1b91e48.",
+    "href": "/pulse/?category=project",
+    "action": "All project updates",
+    "commit": "1b91e48318e18537f90bddb6ec229890c6bd4953"
+  },
+  {
     "pr": 292,
     "mergedAt": "2026-12-27T20:41:23Z",
     "title": "Verify Yarn distribution bytes before excluding branch files",

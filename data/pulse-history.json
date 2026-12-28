@@ -2286,6 +2286,266 @@
       "detail": "Merged into main at 0c6e698.",
       "downstream": [],
       "commit": "bca0ecdcba33a8ba93b50bf5dfbd8e8347aa8d86"
+    },
+    {
+      "id": "https://solpq.xyz/pulse/#update-5466584087b61d92b9cf",
+      "subject": "0xNyk/solana-pq-readiness",
+      "title": "Verify Yarn distribution bytes before excluding branch files",
+      "at": "2026-12-27T20:41:23Z",
+      "category": "project",
+      "detail": "Merged into main at bca0ecd.",
+      "downstream": [],
+      "commit": "f0357708ae43079d795d408e063df80afceba215"
+    },
+    {
+      "id": "https://solpq.xyz/pulse/#update-6612e4e27ef1c44a1f3f",
+      "subject": "0xNyk/solana-pq-readiness",
+      "title": "Make evidence links distinguishable and easier to tap",
+      "at": "2026-12-27T20:36:50Z",
+      "category": "project",
+      "detail": "Merged into main at 9bd6747.",
+      "downstream": [],
+      "commit": "f0357708ae43079d795d408e063df80afceba215"
+    },
+    {
+      "id": "https://solpq.xyz/pulse/#update-b0cbcac6634deb0b6268",
+      "subject": "0xNyk/solana-pq-readiness",
+      "title": "Protect scoring averages against inconsistent client exclusions",
+      "at": "2026-12-27T20:31:45Z",
+      "category": "project",
+      "detail": "Merged into main at 2aa4567.",
+      "downstream": [],
+      "commit": "f0357708ae43079d795d408e063df80afceba215"
+    },
+    {
+      "id": "https://solpq.xyz/pulse/#update-3b58d05440a94156fdda",
+      "subject": "0xNyk/solana-pq-readiness",
+      "title": "Recover large branch source files within refresh limits",
+      "at": "2026-12-27T20:22:19Z",
+      "category": "project",
+      "detail": "Merged into main at bee01b5.",
+      "downstream": [],
+      "commit": "f0357708ae43079d795d408e063df80afceba215"
+    },
+    {
+      "id": "https://solpq.xyz/pulse/#update-042d40ebbe6ff7407c8d",
+      "subject": "0xNyk/solana-pq-readiness",
+      "title": "Avoid rescanning unchanged branches for vendored Yarn executables",
+      "at": "2026-12-27T20:05:07Z",
+      "category": "project",
+      "detail": "Merged into main at 892379a.",
+      "downstream": [],
+      "commit": "f0357708ae43079d795d408e063df80afceba215"
+    },
+    {
+      "id": "https://solpq.xyz/pulse/#update-98141f20e970651ca523",
+      "subject": "0xNyk/solana-pq-readiness",
+      "title": "Find experimental branches and inspect Payment Channels evidence",
+      "at": "2026-12-27T19:58:39Z",
+      "category": "project",
+      "detail": "Merged into main at 1498340.",
+      "downstream": [],
+      "commit": "f0357708ae43079d795d408e063df80afceba215"
+    },
+    {
+      "id": "https://solpq.xyz/pulse/#update-817741cc536af922cad6",
+      "subject": "0xNyk/solana-pq-readiness",
+      "title": "Keep scanning when a tracked repository is inaccessible",
+      "at": "2026-12-27T19:48:44Z",
+      "category": "project",
+      "detail": "Merged into main at 71cfddd.",
+      "downstream": [],
+      "commit": "f0357708ae43079d795d408e063df80afceba215"
+    },
+    {
+      "id": "https://solpq.xyz/pulse/#update-356ae369f0513a531ada",
+      "subject": "0xNyk/solana-pq-readiness",
+      "title": "Check public branch tips daily and surface experimental web3.js and Pay Kit evidence",
+      "at": "2026-12-27T19:38:25Z",
+      "category": "project",
+      "detail": "Merged into main at a82aaa2.",
+      "downstream": [],
+      "commit": "f0357708ae43079d795d408e063df80afceba215"
+    },
+    {
+      "id": "https://solpq.xyz/pulse/#update-19e3e1cb732d997a6476",
+      "subject": "0xNyk/solana-pq-readiness",
+      "title": "Automate Infrastructure Lab storage, Agave and observation runs",
+      "at": "2026-12-27T16:58:34Z",
+      "category": "project",
+      "detail": "Merged into main at 9d919e8.",
+      "downstream": [],
+      "commit": "f0357708ae43079d795d408e063df80afceba215"
+    },
+    {
+      "id": "https://solpq.xyz/pulse/#update-708cc3294acd70486104",
+      "subject": "SIMD-0772",
+      "title": "SIMD-0772 · Agave implementation",
+      "at": "2026-12-27T15:36:30Z",
+      "category": "protocol",
+      "detail": "Post Quantum Consensus Safety · Pull request draft",
+      "downstream": [],
+      "commit": "f0357708ae43079d795d408e063df80afceba215"
+    },
+    {
+      "id": "https://solpq.xyz/pulse/#update-b000acfbce85817daf39",
+      "subject": "0xNyk/solana-pq-readiness",
+      "title": "Refresh the partial LaserStream benchmark at a fixed UTC cutoff",
+      "at": "2026-12-27T07:44:11Z",
+      "category": "project",
+      "detail": "Merged into main at 49f6be5.",
+      "downstream": [],
+      "commit": "f0357708ae43079d795d408e063df80afceba215"
+    },
+    {
+      "id": "https://solpq.xyz/pulse/#update-e25bcce8f9d3b75955da",
+      "subject": "0xNyk/solana-pq-readiness",
+      "title": "Align SolPQ agent and workflow pins with batch report support",
+      "at": "2026-12-27T07:39:21Z",
+      "category": "project",
+      "detail": "Merged into main at 43f7da9.",
+      "downstream": [],
+      "commit": "f0357708ae43079d795d408e063df80afceba215"
+    },
+    {
+      "id": "https://solpq.xyz/pulse/#update-ddc31fbf8897170112cf",
+      "subject": "0xNyk/solana-pq-readiness",
+      "title": "Build private validator manifests directly from collector reports",
+      "at": "2026-12-27T07:39:09Z",
+      "category": "project",
+      "detail": "Merged into main at 4dea321.",
+      "downstream": [],
+      "commit": "f0357708ae43079d795d408e063df80afceba215"
+    },
+    {
+      "id": "https://solpq.xyz/pulse/#update-2da682624685bf9fc2bd",
+      "subject": "0xNyk/solana-pq-readiness",
+      "title": "Compare modeled ledger demand over the next three hours of LaserStream blocks",
+      "at": "2026-12-27T07:33:09Z",
+      "category": "project",
+      "detail": "Merged into main at d4f047f.",
+      "downstream": [],
+      "commit": "f0357708ae43079d795d408e063df80afceba215"
+    },
+    {
+      "id": "https://solpq.xyz/pulse/#update-21ceff91822402dde484",
+      "subject": "0xNyk/solana-pq-readiness",
+      "title": "Validate paired validator storage captures before comparing disk activity",
+      "at": "2026-12-27T07:33:01Z",
+      "category": "project",
+      "detail": "Merged into main at 932f43a.",
+      "downstream": [],
+      "commit": "f0357708ae43079d795d408e063df80afceba215"
+    },
+    {
+      "id": "https://solpq.xyz/pulse/#update-5b1fe0404f60cbc65140",
+      "subject": "0xNyk/solana-pq-readiness",
+      "title": "Explore block losses and Token-2022 sensitivity on the research page",
+      "at": "2026-12-27T06:53:06Z",
+      "category": "project",
+      "detail": "Merged into main at ae595ab.",
+      "downstream": [],
+      "commit": "f0357708ae43079d795d408e063df80afceba215"
+    },
+    {
+      "id": "https://solpq.xyz/pulse/#update-5d18be30787264bd0665",
+      "subject": "0xNyk/solana-pq-readiness",
+      "title": "Credit active research infrastructure providers below the SolPQ hero",
+      "at": "2026-12-27T06:52:58Z",
+      "category": "project",
+      "detail": "Merged into main at 696a7a3.",
+      "downstream": [],
+      "commit": "f0357708ae43079d795d408e063df80afceba215"
+    },
+    {
+      "id": "https://solpq.xyz/pulse/#update-bb72f678c1f04fb67365",
+      "subject": "0xNyk/solana-pq-readiness",
+      "title": "Show where modeled 8 and 12 KiB overflows cluster across sampled blocks",
+      "at": "2026-12-27T06:52:50Z",
+      "category": "project",
+      "detail": "Merged into main at 9e11d61.",
+      "downstream": [],
+      "commit": "f0357708ae43079d795d408e063df80afceba215"
+    },
+    {
+      "id": "https://solpq.xyz/pulse/#update-c699441c4a83da7f7431",
+      "subject": "0xNyk/solana-pq-readiness",
+      "title": "Compare Token-2022 volume and modeled overflow across 15,000 subsequent blocks",
+      "at": "2026-12-27T06:52:42Z",
+      "category": "project",
+      "detail": "Merged into main at 889f47a.",
+      "downstream": [],
+      "commit": "f0357708ae43079d795d408e063df80afceba215"
+    },
+    {
+      "id": "https://solpq.xyz/pulse/#update-d696ad0aa8d29946c81c",
+      "subject": "0xNyk/solana-pq-readiness",
+      "title": "Compare Token-2022 peaks with ten workload-matched blocks",
+      "at": "2026-12-27T06:52:34Z",
+      "category": "project",
+      "detail": "Merged into main at e0d2567.",
+      "downstream": [],
+      "commit": "f0357708ae43079d795d408e063df80afceba215"
+    },
+    {
+      "id": "https://solpq.xyz/pulse/#update-7b0d2e8fbc60081bf436",
+      "subject": "0xNyk/solana-pq-readiness",
+      "title": "Measure mixed signer capacity in the ten Token-2022 peak blocks",
+      "at": "2026-12-27T06:52:25Z",
+      "category": "project",
+      "detail": "Merged into main at e4f57de.",
+      "downstream": [],
+      "commit": "f0357708ae43079d795d408e063df80afceba215"
+    },
+    {
+      "id": "https://solpq.xyz/pulse/#update-42722ee0e962e232e4ab",
+      "subject": "0xNyk/solana-pq-readiness",
+      "title": "Compare modeled packing losses by block byte pressure at both caps",
+      "at": "2026-12-27T06:52:17Z",
+      "category": "project",
+      "detail": "Merged into main at 271962c.",
+      "downstream": [],
+      "commit": "f0357708ae43079d795d408e063df80afceba215"
+    },
+    {
+      "id": "https://solpq.xyz/pulse/#update-e1c6b789d7932538c903",
+      "subject": "0xNyk/solana-pq-readiness",
+      "title": "Synchronize the section navigation test with menu hydration",
+      "at": "2026-12-27T06:52:09Z",
+      "category": "project",
+      "detail": "Merged into main at 8119b5b.",
+      "downstream": [],
+      "commit": "f0357708ae43079d795d408e063df80afceba215"
+    },
+    {
+      "id": "https://solpq.xyz/pulse/#update-fb8a530ee30360c66508",
+      "subject": "0xNyk/solana-pq-readiness",
+      "title": "Select Pulse provenance cards by immutable pull request links",
+      "at": "2026-12-27T06:52:01Z",
+      "category": "project",
+      "detail": "Merged into main at 4283afa.",
+      "downstream": [],
+      "commit": "f0357708ae43079d795d408e063df80afceba215"
+    },
+    {
+      "id": "https://solpq.xyz/pulse/#update-bb4d321a835359540e38",
+      "subject": "0xNyk/solana-pq-readiness",
+      "title": "Build Infrastructure Lab for modeled ledger demand and local validator reports",
+      "at": "2026-12-27T06:51:52Z",
+      "category": "project",
+      "detail": "Merged into main at de23324.",
+      "downstream": [],
+      "commit": "f0357708ae43079d795d408e063df80afceba215"
+    },
+    {
+      "id": "https://solpq.xyz/pulse/#update-56a3f67438805a4ccbb5",
+      "subject": "0xNyk/solana-pq-readiness",
+      "title": "Measure validator disk I/O with an anonymous Linux collector",
+      "at": "2026-12-27T06:51:19Z",
+      "category": "project",
+      "detail": "Merged into main at a1c9df5.",
+      "downstream": [],
+      "commit": "f0357708ae43079d795d408e063df80afceba215"
     }
   ]
 }
