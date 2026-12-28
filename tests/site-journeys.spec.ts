@@ -250,12 +250,8 @@ test("a delayed deep link identifies fallback, restores filtered track and suppo
   await expect(crumb).toHaveAttribute("href", /runtime=PASSED/);
   const index = new URL(passed, page.url());
   await crumb.click();
-  // Wait for the index document. Hydration still has to restore the fragment.
-  await page.waitForURL(
-    (url) => url.origin === index.origin && url.pathname === index.pathname,
-    { waitUntil: "domcontentloaded" },
-  );
-  await expect(page).toHaveURL(passed);
+  // Avoid taking a full accessibility snapshot on each URL mismatch during hydration.
+  await expect.poll(() => page.url(), { timeout: 5000 }).toBe(index.href);
   await expect(link).toBeFocused();
   await expect(link).toBeInViewport();
   await page.goBack();
