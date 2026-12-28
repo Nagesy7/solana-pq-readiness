@@ -313,6 +313,13 @@ export default function Page() {
             vectors).
           </p>
           <p>
+            <a href="https://github.com/0xNyk/key-rotation-lean">
+              key-rotation-lean
+            </a>{" "}
+            models 2-of-2 atomic key rotation and SIMD-0759 / SIMD-0791 TxV2
+            byte budgets (75 theorems, 0 sorry, 38 conformance vectors).
+          </p>
+          <p>
             In your PR, include the base and head commits, affected check, file
             and line, tested build, and the behavior you reproduced. Link to the{" "}
             <a href="/data.json">PQ snapshot</a> and distinguish measured

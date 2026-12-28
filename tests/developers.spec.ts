@@ -168,6 +168,12 @@ test("lists formal Lean 4 specs without treating them as runtime tests", async (
   await expect(runtime).toContainText(
     "models merged SIMD-0772 (130 theorems, 0 sorry, 61 conformance vectors)",
   );
+  await expect(
+    runtime.getByRole("link", { name: "key-rotation-lean" }),
+  ).toHaveAttribute("href", "https://github.com/0xNyk/key-rotation-lean");
+  await expect(runtime).toContainText(
+    "models 2-of-2 atomic key rotation and SIMD-0759 / SIMD-0791 TxV2 byte budgets (75 theorems, 0 sorry, 38 conformance vectors)",
+  );
 });
 
 test("ranks top unblockers and links each one to its workflow", async ({
