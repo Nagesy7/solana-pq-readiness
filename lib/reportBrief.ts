@@ -2,6 +2,7 @@
 import { readiness, resultLabels } from "./readiness";
 import { checks, type Repository } from "./audit";
 import { audit } from "./reports";
+import { parserPin } from "./parserPins";
 import { canonicalFamilyOf } from "./upstream";
 
 const readers = new Map(readiness.readers.rows.map((row) => [row.repo, row]));
@@ -36,15 +37,21 @@ export function reportBrief(repo: Repository) {
             : issue
               ? "Review " + issue.label + "."
               : "Monitor the next revision.";
-  const build = row?.testedSha
-    ? row.testedRepo + "@" + row.testedSha.slice(0, 8)
+  // Presentation only. Keep the published readiness model and scores intact.
+  const parser = parserPin(repo);
+  const channel = parser ? "source" : row?.channel;
+  const testedSha = parser?.tested_sha ?? row?.testedSha;
+  const testedRepo = parser?.tested_repo ?? row?.testedRepo;
+  const build = testedSha
+    ? testedRepo + "@" + testedSha.slice(0, 8)
     : row?.packageName && row.version
       ? row.packageName + "@" + row.version
       : "";
   const provenance = row
     ? [
         row.operation,
-        row.channel === "source" ? "source build" : row.channel,
+        channel === "source" ? "source build" : channel,
+        parser && row.packageName + " " + row.version,
         build,
         row.testedAt?.slice(0, 10) ?? "Test date unknown",
       ]
@@ -58,5 +65,15 @@ export function reportBrief(repo: Repository) {
   const detail = [status, provenance, fixtures, action]
     .filter(Boolean)
     .join(" · ");
-  return { status, action, provenance, detail, row, owner };
+  return {
+    status,
+    action,
+    provenance,
+    detail,
+    row,
+    owner,
+    parser,
+    channel,
+    testedSha,
+  };
 }

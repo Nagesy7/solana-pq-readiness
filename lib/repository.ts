@@ -1,3 +1,4 @@
+import { projects } from "./downstreamProjects";
 import { CANONICAL_PACKAGE_MAP } from "./upstream";
 
 /** Only return slugs safe to put verbatim in shell commands, YAML and Markdown. */
@@ -14,12 +15,21 @@ export function repositorySlug(input: string): string {
     : slug;
 }
 
+const packageProjects = new Map([
+  ...Object.entries(CANONICAL_PACKAGE_MAP).map(
+    ([name, family]) => [name.toLowerCase(), family.upstreamRepo] as const,
+  ),
+  ...Object.entries(projects).map(
+    ([name, repo]) => [name.toLowerCase(), repo] as const,
+  ),
+]);
+
 export function lookup(input: string) {
   const value = input.trim();
-  const pkg = Object.entries(CANONICAL_PACKAGE_MAP).find(
-    ([name]) => name.toLowerCase() === value.toLowerCase(),
-  )?.[1];
-  const slug = pkg?.upstreamRepo ?? repositorySlug(value);
+  // A shared dependency family can include several independently tested forks.
+  const key = value.toLowerCase();
+  const pkg = packageProjects.get(key);
+  const slug = pkg ?? repositorySlug(value);
   const url = /:\/\/|^github\.com\//i.test(value);
   const message = url
     ? slug

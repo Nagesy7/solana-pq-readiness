@@ -72,6 +72,25 @@ function download(rows: Summary[], kind: IndexKind) {
 const shortList = 20;
 const nameCollator = new Intl.Collator("en");
 
+// Keep the focusable fragment inside a normal grid item. Chromium skips
+// descendants of a direct negative-tabindex child in grid reading order.
+function IndexBody({
+  isCon,
+  children,
+}: {
+  isCon: boolean;
+  children: React.ReactNode;
+}) {
+  if (isCon) return <div>{children}</div>;
+  return (
+    <div>
+      <div id="decision" tabIndex={-1}>
+        {children}
+      </div>
+    </div>
+  );
+}
+
 export default function Dashboard({
   rows,
   kind = "pq",
@@ -522,7 +541,11 @@ export default function Dashboard({
   }
   const exact = rows.find((row) => row.repo.toLowerCase() === query);
   return (
-    <main id="content" tabIndex={-1}>
+    <main
+      id="content"
+      className={isCon ? undefined : "home-overview"}
+      tabIndex={-1}
+    >
       <MapFilter.Provider
         value={{
           layer,
@@ -536,10 +559,7 @@ export default function Dashboard({
       >
         {intro}
       </MapFilter.Provider>
-      <div
-        id={isCon ? undefined : "decision"}
-        tabIndex={isCon ? undefined : -1}
-      >
+      <IndexBody isCon={isCon}>
         {decisionLinks}
         <section id="repositories" aria-labelledby="repo-title" tabIndex={-1}>
           {!urlReady && (
@@ -1002,7 +1022,7 @@ export default function Dashboard({
           )}
         </section>
         {detail}
-      </div>
+      </IndexBody>
       {children}
     </main>
   );

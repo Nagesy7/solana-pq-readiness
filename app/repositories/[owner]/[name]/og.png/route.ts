@@ -11,8 +11,8 @@ export async function GET(
   context: RouteContext<"/repositories/[owner]/[name]/og.png">,
 ) {
   const repo = findReport(await context.params);
-  const { row, status } = reportBrief(repo);
-  const test = row?.testedSha?.slice(0, 8) ?? row?.version;
+  const { row, status, channel, testedSha, parser } = reportBrief(repo);
+  const test = testedSha?.slice(0, 8) ?? row?.version;
   const result =
     row?.kind === "indirect"
       ? "Library only"
@@ -29,7 +29,10 @@ export async function GET(
       " " +
       audit.audit_date,
     [
-      [repo.score + "/" + (repo.max_score ?? 100), "PQ · " + repo.short_sha],
+      [
+        repo.score + "/" + (repo.max_score ?? 100),
+        (parser ? "PQ scan · " : "PQ · ") + repo.short_sha,
+      ],
       [
         result,
         row?.testedAt
@@ -41,9 +44,11 @@ export async function GET(
       [
         test && test.length <= 14 ? test : repo.short_sha,
         test && test.length <= 14
-          ? row?.channel === "source"
-            ? "Tested source"
-            : "Tested " + row?.channel
+          ? parser
+            ? "Tested source · " + row?.version
+            : channel === "source"
+              ? "Tested source"
+              : "Tested " + channel
           : "Scanned revision",
       ],
     ],

@@ -7,7 +7,7 @@ import {
   readiness as dashboard,
   resultLabels,
 } from "../../../../lib/readiness";
-import { readerSource, withReaderSource } from "../../../../lib/readerSource";
+import { readerSource } from "../../../../lib/readerSource";
 import experimentalBranches from "../../../../data/experimental-branches.json";
 import { ResultsBackLink } from "../../../ResultsNavigation";
 import CopyEvidence from "./CopyEvidence";
@@ -101,8 +101,15 @@ export default async function Report(props: Props) {
     : runtimeLabels[runtimeState(repo)];
   const next = pathToMax(repo, previews).steps[0];
   const tested = repo.runtime_evidence ?? repo.library_test;
-  const reader = readerSource(repo);
-  const { row: result, status, provenance, action, owner } = reportBrief(repo);
+  const {
+    row: result,
+    status,
+    provenance,
+    action,
+    owner,
+    parser,
+  } = reportBrief(repo);
+  const reader = parser ?? readerSource(repo);
   const scope = result ? resultLabels[result.kind] + " · " + provenance : null;
   const upstreamScan = owner
     ? snapshot.repos.find((row) => row.repo === owner)?.head_sha
@@ -363,7 +370,14 @@ export default async function Report(props: Props) {
         </div>
         <div id="pq-evidence">
           <Evidence
-            repo={withReaderSource(repo)}
+            repo={
+              reader && repo.runtime_evidence
+                ? {
+                    ...repo,
+                    runtime_evidence: { ...repo.runtime_evidence, ...reader },
+                  }
+                : repo
+            }
             nextStepsId="next-steps"
             previews={previews}
           />

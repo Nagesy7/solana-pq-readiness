@@ -145,6 +145,7 @@ export default function Timeline({
         .toLowerCase()
         .includes(term),
   );
+  const days = found.map((event) => event.at.slice(0, 10)).sort();
   const fragment = (e: PulseEvent) =>
     e.id.split("#")[1] + (archive ? "-" + Date.parse(e.at) : "");
   useEffect(() => {
@@ -291,6 +292,13 @@ export default function Timeline({
       <div className={s.count}>
         <span role="status">
           {found.length} of {rows.length} updates · UTC
+          {days.length > 0 && (
+            <>
+              {" "}
+              · {archive ? "Archive" : "Feed"} · {days[0]}
+              {days[0] !== days.at(-1) && " to " + days.at(-1)}
+            </>
+          )}
         </span>
         {(watching || category !== "all" || q) && (
           <button onClick={() => change("all", "", false, false)}>

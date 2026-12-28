@@ -639,7 +639,7 @@
 .actions a:hover {
   text-decoration: underline;
 }
-:global(.home-overview) > .setup {
+:global(#content) > .setup {
   margin-block-start: 0;
 }
 .setup {
@@ -780,8 +780,14 @@
   .home :global(.report-summary) {
     display: none;
   }
+  /* Reserve the disclosure row while the fragment opens a static map.
+     Revealing it during hydration must not move a tile under a finger. */
   .setup:has(.map:target):not(:has(input[data-ready])) .disclosure {
-    display: none;
+    visibility: hidden;
+  }
+  /* The keyboard hint may take a second line after hydration. */
+  .map .filterBar {
+    min-height: calc(2lh + 2 * var(--space-2) + 1px);
   }
   .setup .map {
     grid-row: auto;

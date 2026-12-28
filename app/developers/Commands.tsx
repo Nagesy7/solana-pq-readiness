@@ -9,7 +9,7 @@ import {
   type ReactNode,
 } from "react";
 import { agentBlock, firstPrompt, scannerCommit } from "../../lib/agents";
-import { lookup, repositorySlug } from "../../lib/repository";
+import { lookup } from "../../lib/repository";
 import { reportPath, source } from "../../lib/site";
 import styles from "./guide.module.css";
 
@@ -86,15 +86,18 @@ export function ProjectSelection({
       const requested = handoff
         ? new URLSearchParams(url.hash.split("?")[1]).get("repo")
         : params.get("repo");
+      const manualInput = params.has("custom") || handoff;
+      const selection = lookup(
+        requested ??
+          (manualInput
+            ? (history.state?.customRepo ?? lastCustom.current)
+            : ""),
+      ).slug;
       const match = repos.find(
-        (r) => r.toLowerCase() === requested?.toLowerCase(),
+        (r) => r.toLowerCase() === selection.toLowerCase(),
       );
-      const manual = params.has("custom") || (requested !== null && !match);
-      const next = manual
-        ? repositorySlug(
-            requested ?? history.state?.customRepo ?? lastCustom.current,
-          )
-        : (match ?? "anza-xyz/agave");
+      const manual = Boolean(manualInput) || (requested !== null && !match);
+      const next = match ?? (manual ? selection : "anza-xyz/agave");
       setBoth(
         params.get("ci") === "both" && (manual || clients.includes(next)),
       );
@@ -105,6 +108,10 @@ export function ProjectSelection({
         params.get("index") === "constellation" &&
           (manual || clients.includes(next)),
       );
+      if (match && !manual && match !== requested) {
+        params.set("repo", match);
+        history.replaceState(history.state, "", url);
+      }
       if (manual) {
         // The name may be private. Keep it in this history entry, off the request URL.
         lastCustom.current = next;
@@ -140,7 +147,7 @@ export function ProjectSelection({
     const url = new URL(location.href);
     const state = { ...history.state };
     if (manual) {
-      lastCustom.current = repositorySlug(value);
+      lastCustom.current = lookup(value).slug;
       state.customRepo = lastCustom.current;
       url.searchParams.delete("repo");
       url.searchParams.set("custom", "1");

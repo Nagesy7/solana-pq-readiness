@@ -62,13 +62,11 @@ function Intro() {
         }}
       />
       <ConstellationDataset />
-      <div className="home-overview">
-        <Overview rows={rows} version={version} date={date}>
-          <ReaderEvidence />
-        </Overview>
-        <RepositorySetup rows={rows} version={version} />
-        <ResearchSupport />
-      </div>
+      <Overview rows={rows} version={version} date={date}>
+        <ReaderEvidence />
+      </Overview>
+      <RepositorySetup rows={rows} version={version} />
+      <ResearchSupport />
       <Summary />
       <Metrics />
     </>
