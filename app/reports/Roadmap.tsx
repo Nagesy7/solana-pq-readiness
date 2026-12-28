@@ -76,10 +76,9 @@ export default function Roadmap() {
           Some vaults already check post-quantum signatures inside a program.
           Each transaction to them still needs an Ed25519 signature to pay its
           fee. Direct reader tests cover {tested} scored readers, and{" "}
-          <a href="/#software">
-            {passed} of them passed V2
-          </a>
-          . {readiness.readers.indirect} more have dependency evidence only.
+          <a href="/#software">{passed} of them passed V2</a>. The index
+          classifies {readiness.readers.indirect} more as dependency-only.{" "}
+          <a href="/interop/#direct-readers">See scoped reader checks</a>.
         </p>
       </section>
 

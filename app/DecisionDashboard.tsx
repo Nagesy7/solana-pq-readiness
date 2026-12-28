@@ -38,7 +38,7 @@ export function ReaderEvidence() {
           [
             ["Direct pass", model.readers.passed],
             ["Direct failure", model.readers.failed],
-            ["Dependency only", model.readers.indirect],
+            ["Indexed dependency evidence", model.readers.indirect],
             ["Untested", model.readers.untested],
             ["Stale", model.readers.stale],
           ] as const
@@ -317,7 +317,9 @@ export default function DecisionDashboard() {
           The same {model.readers.passed} readers passed in both counts. Among
           direct tests, {model.readers.success.display} passed. Across the full
           group, {model.readers.verified.display} passed V2. The larger group
-          includes {model.readers.indirect} with only a dependency test.{" "}
+          includes {model.readers.indirect} with dependency evidence in the
+          index. <a href="/interop/#direct-readers">See scoped reader checks</a>
+          .{" "}
           {model.sizes.kib12.readers.numerator === 1
             ? "One reads 12 KiB."
             : model.sizes.kib12.readers.numerator + " read 12 KiB."}
@@ -326,14 +328,15 @@ export default function DecisionDashboard() {
           <summary>Reader coverage by evidence and size</summary>
           <p>
             {model.readers.withoutTest.display} transaction projects lack a
-            direct reader test. {model.readers.noReader} transaction rows have
-            no reader. {model.readers.sourceOnly} programs and tools follow the
-            source-only track.
+            direct reader test in the index. {model.readers.noReader}{" "}
+            transaction rows have no reader. {model.readers.sourceOnly} programs
+            and tools follow the source-only track.
           </p>
           <p>
             {model.readers.blocked.display} eligible readers have a direct
             failure or a dependency blocker. These groups overlap at the{" "}
-            {model.readers.indirect} dependency-only readers.
+            {model.readers.indirect} readers classified as dependency-only in
+            the index.
           </p>
           <TableScroll>
             <table className={styles.table}>
@@ -524,7 +527,10 @@ export default function DecisionDashboard() {
           {model.blockers.next.map((item) => (
             <li key={item.audience}>
               <a href={item.href}>
-                {item.audience}: {item.text}
+                {item.audience}:{" "}
+                {item.audience === "Project owner"
+                  ? `${model.readers.indirect} scored readers have dependency evidence in the index. Check the index entry for your project.`
+                  : item.text}
               </a>
             </li>
           ))}

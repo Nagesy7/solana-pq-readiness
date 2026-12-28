@@ -51,7 +51,8 @@ export default function Dependencies({ rows }: { rows: ProjectLock[] }) {
       <p>
         Trace a library test to a project at a specific commit. Multiple
         versions can coexist in a lockfile. A Go requirement can change during
-        version selection. Each application still needs its own test.
+        version selection.{" "}
+        <a href="#direct-readers">See scoped reader checks</a>.
       </p>
       <div className={s.filters}>
         <label>

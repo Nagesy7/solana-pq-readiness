@@ -854,11 +854,12 @@ export function deriveReadiness(overrides: Partial<ReadinessSources> = {}) {
 
   const lead =
     (tested
-      ? rate(passed, tested).display + " tested readers passed"
-      : "Direct reader tests · No data") +
+      ? rate(passed, tested).display +
+        " readers with indexed direct tests passed V2"
+      : "Indexed direct reader tests · No data") +
     " · " +
     (scored.length - tested) +
-    " more await direct tests";
+    " more eligible readers lack a direct test in the index";
   const model = {
     schemaVersion: READINESS_SCHEMA,
     generatedAt: src.snapshot.generated_at,
@@ -1085,8 +1086,9 @@ export function readinessCopy(model = readiness) {
       ". Verified share " +
       model.readers.verified.display +
       ".",
-    model.readers.withoutTest.display +
-      " transaction projects lack a direct reader test. " +
+    "In the index, " +
+      model.readers.withoutTest.display +
+      " transaction projects lack a direct reader test and " +
       model.readers.blocked.display +
       " eligible readers have direct or dependency blockers.",
     "Edgenet V2 · " +

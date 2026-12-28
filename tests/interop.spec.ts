@@ -1,6 +1,53 @@
 import { expect, test } from "@playwright/test";
+import { readiness } from "../lib/readiness";
 
 test.describe("SolPQ interoperability evidence", () => {
+  test("publishes the dated reader checks separately from the dependency inventory", async ({
+    page,
+    request,
+  }) => {
+    const body = await (await request.get("/interop.json")).json();
+    const evidence = body.directReaders;
+    expect(evidence.observedAt).toBe("2026-12-28");
+    expect(evidence.isolated).toHaveLength(38);
+    expect(evidence.partial).toHaveLength(10);
+    expect(evidence.blocked).toHaveLength(15);
+    expect(evidence.additions).toHaveLength(2);
+    expect(evidence.additionalChecks).toHaveLength(3);
+
+    await page.setViewportSize({ width: 320, height: 820 });
+    await page.goto(evidence.href);
+    const section = page.getByRole("region", {
+      name: "Scoped transaction reader checks",
+    });
+    await expect(section).toContainText(
+      `The index counts ${readiness.readers.tested} direct tests`,
+    );
+    await expect(section).toContainText(
+      `The inventory now lists ${body.dependencies.length} projects`,
+    );
+    await expect(section).toContainText(
+      "149 of 156 observations stopped in parsing and 7 stopped at size guards",
+    );
+    const isolated = section
+      .locator("summary")
+      .getByText("Isolated readers · 38");
+    await isolated.focus();
+    await isolated.press("Enter");
+    const okx = section.locator("summary").getByText("okx/go-wallet-sdk");
+    await okx.focus();
+    await okx.press("Enter");
+    const okxDetails = okx.locator("..");
+    await expect(okxDetails).toContainText("Write changed bytes");
+    await expect(okxDetails.getByRole("link")).toHaveAttribute(
+      "href",
+      /github\.com\/okx\/go-wallet-sdk\/blob\/[0-9a-f]{40}\/.+#L209/,
+    );
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(320);
+  });
+
   test("publishes a versioned replay, matrix, graph, and deployment record", async ({
     request,
   }) => {

@@ -18,6 +18,7 @@ import lifiReader from "../../data/lifi-reader.json";
 import { deployment } from "../../data/validator-deployments.json";
 import { snapReader } from "../../lib/snapReader";
 import { source } from "../../lib/site";
+import { directReaders } from "../../lib/interop-direct-readers";
 export const dynamic = "force-static";
 export function GET() {
   return Response.json({
@@ -38,6 +39,7 @@ export function GET() {
     retestQueue,
     retestCoverage,
     downstream,
+    directReaders,
     dependencies: projectLocks.map(({ releases, ...row }) => ({
       ...row,
       retest: retestPlan({ ...row, releases }),

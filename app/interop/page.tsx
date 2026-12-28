@@ -16,6 +16,8 @@ import { evidenceLabels } from "../../lib/evidence-labels";
 import { ReplayButton } from "../sync/Payment";
 import Validators from "./Validators";
 import Dependencies from "./Dependencies";
+import DirectReaders from "./DirectReaders";
+import { readiness } from "../../lib/readiness";
 import s from "./interop.module.css";
 import ReadinessStrip from "../ReadinessStrip";
 const path = "/interop/";
@@ -36,7 +38,7 @@ export default function Page() {
     <ReportPage
       path={path}
       summary={{
-        title: "Downstream projects",
+        title: "Dependency inventory",
         section: "resolved-dependencies",
         groups: Object.entries(evidenceLabels).flatMap(
           ([key, label]): [string, number][] => {
@@ -47,6 +49,10 @@ export default function Page() {
       }}
     >
       <ReadinessStrip focus="journeys" />
+      <DirectReaders
+        indexedTests={readiness.readers.tested}
+        dependencyCount={projectLocks.length}
+      />
       <section id="payment-readers" className={s.block}>
         <div className={s.head}>
           <h2>One payment, three readers</h2>

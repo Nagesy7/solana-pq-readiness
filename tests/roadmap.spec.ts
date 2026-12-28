@@ -29,8 +29,13 @@ test("the roadmap counts V2 readers from the published index", async ({
     `Direct reader tests cover ${readiness.readers.tested} scored readers, and ${readiness.readers.passed} of them`,
   );
   await expect(page.locator("#pq-roadmap")).toContainText(
-    `${readiness.readers.indirect} more have dependency evidence only`,
+    `The index classifies ${readiness.readers.indirect} more as dependency-only`,
   );
+  await expect(
+    page
+      .locator("#pq-roadmap")
+      .getByRole("link", { name: "See scoped reader checks" }),
+  ).toHaveAttribute("href", "/interop/#direct-readers");
 });
 
 test("old roadmap links in the research page reach the new page", async ({
