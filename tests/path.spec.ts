@@ -32,6 +32,29 @@ test("the steps of every repository add up to its maximum", () => {
   }
 });
 
+test("an untested reader has no runtime credit or inferred failure", () => {
+  const repo: Repository = {
+    ...repos[0],
+    repo: "example/decoder",
+    runtime_status: "UNTESTED",
+    runtime_evidence: undefined,
+    library_test: undefined,
+    no_reader: undefined,
+    source_only: false,
+    untested_reason: "The SDK exports decodeSolanaTransaction.",
+    checks: Object.fromEntries(
+      Object.entries(repos[0].checks).map(([key, check]) => [
+        key,
+        { ...check, status: "PASS", points: 20 },
+      ]),
+    ) as Repository["checks"],
+  };
+  expect(support(repo).pq.answer).toBe("UNKNOWN");
+  const step = pathToMax(repo).steps.find((s) => s.key === "v2")!;
+  expect(step.detail).toContain("decodeSolanaTransaction");
+  expect(step.detail).not.toContain("Nothing in this project");
+});
+
 test("offers no V2 points for a function that can only read", () => {
   const format = new Map(
     wires.map((w) => [w.transaction, w.format] as [string, string]),

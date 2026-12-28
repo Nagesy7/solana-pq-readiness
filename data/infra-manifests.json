@@ -924,6 +924,12 @@
     "links": [],
     "path": "Cargo.toml"
   },
+  "Nagesy7/qubitstead-policy-vault": {
+    "commit": "9ca4d9d90b3dd38818d10f0d213f259ce1d859cb",
+    "links": [],
+    "missing": true,
+    "path": "Cargo.toml"
+  },
   "OneKeyHQ/app-monorepo": {
     "commit": "f5144e6f139ca3c0b1ae460ffc2d76bd1638bdbe",
     "links": [],

@@ -1,9 +1,9 @@
 {
-  "generated_at": "2026-12-28T04:34:41Z",
+  "generated_at": "2026-12-28T20:02:34Z",
   "audit_date": "Dec 28, 2026",
   "edgenet_version": "5.0.0-alpha.2",
-  "total_repos": 263,
-  "avg_score": 28.3,
+  "total_repos": 264,
+  "avg_score": 28.5,
   "star_weighted_avg_score": 27.8,
   "source_only_summary": {
     "total": 86,
@@ -13,7 +13,7 @@
   },
   "grade_counts": {
     "BROAD": 0,
-    "MODERATE": 2,
+    "MODERATE": 3,
     "LIMITED": 99,
     "MINIMAL": 16,
     "SOURCE": 146
@@ -22,43 +22,43 @@
     "PASSED": 2,
     "PARTIAL": 0,
     "FAILED": 50,
-    "UNTESTED": 211
+    "UNTESTED": 212
   },
   "check_stats": {
     "off_curve": {
       "fail_count": 4,
       "partial_count": 25,
-      "pass_count": 234,
+      "pass_count": 235,
       "fail_pct": 1.5,
       "non_pass_pct": 11.0
     },
     "wire_limit": {
       "fail_count": 33,
       "partial_count": 29,
-      "pass_count": 201,
+      "pass_count": 202,
       "fail_pct": 12.5,
-      "non_pass_pct": 23.6
+      "non_pass_pct": 23.5
     },
     "crypto_assumptions": {
       "fail_count": 49,
       "partial_count": 211,
-      "pass_count": 3,
+      "pass_count": 4,
       "fail_pct": 18.6,
-      "non_pass_pct": 98.9
+      "non_pass_pct": 98.5
     },
     "txv2_config": {
       "fail_count": 54,
       "partial_count": 8,
-      "pass_count": 201,
+      "pass_count": 202,
       "fail_pct": 20.5,
-      "non_pass_pct": 23.6
+      "non_pass_pct": 23.5
     },
     "sdk_readiness": {
       "fail_count": 43,
       "partial_count": 82,
-      "pass_count": 138,
+      "pass_count": 139,
       "fail_pct": 16.3,
-      "non_pass_pct": 47.5
+      "non_pass_pct": 47.3
     }
   },
   "repos": [
@@ -367,6 +367,102 @@
           }
         ]
       }
+    },
+    {
+      "name": "QubitStead Policy-Vault",
+      "repo": "Nagesy7/qubitstead-policy-vault",
+      "url": "https://github.com/Nagesy7/qubitstead-policy-vault",
+      "category": "Wallets, Infra & Core Baseline",
+      "stars": 0,
+      "language": "Rust",
+      "default_branch": "main",
+      "head_sha": "9ca4d9d90b3dd38818d10f0d213f259ce1d859cb",
+      "short_sha": "9ca4d9d9",
+      "pushed_at": "2026-12-28",
+      "files_scanned": 6,
+      "runtime_status": "UNTESTED",
+      "source_score": 100,
+      "source_points": 50,
+      "runtime_points": 0,
+      "kib12_points": 0,
+      "pq_runtime_points": 0,
+      "score": 50,
+      "max_score": 100,
+      "grade": "MODERATE",
+      "checks": {
+        "off_curve": {
+          "status": "PASS",
+          "points": 20,
+          "summary": "No on-curve owner rejection or unsafe default ATA derivation detected in source.",
+          "fix": "",
+          "evidence": []
+        },
+        "wire_limit": {
+          "status": "PASS",
+          "points": 20,
+          "summary": "No hardcoded 1,232-byte transaction size limit found in source.",
+          "fix": "",
+          "evidence": []
+        },
+        "crypto_assumptions": {
+          "status": "PASS",
+          "points": 20,
+          "summary": "Includes ML-DSA / post-quantum cryptographic primitives or scheme support.",
+          "fix": "",
+          "evidence": [
+            {
+              "file": "program/src/lib.rs",
+              "line": 35,
+              "url": "https://github.com/Nagesy7/qubitstead-policy-vault/blob/9ca4d9d90b3dd38818d10f0d213f259ce1d859cb/program/src/lib.rs#L35",
+              "snippet": "pub const VERIFIER_MLDSA44: u8 = 1;"
+            }
+          ]
+        },
+        "txv2_config": {
+          "status": "PASS",
+          "points": 20,
+          "summary": "Does not hardcode legacy ComputeBudgetProgram instructions in source.",
+          "fix": "",
+          "evidence": []
+        },
+        "sdk_readiness": {
+          "status": "PASS",
+          "points": 20,
+          "summary": "Uses @solana/kit, web3.js v2 or later, or an ML-DSA crate. The scanner found no web3.js v1 calls that later versions removed.",
+          "fix": "",
+          "evidence": []
+        }
+      },
+      "scanner_inputs": {
+        "validator": false,
+        "reject": false,
+        "unsafeAta": false,
+        "safeAta": false,
+        "sizeSupport": false,
+        "hardCap": false,
+        "v1Only": false,
+        "partialSelector": false,
+        "newerCap": false,
+        "pqSource": true,
+        "pqDependency": false,
+        "legacyCrypto": false,
+        "fixedSignature": false,
+        "abstractSigner": true,
+        "header": false,
+        "directBudget": 0,
+        "optionalBudget": 0,
+        "modernSdk": false,
+        "sdkImported": false,
+        "legacyCall": false,
+        "legacySdk": false,
+        "jsManifest": false
+      },
+      "source_check": {
+        "files": 6,
+        "manifests": 2,
+        "sha256": "d6967377bd1c0f8a00743d33de8dde453bbe1ccf0855321cacc6727f52800ea0"
+      },
+      "untested_reason": "The SDK exports decodeSolanaTransaction in sdk/solana-v2-decoder.mjs. SolPQ has not tested this reader against its saved transactions."
     },
     {
       "name": "Blockdaemon Kafka Plugin",

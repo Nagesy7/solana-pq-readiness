@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-12-28T04:35:17Z",
+  "generated_at": "2026-12-28T20:02:34Z",
   "audit_date": "Dec 28, 2026",
   "proposal": "New Constellation v1.0",
   "paper": "https://acrux.computer/paper/new-constellation-v1.0.pdf",
   "rubric_version": 1,
   "scanner_sha256": "a525ebe8c81c009e1a014d82c9d40d003f2ef1f932d2767ec4ee51e28b0f7596",
-  "total_repos": 263,
+  "total_repos": 264,
   "avg_score": 18.5,
   "repos": [
     {
@@ -15535,6 +15535,64 @@
         "governance"
       ],
       "no_client": true
+    },
+    {
+      "name": "QubitStead Policy-Vault",
+      "repo": "Nagesy7/qubitstead-policy-vault",
+      "category": "Wallets, Infra & Core Baseline",
+      "url": "https://github.com/Nagesy7/qubitstead-policy-vault",
+      "stars": 0,
+      "language": "Rust",
+      "default_branch": "main",
+      "head_sha": "9ca4d9d90b3dd38818d10f0d213f259ce1d859cb",
+      "short_sha": "9ca4d9d9",
+      "score": 0,
+      "grade": "UNOBSERVED",
+      "files_scanned": 6,
+      "checks": {
+        "fee_efficiency": {
+          "points": 0,
+          "status": "UNOBSERVED",
+          "summary": "No matching client signal found in the scanned source.",
+          "fix": "Check the requested limit and the price per compute unit together.",
+          "evidence": []
+        },
+        "dynamic_compute": {
+          "points": 0,
+          "status": "UNOBSERVED",
+          "summary": "No matching client signal found in the scanned source.",
+          "fix": "Compare simulated usage with the requested limit and allow a safety margin.",
+          "evidence": []
+        },
+        "expiry_retry": {
+          "points": 0,
+          "status": "UNOBSERVED",
+          "summary": "No matching client signal found in the scanned source.",
+          "fix": "Bound retries by the transaction lifetime and check for prior execution.",
+          "evidence": []
+        },
+        "routing": {
+          "points": 0,
+          "status": "UNOBSERVED",
+          "summary": "No matching client signal found in the scanned source.",
+          "fix": "Review duplicate handling and the cost of sending to multiple proposers.",
+          "evidence": []
+        },
+        "bundle_ordering": {
+          "points": 0,
+          "status": "UNOBSERVED",
+          "summary": "No matching client signal found in the scanned source.",
+          "fix": "Check individual outcomes before relying on execution order across transactions.",
+          "evidence": []
+        }
+      },
+      "scanner_inputs": [],
+      "no_client": true,
+      "source_check": {
+        "files": 6,
+        "manifests": 0,
+        "sha256": "c115969f42383c7f4e253401d09448630d1217a59689c8215ba33b5a26403971"
+      }
     },
     {
       "name": "Nosana Programs",
