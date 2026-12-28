@@ -2,9 +2,9 @@
 
 - **Audit Date:** Dec 28, 2026 (Solana Edgenet `5.0.0-alpha.2` baseline)
 - **Repositories Audited:** 264
-- **Transaction-Handling Average:** 28.5 / 100 (star-weighted 27.8 / 100) over 118 tested reader repositories
+- **Transaction-Handling Average:** 28.8 / 100 (star-weighted 27.8 / 100) over 118 tested reader repositories
 - **Programs & Tools (Source-Only Track):** 86 repositories, 76.4 / 100 avg, 57 source-clean, 2 PQ-native at 100/100
-- **Readiness:** BROAD (0), MODERATE (3), LIMITED (99), MINIMAL (16), SOURCE CHECKS ONLY (146)
+- **Readiness:** BROAD (1), MODERATE (2), LIMITED (99), MINIMAL (16), SOURCE CHECKS ONLY (146)
 
 ## Failure Rates Across the 5 Checks
 
@@ -20,8 +20,9 @@
 
 Track 1 (transaction-handling repositories: validators, wallets, SDKs, explorers, indexers, and tx-lifecycle repos) scores 50 points from static source checks (10/5/0), 20 points for passing every valid V2 8 KiB fixture on the newest stable build, 10 points for passing 12 KiB wire probes without an 8 KiB cap (requires a V2 pass), and 20 points for verified end-to-end post-quantum signing and verification tests. A build that reads no V2 fixtures scores at most 30 overall, and so does a project whose transaction library reads none. Track 2 (on-chain programs, IDLs, and frameworks with no wire reader) scores its five applicable source checks out of 100 (20/10/0), caps at 60/100 on any breakage FAIL (off_curve, wire_limit, or crypto_assumptions), receives grade SOURCE, and is excluded from the transaction-handling average.
 
-2 passed, 0 partial, 50 failed and 212 without a comparable test.
+3 passed, 0 partial, 50 failed and 211 without a comparable test.
 
+- QubitStead Policy-Vault (sdk/solana-v2-decoder.mjs cc9f5620) passed 4/4 fixtures.
 - Solana Explorer (Solana Explorer parsers c3a7400e) passed 4/4 fixtures.
 - Agave Edgenet (PQ Baseline) (agave-transaction-view c166a83a) passed 4/4 fixtures.
 - x402 Solana Payments (@x402/svm 2.35.0) passed 0/4 fixtures.
@@ -79,9 +80,9 @@ Track 1 (transaction-handling repositories: validators, wallets, SDKs, explorers
 
 | Protocol | Repo | Category | Track | Stars | Score | Grade | Source | V2 /20 | 12 KiB /10 | PQ RT /20 | Runtime | Off-Curve | Wire Cap | Crypto | TxV2 Cfg | SDK |
 |---|---|---|---|---:|---:|---|---:|---:|---:|---:|---|---|---|---|---|---|
+| QubitStead Policy-Vault | `Nagesy7/qubitstead-policy-vault` (`9ca4d9d9`) | Wallets, Infra & Core Baseline | Tx-handling | 0 | **80/100** | BROAD | 50/50 | 20 | 10 | 0 | PASSED | PASS | PASS | PASS | PASS | PASS |
 | Solana Explorer | `solana-foundation/explorer` (`c3a7400e`) | Wallets, Infra & Core Baseline | Tx-handling | 902 | **70/100** | MODERATE | 40/50 | 20 | 10 | 0 | PASSED | PASS | PASS | PARTIAL | PASS | PARTIAL |
 | Agave Edgenet (PQ Baseline) | `apfitzge/agave` (`6f54b247`) | Validators & Runtime | Tx-handling | 4 | **65/100** | MODERATE | 45/50 | 20 | 0 | 0 | PASSED | PASS | PARTIAL | PASS | PASS | PASS |
-| QubitStead Policy-Vault | `Nagesy7/qubitstead-policy-vault` (`9ca4d9d9`) | Wallets, Infra & Core Baseline | Tx-handling | 0 | **50/100** | MODERATE | 50/50 | 0 | 0 | 0 | UNTESTED | PASS | PASS | PASS | PASS | PASS |
 | Blockdaemon Kafka Plugin | `Blockdaemon/solana-accountsdb-plugin-kafka` (`893c0d35`) | Wallets, Infra & Core Baseline | Tx-handling | 130 | **45/100** | SOURCE | 45/50 | 0 | 0 | 0 | UNTESTED | PASS | PASS | PARTIAL | PASS | PASS |
 | Solana Keychain | `solana-foundation/solana-keychain` (`554715b9`) | Wallets, Infra & Core Baseline | Tx-handling | 80 | **45/100** | SOURCE | 45/50 | 0 | 0 | 0 | UNTESTED | PASS | PASS | PARTIAL | PASS | PASS |
 | Meteora DAMM v2 SDK | `MeteoraAg/damm-v2-sdk` (`8a4fd4f6`) | DEXs & Aggregators | Tx-handling | 54 | **45/100** | SOURCE | 45/50 | 0 | 0 | 0 | UNTESTED | PASS | PASS | PARTIAL | PASS | PASS |

@@ -350,5 +350,17 @@
    "core/crates/gem_solana/src/transaction.rs": "7415f28d72dc7b61fc572294af52e0a973c8c98e",
    "core/crates/gem_solana/src/types": "948afec5b96b9e4d0976929b453e12c0f09d8db9"
   }
+ },
+ "Nagesy7/qubitstead-policy-vault": {
+  "package": "sdk/solana-v2-decoder.mjs",
+  "version": "cc9f5620",
+  "entry": "decodeSolanaTransaction",
+  "source_built": true,
+  "commit": "cc9f56203da318dc53c47864586bc0c5353d8c4b",
+  "objects": {
+   "sdk/solana-v2-decoder.mjs": "710b4fd2db5367fa65e2716b2767fef8382a5507",
+   "sdk/pq-verifier-registry.mjs": "9aa13cd31c5c0232aa46d96811a922b29328b687",
+   "sdk/solpq-mldsa44-verifier.mjs": "b87d237518a2173e321c805d1f582840815f31ff"
+  }
  }
 }

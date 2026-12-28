@@ -33,6 +33,7 @@ PROBES = [
     ("c", ["python3", "probe.py"]),
     # Projects tested through their own reader. See projects.json.
     ("apps", NPM),
+    ("qubitstead", NPM),
     ("helius", NPM),
     # Functions that take their bytes from a server or a wallet, run against a local stand-in.
     ("callers", NPM),
@@ -93,6 +94,7 @@ PROJECT_TO_PROBE = {
     "trezor/trezor-suite": "apps",
     "solana-foundation/explorer": "apps",
     "okx/js-wallet-sdk": "apps",
+    "Nagesy7/qubitstead-policy-vault": "qubitstead",
     "helius-labs/helius-sdk": "helius",
     "solana-foundation/pay": "callers",
     "marinade-finance/marinade-ts-sdk": "callers",
