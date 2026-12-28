@@ -142,6 +142,34 @@ test("generates a repository-specific GitHub workflow", async ({ page }) => {
   ).toBeLessThanOrEqual(360);
 });
 
+test("lists formal Lean 4 specs without treating them as runtime tests", async ({
+  page,
+}) => {
+  await page.goto("/developers/#runtime-tests");
+  const runtime = page.locator("#runtime-tests");
+  await expect(
+    runtime.getByRole("heading", { name: "Formal Lean 4 specs" }),
+  ).toBeVisible();
+  await expect(runtime).toContainText(
+    "These repositories are formal spec models. They do not replace the scanner or the V2 reader and runtime tests on this page.",
+  );
+  await expect(runtime).toContainText(
+    "Formal specs, library results, and runtime readiness stay separate.",
+  );
+  await expect(
+    runtime.getByRole("link", { name: "txv2-lean" }),
+  ).toHaveAttribute("href", "https://github.com/0xNyk/txv2-lean");
+  await expect(runtime).toContainText(
+    "checks the v1/v2 wire format and SIMD-0791 size bounds (79 theorems, 0 sorry, 55 conformance vectors)",
+  );
+  await expect(
+    runtime.getByRole("link", { name: "simd-0772-lean" }),
+  ).toHaveAttribute("href", "https://github.com/0xNyk/simd-0772-lean");
+  await expect(runtime).toContainText(
+    "models merged SIMD-0772 (130 theorems, 0 sorry, 61 conformance vectors)",
+  );
+});
+
 test("ranks top unblockers and links each one to its workflow", async ({
   page,
 }) => {

@@ -296,6 +296,22 @@ export default function Page() {
             and negative vectors on a stable build unlocks the final 20 points
             toward 100/100.
           </p>
+          <h3>Formal Lean 4 specs</h3>
+          <p>
+            These repositories are formal spec models. They do not replace the
+            scanner or the V2 reader and runtime tests on this page. Formal
+            specs, library results, and runtime readiness stay separate.
+          </p>
+          <p>
+            <a href="https://github.com/0xNyk/txv2-lean">txv2-lean</a> checks
+            the v1/v2 wire format and SIMD-0791 size bounds (79 theorems, 0
+            sorry, 55 conformance vectors).
+          </p>
+          <p>
+            <a href="https://github.com/0xNyk/simd-0772-lean">simd-0772-lean</a>{" "}
+            models merged SIMD-0772 (130 theorems, 0 sorry, 61 conformance
+            vectors).
+          </p>
           <p>
             In your PR, include the base and head commits, affected check, file
             and line, tested build, and the behavior you reproduced. Link to the{" "}
