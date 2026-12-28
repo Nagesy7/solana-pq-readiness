@@ -88,7 +88,11 @@ export default function Home() {
           <Findings />
           <ScoringExplainer />
           <AgentSetup rows={rows} />
-          <RatumFeed />
+          {/* As with #decision, keep the focusable fragment inside a neutral
+              grid item so Chromium includes its controls in reading order. */}
+          <div className="ratum-slot">
+            <RatumFeed />
+          </div>
           <SprintInvite />
         </Dashboard>
       </ProjectProvider>

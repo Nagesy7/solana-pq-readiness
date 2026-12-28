@@ -1221,7 +1221,8 @@ dialog small a:hover {
   padding: clamp(16px, 2.2vw, 28px);
   border-radius: var(--panel-radius);
 }
-main > section:not(#kpi-strip) {
+main > section:not(#kpi-strip),
+main > .ratum-slot {
   margin-top: var(--space-8);
 }
 .sim-head,
@@ -1684,7 +1685,8 @@ input.sim-num:focus {
 }
 
 @media (max-width: 650px) {
-  main > section:not(#kpi-strip) {
+  main > section:not(#kpi-strip),
+  main > .ratum-slot {
     margin-top: var(--space-6);
   }
   .sim-bytes-row strong {

@@ -404,3 +404,60 @@ test("mobile filters never cover the action to reveal the rest of the list", asy
       .toBe(true);
   }
 });
+
+test("desktop Tab and Shift+Tab traverse the Ratum links and retry from Skip to content", async ({
+  page,
+  baseURL,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.route("**/*", (route) =>
+    new URL(route.request().url()).origin === baseURL
+      ? route.continue()
+      : route.abort(),
+  );
+  await page.goto("/");
+  const section = page.locator("#mainnet-elf-layer");
+  const retry = section.getByRole("button", { name: "Retry live feed" });
+  await expect(page.locator("#search-input")).toBeEnabled();
+  await expect(retry).toBeVisible();
+
+  await page.keyboard.press("Tab");
+  await expect(
+    page.getByRole("link", { name: "Skip to content" }),
+  ).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#content")).toBeFocused();
+  const workflow = page.locator(
+    '#add-to-your-repo a[href="/developers/#ci-check"]',
+  );
+  // Reach the boundary in document order. Focusing a child directly hides
+  // Chromium skipping an entire grid item during sequential navigation.
+  for (let step = 0; step < 150; step++) {
+    await page.keyboard.press("Tab");
+    if (await workflow.evaluate((link) => document.activeElement === link))
+      break;
+  }
+  await expect(workflow).toBeFocused();
+  const order = [
+    workflow,
+    page.locator('#add-to-your-repo a[href="/developers/#raise-your-score"]'),
+    ...[
+      "Ratum",
+      "@JoeStrangeQ",
+      "Open ratum.xyz",
+      "index.json",
+      "ratum.xyz/index.json",
+      "ratum.xyz",
+    ].map((name) => section.getByRole("link", { name, exact: true })),
+    retry,
+    page.getByRole("link", { name: "Squads v4 diagnostic" }),
+  ];
+  for (const control of order.slice(1)) {
+    await page.keyboard.press("Tab");
+    await expect(control).toBeFocused();
+  }
+  for (const control of order.reverse().slice(1)) {
+    await page.keyboard.press("Shift+Tab");
+    await expect(control).toBeFocused();
+  }
+});
