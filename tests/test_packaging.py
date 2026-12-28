@@ -39,6 +39,7 @@ REQUIRED_DATA = {
     "compat/projects.json": "solpq_data/compat/projects.json",
     "compat/results.json": "solpq_data/compat/results.json",
     "compat/runtime-suite.json": "solpq_data/compat/runtime-suite.json",
+    "compat/sizes.json": "solpq_data/compat/sizes.json",
     "compat/tx-lifecycle.json": "solpq_data/compat/tx-lifecycle.json",
     "compat/untested.json": "solpq_data/compat/untested.json",
     "compat/wires.json": "solpq_data/compat/wires.json",

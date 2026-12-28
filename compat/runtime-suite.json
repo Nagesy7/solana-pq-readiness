@@ -5,6 +5,11 @@
     "35f8d93e7d3206643b57de49831c61a7ca284c842232d88c46d2124d7cf4278c": "0a9e7be17319144c80ded6165268478c6a27378d93014cf0b622b7c669c9dd9c",
     "c34c2b76dd24b6ebcd30e0d7bb8b4a1d0be81ee8b6d583da0ee7980ca9ff4ba3": "0051478e97fd1b0525971c6a2321100c486dbea686aa45cb472b68acef64bbb4"
   },
+  "control_rows_sha256": "e44417cb2f3e76b85a67619eaedaccafd9c418321c931ecc0dce5a9d346a1e06",
+  "size_rows_sha256": "b69bbf63ff9a1c5464e06fa827f73d89727c9858092d749c56092c2d6995a12a",
+  "size_projects": [
+    "solana-foundation/explorer"
+  ],
   "builds": {
     "@solana/web3.js": [
       "1.99.0",

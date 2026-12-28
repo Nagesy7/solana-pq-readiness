@@ -90,6 +90,12 @@ def _tested_at(results, rows):
     return stamps.pop()
 
 
+def _fixture_digest(rows):
+    # Bind metadata and base64 payloads, ignoring JSON layout and row order.
+    records = sorted(json.dumps(row, sort_keys=True, separators=(",", ":")) for row in rows)
+    return sha256("\n".join(records).encode()).hexdigest()
+
+
 def collect(results, wires):
     fixtures = [w for w in wires if w["format"] == "v2"]
     transactions = {w["transaction"] for w in fixtures}
@@ -118,6 +124,9 @@ def collect(results, wires):
         hashes[w["transaction"]] = sha256(raw).hexdigest()
     if hashes != SUITE["fixtures"] or len(set(hashes.values())) != len(hashes):
         raise ValueError("V2 fixture bytes or identifiers differ from the pinned suite")
+    controls = [w for w in wires if w["format"] != "v2"]
+    if _fixture_digest(controls) != SUITE["control_rows_sha256"]:
+        raise ValueError("Format control fixtures differ from the pinned suite")
     if set(PACKAGES.values()) != set(SUITE["builds"]):
         raise ValueError("Runtime package inventory differs from the pinned suite")
     lock = json.loads((COMPAT / "wallets/package-lock.json").read_text())["packages"]
@@ -312,13 +321,23 @@ def collect_projects(results, wires):
             raise ValueError(f"{repo}: failed format control")
         project_rows[repo].append(row)
         observed[repo][key] = row["result"]
+    size_rows = json.loads((COMPAT / "sizes.json").read_text())
+    if _fixture_digest(size_rows) != SUITE["size_rows_sha256"]:
+        raise ValueError("Size fixtures differ from the pinned suite")
     sizes = {repo: {} for repo in PROJECTS}
     for row in results["sizes"]:
         case = (row["bytes"], row["signers"])
-        if row["sized"] not in sizes or case in sizes[row["sized"]] or type(row["ok"]) is not bool:
+        if (
+            row["sized"] not in sizes
+            or any(type(value) is not int for value in case)
+            or case in sizes[row["sized"]]
+            or type(row["ok"]) is not bool
+        ):
             raise ValueError(f"{row['sized']}: invalid size result")
         project_rows[row["sized"]].append(row)
         sizes[row["sized"]][case] = row["ok"]
+    if {repo for repo, cases in sizes.items() if cases} != set(SUITE["size_projects"]):
+        raise ValueError("Size result projects differ from the pinned suite")
     evidence = {}
     for repo, outcomes in observed.items():
         if outcomes.keys() != formats.keys():
