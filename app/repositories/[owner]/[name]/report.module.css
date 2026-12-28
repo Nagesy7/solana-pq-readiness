@@ -341,3 +341,30 @@
   overflow: hidden;
   white-space: nowrap;
 }
+.changes {
+  padding-block: var(--space-6);
+  border-top: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.changes p,
+.changes li {
+  margin-block: var(--space-2);
+  color: var(--soft);
+  line-height: 1.55;
+}
+.changes a {
+  color: var(--ink);
+}
+.changes summary {
+  display: list-item;
+  cursor: pointer;
+  padding-block: var(--space-3);
+}
+.heroActions a {
+  height: auto;
+  padding-block: var(--space-2);
+}
+.scoreCopy {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}

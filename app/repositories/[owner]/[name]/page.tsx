@@ -1,3 +1,8 @@
+import { reportBrief } from "../../../../lib/reportBrief";
+import { syncFeed } from "../../../../lib/sync";
+import { projectLocks } from "../../../../lib/retest-queue";
+import { resolutionHref } from "../../../../lib/retest";
+import Command from "../../../CopyCommand";
 import {
   readiness as dashboard,
   resultLabels,
@@ -58,12 +63,28 @@ async function report({ params }: Props) {
   const repo = findReport(await params);
   const path = reportPath(repo.repo);
   const client = constellationByRepo.get(repo.repo.toLowerCase());
+  const brief = reportBrief(repo);
   const title =
-    repo.name +
-    (client
-      ? " | Solana PQ and Constellation Readiness"
-      : " | Solana Post-Quantum Readiness");
-  const description = `${repo.repo} scored ${repo.score}/${repo.max_score ?? 100} for post-quantum readiness (${runtimeLabels[runtimeState(repo)]})${client ? ` and ${client.score}/100 for Constellation` : ""}. See the evidence for each check at the scanned commit${client ? "s" : ""}.`;
+    repo.repo +
+    " · PQ " +
+    repo.score +
+    "/" +
+    (repo.max_score ?? 100) +
+    " · " +
+    brief.status +
+    " | SolPQ";
+  const description = [
+    repo.repo,
+    brief.status,
+    brief.row && brief.provenance,
+    (repo.source_note ? "Last verified source " : "Scan ") +
+      repo.short_sha +
+      " · " +
+      snapshot.audit_date,
+    brief.action,
+  ]
+    .filter(Boolean)
+    .join(" · ");
   return { repo, client, path, title, description };
 }
 export async function generateMetadata(props: Props) {
@@ -81,21 +102,43 @@ export default async function Report(props: Props) {
   const next = pathToMax(repo, previews).steps[0];
   const tested = repo.runtime_evidence ?? repo.library_test;
   const reader = readerSource(repo);
-  const result = dashboard.readers.rows.find((row) => row.repo === repo.repo);
-  const scope = result
-    ? [
-        resultLabels[result.kind],
-        result.channel,
-        result.version,
-        result.testedAt?.slice(0, 10),
-      ]
-        .filter(Boolean)
-        .join(" · ")
-    : null;
+  const { row: result, status, provenance, action, owner } = reportBrief(repo);
+  const scope = result ? resultLabels[result.kind] + " · " + provenance : null;
+  const upstreamScan = owner
+    ? snapshot.repos.find((row) => row.repo === owner)?.head_sha
+    : undefined;
+  const changes = syncFeed.changes.filter(
+    (change) => change.repo === repo.repo,
+  );
+  const lock = projectLocks.find(
+    (item) => item.repo === repo.repo && item.commit === repo.head_sha,
+  );
   const evidence = [
     `SolPQ · ${repo.repo} · ${repo.score}/${maximum} · ${track}`,
     `Scanned ${snapshot.audit_date} · ${repo.head_sha}`,
     verdict,
+    ...(repo.source_note
+      ? ["Last verified source. The host returned 404 during this scan."]
+      : []),
+    action,
+    ...(lock
+      ? [
+          "Dependency path · " +
+            (lock.path ?? "Unknown") +
+            " · upstream " +
+            (owner ?? "unknown"),
+        ]
+      : []),
+    ...(client
+      ? [
+          "Constellation · " +
+            client.score +
+            "/100 · static scan " +
+            constellation.audit_date +
+            " · " +
+            client.head_sha,
+        ]
+      : []),
     ...(scope ? [scope] : []),
     ...(tested
       ? [
@@ -153,26 +196,13 @@ export default async function Report(props: Props) {
         />
         <nav className={styles.bar} aria-label="Repository navigation">
           <div className="report-breadcrumb">
-            <ResultsBackLink repo={repo.repo}>
+            <ResultsBackLink
+              repo={repo.repo}
+              track={repo.source_only ? "source" : "runtime"}
+            >
               <span aria-hidden="true">←&nbsp;</span>
               <span className={styles.all}>All&nbsp;</span>repositories
             </ResultsBackLink>
-            <span className="report-sep" aria-hidden="true">
-              /
-            </span>
-            <a
-              className="report-track-link"
-              data-track={repo.source_only ? "source" : "runtime"}
-              href={
-                repo.source_only
-                  ? "/?track=source#repositories"
-                  : "/?track=runtime#repositories"
-              }
-            >
-              {repo.source_only
-                ? "Track 2: Programs & tools"
-                : "Track 1: Transaction-handling"}
-            </a>
           </div>
           <div className="report-jumps">
             <a href="#pq-evidence">PQ evidence ↓</a>
@@ -192,15 +222,36 @@ export default async function Report(props: Props) {
           <div className={styles.heading}>
             <div className={styles.eyebrow}>
               <span>Post-quantum readiness</span>
-              <span>Scanned {snapshot.audit_date}</span>
+              <span>
+                Scanned {snapshot.audit_date} · {repo.short_sha}
+              </span>
             </div>
             <h1 id="report-title">{repo.name}</h1>
             <p className={styles.identity}>
-              <code>{repo.repo}</code>
+              <code aria-current="page">{repo.repo}</code>
               <span aria-hidden="true">·</span>
               <span>Edgenet {snapshot.edgenet_version}</span>
             </p>
+            {repo.source_note && (
+              <p>
+                Last verified source at {repo.short_sha}. GitHub returned 404
+                during this scan. The reason is unknown.
+              </p>
+            )}
             <div className={styles.heroActions}>
+              <a
+                href={
+                  lock && !repo.source_note
+                    ? resolutionHref(repo.repo)
+                    : repo.source_note
+                      ? "#pq-evidence"
+                      : result?.kind === "direct_fail" && repo.runtime_evidence
+                        ? "#fixture-results"
+                        : "#next-steps"
+                }
+              >
+                {action}
+              </a>
               <a href={guideLink(repo.repo, "local-check")}>
                 Check a local branch
               </a>
@@ -234,6 +285,16 @@ export default async function Report(props: Props) {
               <span className={styles.status}>{readiness}</span>
               <p>{verdict}</p>
               {scope && <p>{scope}</p>}
+              {result?.kind === "indirect" && (
+                <p>
+                  Application untested · {owner ?? "Upstream unknown"} ·{" "}
+                  {lock?.path ?? "Path unknown"}
+                </p>
+              )}
+              {result?.kind === "stale" && <p>{result.reason}</p>}
+              {repo.score === maximum && (
+                <p>Full points for this track’s checks only.</p>
+              )}
               <a href="#next-steps">
                 {next ? "See next steps" : "Keep checks passing"} ↓
               </a>
@@ -265,6 +326,7 @@ export default async function Report(props: Props) {
           <a href={result ? "/#software" : "/#scoring"}>
             {result ? "Compare builds" : "Scoring rules"}
           </a>
+          <a href="#changes">What changed</a>
           <CopyEvidence text={evidence} />
         </div>
         <div className={styles.method}>
@@ -309,7 +371,8 @@ export default async function Report(props: Props) {
         {client && (
           <section id="constellation">
             <div className="meta">
-              New Constellation proposal · {constellation.audit_date}
+              New Constellation proposal · {constellation.audit_date} ·{" "}
+              {client.short_sha}
             </div>
             <h2
               style={{
@@ -344,6 +407,73 @@ export default async function Report(props: Props) {
             <Evidence repo={client} kind="constellation" />
           </section>
         )}
+        <section id="changes" className={styles.changes} tabIndex={-1}>
+          <h2>What changed</h2>
+          <p>
+            Compared with{" "}
+            <a
+              href={
+                source +
+                "/blob/" +
+                syncFeed.baseCommit +
+                "/data/scoreboard.json"
+              }
+            >
+              the {syncFeed.baseAt.slice(0, 10)} snapshot
+            </a>{" "}
+            through {syncFeed.generatedAt.slice(0, 10)}. The retained comparison
+            lacks earlier scores and rubric versions, so a score delta is
+            unknown.
+          </p>
+          {changes.length ? (
+            <ul>
+              {changes.map((change, i) => (
+                <li key={i}>
+                  <strong>{change.kind}</strong> · {change.before} →{" "}
+                  {change.after}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p>No revision or test changes recorded in this window.</p>
+          )}
+          <p>
+            {status} as of {dashboard.provenance.freshness.asOf?.slice(0, 10)}.{" "}
+            {result?.kind === "stale" && result.reason}{" "}
+            <a href="/sync/#sync-changes">Compare other projects</a> ·{" "}
+            <a
+              href={
+                "/pulse/?subject=" +
+                encodeURIComponent(repo.repo) +
+                "#pulse-updates"
+              }
+            >
+              Follow in Pulse
+            </a>
+          </p>
+          {lock && (
+            <details>
+              <summary>Review an upstream request</summary>
+              <p>
+                Copy and edit this public evidence before sharing. SolPQ sends
+                nothing.
+              </p>
+              <Command
+                block
+                label="Upstream request"
+                text={`For ${owner ?? lock.package} maintainers
+Upstream source scan: ${upstreamScan ? upstreamScan + " on " + snapshot.audit_date : "unknown"}. The test below concerns the package version.
+SolPQ tested ${lock.package}@${lock.version} on ${lock.tested_at.slice(0, 10)}. It read ${lock.passed}/${lock.fixtures} V2 fixtures. The application was not tested.
+Downstream: ${repo.repo}@${repo.head_sha} · ${lock.path ?? "Dependency path unknown"} · resolved versions: ${lock.versions.join(", ") || "unknown"}.
+Please confirm which version reaches the reader and share a reproduction against the saved fixtures.
+${origin + path}#pq-evidence`}
+              />
+              <a href={resolutionHref(repo.repo)}>
+                Check the dependency path and retest
+              </a>
+            </details>
+          )}
+        </section>
         <div className="report-actions">
           <a href={source + "/blob/main/audit.py"}>Audit methodology</a>
           <a href={"/evidence/" + repo.head_sha + ".json"}>PQ JSON</a>

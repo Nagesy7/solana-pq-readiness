@@ -52,6 +52,11 @@ export default function Page() {
           <h2>One payment, three readers</h2>
           <a href="/interop.json">Interop JSON ↓</a>
         </div>
+        <p>
+          Replay uses a saved payment. A fresh retest runs the chosen build
+          against fixtures. Neither changes the published score. A new index
+          scan applies the scoring rules to reviewed evidence.
+        </p>
         <div className={s.panel}>
           <div className={s.wire}>
             <span>Edgenet · Slot {num(receipt.slot)}</span>

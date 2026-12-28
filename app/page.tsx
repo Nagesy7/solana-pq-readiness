@@ -1,3 +1,4 @@
+import { reportBrief } from "../lib/reportBrief";
 import { withReaderSource } from "../lib/readerSource";
 import { ProjectProvider } from "./Start";
 import Summary from "./pulse/Summary";
@@ -22,14 +23,20 @@ import MovedSections from "./MovedSections";
 import Metrics from "./Metrics";
 import RatumFeed from "./RatumFeed";
 import SprintInvite from "./SprintInvite";
-import DecisionDashboard, { ReaderEvidence } from "./DecisionDashboard";
+import DecisionDashboard, {
+  DecisionLinks,
+  ReaderEvidence,
+} from "./DecisionDashboard";
 import "./dashboard.css";
 const { repos, edgenet_version: version, audit_date: date } = snapshot;
 const passed = snapshot.runtime_counts.PASSED;
 const title = "Solana Post-Quantum Readiness Index | ML-DSA-44 & TxV2";
 const description = `Solana Edgenet ${version} · ${repos.length} repositories. ${snapshot.avg_score}/100 average across ${runtimeSummary.scoredReaders} scored readers. ${passed} of ${runtimeSummary.directTests} directly tested projects passed V2. Explore evidence and fixes.`;
 export const metadata = pageMetadata("/", title, description);
-const rows = repos.map((repo) => summarize(withReaderSource(repo)));
+const rows = repos.map((repo) => ({
+  ...summarize(withReaderSource(repo)),
+  brief: reportBrief(repo).detail,
+}));
 function Intro() {
   return (
     <>
@@ -55,15 +62,15 @@ function Intro() {
         }}
       />
       <ConstellationDataset />
-      <Overview rows={rows} version={version} date={date}>
-        <ReaderEvidence />
-      </Overview>
-      <RepositorySetup rows={rows} version={version} />
-      <ResearchSupport />
+      <div className="home-overview">
+        <Overview rows={rows} version={version} date={date}>
+          <ReaderEvidence />
+        </Overview>
+        <RepositorySetup rows={rows} version={version} />
+        <ResearchSupport />
+      </div>
       <Summary />
       <Metrics />
-      <DecisionDashboard />
-      <Findings />
     </>
   );
 }
@@ -73,7 +80,14 @@ export default function Home() {
       <MovedSections />
       <SiteHeader page="pq" />
       <ProjectProvider repos={rows.map((r) => r.repo)}>
-        <Dashboard rows={rows} intro={<Intro />} previews={previews}>
+        <Dashboard
+          rows={rows}
+          intro={<Intro />}
+          previews={previews}
+          decisionLinks={<DecisionLinks />}
+          detail={<DecisionDashboard />}
+        >
+          <Findings />
           <ScoringExplainer />
           <AgentSetup rows={rows} />
           <RatumFeed />

@@ -24,7 +24,7 @@ export default function Summary() {
             {latest.title}
           </a>
         )}
-        <a className={s.all} href="/pulse/">
+        <a className={s.all} href="/pulse/?category=all">
           All updates →
         </a>
       </aside>

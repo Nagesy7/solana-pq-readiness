@@ -1,3 +1,5 @@
+import { audit } from "../../lib/reports";
+import { reportBrief } from "../../lib/reportBrief";
 import { decisionTopics, readiness, resultLabels } from "../../lib/readiness";
 import experimental from "../../data/experimental-branches.json";
 import { registry } from "../../lib/infrastructure";
@@ -13,6 +15,9 @@ export const dynamic = "force-static";
 export function GET() {
   return Response.json({
     schemaVersion: 1,
+    briefs: Object.fromEntries(
+      audit.repos.map((repo) => [repo.repo, reportBrief(repo).detail]),
+    ),
     decisions: [
       ...Object.entries(decisionTopics()).map(([section, topic]) => ({
         ...topic,
@@ -21,7 +26,13 @@ export function GET() {
       ...readiness.software.sdk.map((row) => ({
         title: row.name + "@" + row.version,
         detail:
-          row.channel + " · " + row.operation + " · " + resultLabels[row.kind],
+          row.channel +
+          " · " +
+          row.operation +
+          " · " +
+          resultLabels[row.kind] +
+          " · " +
+          (row.testedAt?.slice(0, 10) ?? "Date unknown"),
         href: row.href,
       })),
     ],

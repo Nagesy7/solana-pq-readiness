@@ -606,8 +606,8 @@
   display: inline-block;
   max-width: 100%;
 }
-.home .map {
-  grid-row: auto;
+.home {
+  grid-template-columns: minmax(0, 1fr);
 }
 .home h1 {
   font-size: clamp(2.125rem, 4.2vw, 3.875rem);
@@ -639,7 +639,7 @@
 .actions a:hover {
   text-decoration: underline;
 }
-:global(#content) > .setup {
+:global(.home-overview) > .setup {
   margin-block-start: 0;
 }
 .setup {
@@ -679,4 +679,192 @@
   .actions a:first-child {
     padding-inline: var(--space-3);
   }
+}
+
+.disclosure {
+  display: none;
+}
+/* One launcher and one map. At narrow widths native DOM order places the field first. */
+@media (min-width: 971px) {
+  :global(.home-overview):has(> .setup) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.06fr);
+    column-gap: clamp(var(--space-8), 4vw, var(--space-16));
+    reading-flow: grid-rows;
+  }
+  :global(.home-overview):has(> .setup) > * {
+    grid-column: 1/-1;
+    min-width: 0;
+  }
+  :global(.home-overview):has(> .setup) > :global(.hero) {
+    grid-area: 1/1;
+    align-self: center;
+  }
+  .setup {
+    display: contents;
+  }
+  .setup .map {
+    grid-area: 1/2;
+    align-self: center;
+    margin-block: var(--space-8) var(--space-5);
+  }
+  .setup h2 {
+    grid-area: 2/1;
+    padding-top: var(--space-6);
+  }
+  .setup :global(#start) {
+    grid-area: 2/2/4;
+    align-self: center;
+    margin-block: var(--space-5);
+  }
+  .guidance {
+    grid-area: 3/1;
+    margin-bottom: var(--space-6);
+  }
+}
+@media (max-width: 970px) {
+  .home {
+    gap: 0;
+  }
+  .home .dek {
+    margin-bottom: var(--space-2);
+  }
+  :global(.hero):has(.home) {
+    padding-bottom: var(--space-2);
+  }
+  .home .actions {
+    justify-content: space-between;
+  }
+  .home .actions a:first-child {
+    padding-inline: var(--space-2);
+  }
+  .setup .disclosure {
+    display: flex;
+    border: 0;
+    background: none;
+    padding: 0;
+    height: auto;
+    border-radius: 0;
+    align-items: center;
+    min-height: var(--target);
+    gap: var(--space-2);
+    color: var(--soft);
+    font-size: var(--text-label);
+    cursor: pointer;
+  }
+  .setup .disclosure input {
+    appearance: none;
+    padding: 0;
+    margin: -4px 5px 0 3px;
+    flex: none;
+    width: 9px;
+    height: 9px;
+    border: solid currentColor;
+    border-width: 0 1.5px 1.5px 0;
+    transform: rotate(45deg);
+    color: var(--soft);
+    border-radius: 0;
+  }
+  .setup .disclosure input:checked {
+    transform: rotate(225deg);
+    margin-top: 4px;
+  }
+  .disclosure:focus-within {
+    outline: var(--focus-ring);
+  }
+  .setup .disclosure input:focus-visible {
+    outline: none;
+  }
+  .setup:not(:has(.disclosure input:checked, .map:target)) .map,
+  .setup:has(.disclosure input[data-ready]:not(:checked)) .map,
+  .home :global(.report-summary) {
+    display: none;
+  }
+  .setup:has(.map:target):not(:has(input[data-ready])) .disclosure {
+    display: none;
+  }
+  .setup .map {
+    grid-row: auto;
+  }
+  .setup {
+    padding-top: 0;
+    border: 0;
+    gap: var(--space-3);
+    grid-template-rows: auto;
+  }
+  .setup h2 {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .setup :global(#start),
+  .guidance {
+    grid-area: auto;
+    max-width: none;
+  }
+}
+.map [data-state="SOURCE_PQ"] {
+  --tone: var(--violet);
+}
+.map [data-state="SOURCE_PQ"]::before,
+.key [data-state="SOURCE_PQ"] button::before {
+  border-radius: 50%;
+}
+.mark
+  :is(
+    [data-state="FAILED"],
+    [data-state="FAIL"],
+    [data-state="MINIMAL"]
+  )::before,
+.key
+  :is([data-state="FAILED"], [data-state="FAIL"], [data-state="MINIMAL"])
+  button::before {
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+.mark [data-selected]::before {
+  clip-path: none;
+}
+.key [aria-pressed="true"] {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.key button,
+.key dd {
+  font-size: var(--text-data);
+}
+.key button {
+  min-height: 36px;
+  text-align: left;
+}
+.map .readout a {
+  overflow-wrap: anywhere;
+}
+.map .readout a small {
+  display: block;
+  color: var(--soft);
+  font-size: var(--text-data);
+}
+.filterBar {
+  padding: var(--space-2) var(--pad);
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  font-size: var(--text-data);
+  color: var(--soft);
+  border-top: 1px solid var(--line);
+}
+.filterBar button {
+  min-height: var(--target);
+}
+@media (pointer: coarse) {
+  .key button {
+    min-height: var(--target);
+  }
+}
+.setup .disclosure input {
+  min-width: 9px;
+  min-height: 9px;
 }

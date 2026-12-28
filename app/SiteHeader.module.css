@@ -393,3 +393,22 @@
     outline-offset: -3px;
   }
 }
+@container site-nav (width < 77rem) {
+  .pages a[data-extra]:not([aria-current]) {
+    display: none;
+  }
+}
+@container site-nav (width >= 77rem) {
+  .pages {
+    gap: var(--space-3);
+    font-size: var(--text-data);
+  }
+}
+@media (max-height: 480px) {
+  .menu {
+    max-height: calc(100dvh - var(--space-4));
+  }
+  .shortcuts {
+    position: static;
+  }
+}

@@ -18,7 +18,14 @@ export const metadata = pageMetadata(
 );
 const { repos, total_repos: total } = snapshot;
 const counted = repos.filter((r) => !("no_client" in r)).length;
-const rows = repos.map((repo) => summarize(repo, "constellation"));
+const rows = repos.map((repo) => {
+  const row = summarize(repo, "constellation");
+  const gap = constellationChecks.find((_, i) => row.statuses[i] !== "PASS");
+  return {
+    ...row,
+    brief: `Static · ${repo.short_sha} · ${snapshot.audit_date} · ${gap ? "Review " + gap.column : "Monitor the next revision"}`,
+  };
+});
 const rules = {
   fee_efficiency:
     "A priority fee setting and a compute limit earn 20 points together. Either setting earns 10. The check cannot measure whether the price is competitive.",

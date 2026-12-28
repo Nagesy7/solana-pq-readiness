@@ -59,11 +59,11 @@ export default function Overview({
                 <a href="#repository-search">Check a repository</a>
                 <a href="#software">Tested software</a>
               </div>
-              {children}
+              <div id="reader-breakdown">{children}</div>
             </>
           )}
         </div>
-        <ReadinessMap rows={rows} />
+        {paper && <ReadinessMap rows={rows} />}
       </div>
     </div>
   );
@@ -79,8 +79,14 @@ export function RepositorySetup({
   const sourceOnly = rows.filter((row) => row.source_only).length;
   return (
     <section className={styles.setup} aria-labelledby="setup-heading">
-      <div>
-        <h2 id="setup-heading">Check a repository</h2>
+      <h2 id="setup-heading">Check a repository</h2>
+      <Start rows={rows} />
+      <label className={styles.disclosure}>
+        <input type="checkbox" aria-controls="pq-map" />
+        Repository map · {rows.length} projects
+      </label>
+      <ReadinessMap rows={rows} />
+      <div className={styles.guidance}>
         <p>
           Find a report or get commands for a local check. We score{" "}
           <a className={styles.evidence} href="/?track=source#repositories">
@@ -105,7 +111,6 @@ export function RepositorySetup({
           <Methodology kind="pq" version={version} />
         </div>
       </div>
-      <Start rows={rows} />
     </section>
   );
 }

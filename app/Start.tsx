@@ -10,7 +10,7 @@ import {
   type ReactNode,
 } from "react";
 import { tierOf, tiers, type Summary } from "../lib/audit";
-import { repositorySlug } from "../lib/repository";
+import { lookup, repositorySlug } from "../lib/repository";
 import { guideLink, reportPath } from "../lib/site";
 import Icon from "./Icon";
 import s from "./Start.module.css";
@@ -37,7 +37,7 @@ export function ProjectProvider({
   children: ReactNode;
 }) {
   const [value, setValue] = useState("");
-  const slug = repositorySlug(value);
+  const slug = lookup(value).slug;
   const known = slug
     ? repos.find((r) => r.toLowerCase() === slug.toLowerCase())
     : undefined;
@@ -54,6 +54,8 @@ export function Start({ rows }: { rows: Summary[] }) {
   const listId = useId();
   const input = useRef<HTMLInputElement>(null);
   const primary = useRef<HTMLAnchorElement>(null);
+  const match = lookup(value);
+  const selected = rows.find((row) => row.repo === known);
   const invalid = !!value.trim() && !repo;
 
   // Return from a report with its next actions available. Only the canonical
@@ -69,6 +71,10 @@ export function Start({ rows }: { rows: Summary[] }) {
         setValue(slug);
         input.current?.focus({ preventScroll: true });
       }
+    }
+    if (input.current?.value) {
+      setValue(input.current.value);
+      setOpen(document.activeElement === input.current);
     }
     restore();
     window.addEventListener("pageshow", restore);
@@ -183,7 +189,7 @@ export function Start({ rows }: { rows: Summary[] }) {
             }
             role="combobox"
             type="text"
-            placeholder="Search projects or paste a GitHub URL"
+            placeholder="Name, package or GitHub URL"
             autoCapitalize="none"
             spellCheck={false}
             autoComplete="off"
@@ -276,6 +282,7 @@ export function Start({ rows }: { rows: Summary[] }) {
                 <span className={s.suggestionText}>
                   <strong>{row.name}</strong>
                   <small>{row.repo}</small>
+                  <small>{row.brief}</small>
                 </span>
                 <span className={s.score} title={tiers[tierOf(row)].label}>
                   {row.score}/{row.max_score ?? 100}
@@ -286,16 +293,32 @@ export function Start({ rows }: { rows: Summary[] }) {
         )}
       </div>
       <div id="start-status" role="status" className={s.status}>
+        {match.message && match.message + " "}
         {visible
           ? suggestions.length + " suggestions. Use the arrow keys to select."
           : invalid
-            ? "Choose a suggestion or enter owner/repo."
+            ? value.trim().startsWith("@")
+              ? "No indexed package. Try owner/repo."
+              : match.url
+                ? ""
+                : "Choose a suggestion or enter owner/repo."
             : known
-              ? "Indexed · " + known
+              ? "Indexed · " +
+                known +
+                " · " +
+                selected?.score +
+                "/" +
+                (selected?.max_score ?? 100) +
+                " · " +
+                selected?.brief
               : repo
-                ? "Unlisted · Run a local check with generic rules."
+                ? "Unlisted · Run a local check with generic rules. The name stays in this tab and its history. Copying commands will include it."
                 : ""}
       </div>
+      <noscript>
+        Use Browse repositories and your browser’s Find command. Search
+        suggestions need JavaScript.
+      </noscript>
       <div className={s.actions}>
         {actions.map(([label, href, path], index) => (
           <a

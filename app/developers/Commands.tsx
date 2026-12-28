@@ -9,7 +9,7 @@ import {
   type ReactNode,
 } from "react";
 import { agentBlock, firstPrompt, scannerCommit } from "../../lib/agents";
-import { repositorySlug } from "../../lib/repository";
+import { lookup, repositorySlug } from "../../lib/repository";
 import { reportPath, source } from "../../lib/site";
 import styles from "./guide.module.css";
 
@@ -66,7 +66,7 @@ export function ProjectSelection({
   const [input, setInput] = useState("anza-xyz/agave");
   const [custom, setCustom] = useState(false);
   const lastCustom = useRef("");
-  const slug = repositorySlug(input);
+  const slug = lookup(input).slug;
   const known = repos.find((r) => r.toLowerCase() === slug.toLowerCase());
   const repo = known ?? slug;
   const defaultRef = "origin/" + (branches[repo] ?? "HEAD");
@@ -289,8 +289,9 @@ function Picker({
       </div>
       {custom && (
         <p id={hint} role="status">
+          {lookup(input).message}{" "}
           {!repo
-            ? "Enter owner/repository or paste a GitHub URL such as https://github.com/owner/repo."
+            ? "Enter owner/repository or paste a GitHub URL. Private names stay in this tab’s history. Re-enter the name when opening this link in a new tab."
             : listed
               ? "This repository is already indexed."
               : "Unlisted repositories use generic scanner rules. Running a check does not submit your project to the index."}

@@ -177,14 +177,19 @@ function Details({
 export default memo(function RepositoryRow({
   row,
   extra,
+  first,
+  ready,
   previews,
 }: {
   row: Summary;
   extra?: boolean;
+  first: boolean;
+  ready: boolean;
   previews?: PreviewVersions;
 }) {
   const kind = row.kind ?? "pq";
   const maxScore = row.max_score ?? 100;
+  const evidenceId = "evidence-" + row.head_sha;
   const trigger = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -193,10 +198,15 @@ export default memo(function RepositoryRow({
   const logo = logos[row.repo];
   return (
     <div role="listitem" data-extra={extra ? "" : undefined}>
-      <div className="repo-line">
+      <div className="repo-line" data-slug={row.repo}>
         <button
           type="button"
           ref={trigger}
+          disabled={!ready}
+          tabIndex={first ? 0 : -1}
+          aria-controls={open ? evidenceId : undefined}
+          aria-describedby={evidenceId + "-brief"}
+          title={"Toggle evidence for " + row.repo}
           className="grid row"
           aria-expanded={open}
           onClick={() => setOpen(!open)}
@@ -289,6 +299,7 @@ export default memo(function RepositoryRow({
         </button>
         <a
           className="report-link"
+          tabIndex={!ready || first ? 0 : -1}
           onClick={(event) => markResult(event, row.repo)}
           href={
             reportPath(row.repo) +
@@ -297,15 +308,20 @@ export default memo(function RepositoryRow({
           aria-label={"Audit report for " + row.name}
           title={"Open " + row.name + " audit report"}
         >
-          ↗
+          <span aria-hidden="true">↗</span>
         </a>
       </div>
+      <div className="row-brief" id={evidenceId + "-brief"}>
+        {row.brief}
+      </div>
       {open && (
-        <Details
-          row={row}
-          onRetry={() => trigger.current?.focus({ preventScroll: true })}
-          previews={previews}
-        />
+        <div id={evidenceId}>
+          <Details
+            row={row}
+            onRetry={() => trigger.current?.focus({ preventScroll: true })}
+            previews={previews}
+          />
+        </div>
       )}
     </div>
   );

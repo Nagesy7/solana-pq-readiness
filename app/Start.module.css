@@ -131,9 +131,8 @@
 .suggestionText strong,
 .suggestionText small {
   display: block;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
+  white-space: normal;
 }
 .suggestionText strong {
   font: 560 var(--text-label) var(--ui-font);
