@@ -182,6 +182,18 @@ The scanner scores one commit per repository. It follows the GitHub default bran
 
 Run `python3 scripts/upstream.py` with an authenticated GitHub CLI to check public branch names, open PR titles and head names, and open issue titles. Add `--repo anza-xyz/kit` to check one project. The command paginates through each list and reports topic matches, counts and branch drift. It does not read discussion bodies, execute branch code or change scores. The separate PR history covers selected work and can include closed PRs.
 
+### Verify a scheduled revision receipt
+
+From a checkout with the scanner dependencies and an authenticated GitHub CLI, run
+`python3 -m scripts.verify_revisions RUN_ID` with the numeric ID of a completed scheduled
+`Rescan repositories` run on main. The command checks the seven-day `rescan` artifact digest
+and compares each `revisions.json` entry with the input scoreboard at that run’s commit.
+It makes four read-only GitHub requests on success and prints aggregate counts without branch names.
+
+A valid receipt can include failed or unavailable lookups, even when the workflow failed later.
+Check the workflow conclusion and unknown counts separately. Different commits do not establish
+ancestry, a change in behavior or a release. This check never contacts tracked repositories.
+
 ### Branch evidence
 
 The existing daily 05:17 UTC rescan and manual runs on main also produce a seven-day `branch-evidence` workflow artifact. Run `python3 scripts/branch_evidence.py /tmp/branches.json` locally. Keep the output outside the checkout. The next run uses the same file as a cache. A cold scan transfers shallow Git objects for the whole index and can take substantial bandwidth. The default budget is 75 minutes.
