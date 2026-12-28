@@ -25,6 +25,7 @@ test("retries transient responses and honors Retry-After seconds", async () => {
       return current;
     },
     sleep: async (milliseconds) => waits.push(milliseconds),
+    rng: () => 0,
   });
 
   assert.deepEqual(result, Buffer.from(body));
@@ -72,7 +73,7 @@ test("does not retry a non-transient HTTP response", async () => {
   assert.equal(attempts, 1);
 });
 
-test("reports the transient status after three exhausted attempts", async () => {
+test("reports the transient status after five exhausted attempts", async () => {
   let attempts = 0;
   await assert.rejects(
     readPinnedSource({
@@ -83,10 +84,42 @@ test("reports the transient status after three exhausted attempts", async () => 
         return response(502);
       },
       sleep: async () => {},
+      rng: () => 0,
     }),
     /502/,
   );
-  assert.equal(attempts, 3);
+  assert.equal(attempts, 5);
+});
+
+test("retries a GitHub 503 burst until a later attempt succeeds", async () => {
+  let attempts = 0;
+  const waits = [];
+  const result = await readPinnedSource({
+    url: "https://example.test/source.ts",
+    sha256,
+    fetchImpl: async () => {
+      attempts += 1;
+      return attempts < 5 ? response(503) : response(200, body);
+    },
+    sleep: async (milliseconds) => waits.push(milliseconds),
+    rng: () => 0,
+  });
+  assert.deepEqual(result, Buffer.from(body));
+  assert.equal(attempts, 5);
+  assert.deepEqual(waits, [1000, 2000, 4000, 8000]);
+});
+
+test("adds bounded jitter to exponential backoff", async () => {
+  const waits = [];
+  await readPinnedSource({
+    url: "https://example.test/source.ts",
+    sha256,
+    fetchImpl: async () =>
+      waits.length ? response(200, body) : response(503),
+    sleep: async (milliseconds) => waits.push(milliseconds),
+    rng: () => 0.5,
+  });
+  assert.deepEqual(waits, [1125]);
 });
 
 test("rejects a downloaded source whose digest does not match without retrying", async () => {

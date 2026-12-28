@@ -3,17 +3,20 @@ import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { setTimeout as wait } from "node:timers/promises";
 
-function retryDelay(header, attempt) {
+const attempts = 5;
+
+function retryDelay(header, attempt, rng) {
   const backoff = 1000 * 2 ** (attempt - 1);
-  if (!header) return backoff;
+  // Spread concurrent CI retries so a shared 503 burst is less likely to realign.
+  const jittered = backoff + Math.floor(rng() * (backoff / 4));
+  if (!header) return jittered;
   const ms = /^\d+$/.test(header)
     ? Number(header) * 1000
     : Date.parse(header) - Date.now();
-  return Number.isNaN(ms) ? backoff : Math.max(backoff, ms);
+  return Number.isNaN(ms) ? jittered : Math.max(jittered, ms);
 }
 
-async function download(url, fetchImpl, sleep) {
-  const attempts = 3;
+async function download(url, fetchImpl, sleep, rng) {
   for (let attempt = 1; ; attempt++) {
     let failure, retryAfter;
     try {
@@ -35,7 +38,7 @@ async function download(url, fetchImpl, sleep) {
         throw error;
       failure = error;
     }
-    const delay = retryDelay(retryAfter, attempt);
+    const delay = retryDelay(retryAfter, attempt, rng);
     // Never retry earlier than requested, or wait indefinitely in CI.
     if (attempt === attempts || delay > 30000) {
       throw new Error(
@@ -56,10 +59,11 @@ export async function readPinnedSource({
   sourceFile,
   fetchImpl = fetch,
   sleep = wait,
+  rng = Math.random,
 }) {
   const bytes =
     sourceFile === undefined
-      ? await download(url, fetchImpl, sleep)
+      ? await download(url, fetchImpl, sleep, rng)
       : await readFile(sourceFile);
   // Only transport errors are retryable. Never substitute a different file.
   assert.equal(

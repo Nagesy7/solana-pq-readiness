@@ -28,11 +28,12 @@ export default function SectionMenu({
         }
         if (activeSection.current == null) captureActiveSection();
       };
-      directory.addEventListener("beforetoggle", captureIfNeeded);
+      // Capture before later bubble listeners, including tests that mutate the rail.
+      directory.addEventListener("beforetoggle", captureIfNeeded, true);
       directory.dataset.sectionReady = "";
       return () => {
         delete directory.dataset.sectionReady;
-        directory.removeEventListener("beforetoggle", captureIfNeeded);
+        directory.removeEventListener("beforetoggle", captureIfNeeded, true);
       };
     },
     [captureActiveSection],
