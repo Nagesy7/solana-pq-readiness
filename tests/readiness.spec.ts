@@ -145,9 +145,7 @@ test("leads with the index and distinguishes direct tests from eligible readers"
   page,
 }) => {
   await page.goto("/");
-  const hero = page.locator(
-    "main > #decision:first-of-type > .hero:first-child",
-  );
+  const hero = page.locator("main > .hero:first-of-type");
   await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
   await expect(hero.locator("h1#repository-index")).toHaveText(
     "Solana post-quantum readiness index",
@@ -160,7 +158,7 @@ test("leads with the index and distinguishes direct tests from eligible readers"
   );
   await expect(hero.getByRole("link").first()).toHaveAttribute(
     "href",
-    "#repositories",
+    "#repository-search",
   );
   await expect(hero.getByRole("link").nth(1)).toHaveAttribute(
     "href",
@@ -207,7 +205,7 @@ test("copies the same decision summary the export publishes", async ({
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.goto("/");
   await page.getByRole("button", { name: "Copy decision summary" }).click();
-  await expect(page.locator("#decision").getByRole("status")).toHaveText(
+  await expect(page.locator(".hero").getByRole("status")).toHaveText(
     "Summary copied",
   );
   const copied = await page.evaluate(() => navigator.clipboard.readText());

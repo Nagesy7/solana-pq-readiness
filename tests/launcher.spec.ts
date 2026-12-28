@@ -112,3 +112,104 @@ test("the homepage opens the featured Pulse evidence", async ({ page }) => {
     page.locator('[id="' + href!.split("#")[1] + '"]'),
   ).toBeVisible();
 });
+
+test("the first homepage action focuses project search and Browse opens the table", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto("/");
+  await page.locator("#content").focus();
+  await page.keyboard.press("Tab");
+  const check = page
+    .locator(".hero")
+    .getByRole("link", { name: "Check a repository" });
+  await expect(check).toBeFocused();
+  await expect(check).toBeInViewport({ ratio: 1 });
+  await page.keyboard.press("Enter");
+  const input = page.locator("#start input");
+  await expect(input).toBeFocused();
+  await expect(input).toBeInViewport({ ratio: 1 });
+  await page.keyboard.press("Tab");
+  await expect(
+    page.getByRole("link", { name: "Browse repositories" }),
+  ).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#repositories")).toBeFocused();
+  await expect(page.locator("#search-input")).toBeInViewport();
+  await page.goBack();
+  await expect(page).toHaveURL("/#repository-search");
+  await expect(input).toBeInViewport();
+});
+
+test("repository lookup and metric filters precede the decision links", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  const sections = [
+    ".hero",
+    "#start",
+    'aside[aria-label="Latest published update"]',
+    "#kpi-strip",
+    "#decision",
+    "#repositories",
+    "#scoring",
+    "#add-to-your-repo",
+    "#mainnet-elf-layer",
+    "footer.site-footer",
+  ];
+  const order = await page
+    .locator(sections.join(", "))
+    .evaluateAll(
+      (nodes, selectors) =>
+        nodes.map((node) => selectors.find((s) => node.matches(s))),
+      sections,
+    );
+  expect(order).toEqual(sections);
+  const pulse = page.getByLabel("Latest published update");
+  const headline = pulse.locator("a:has(time)");
+  const all = pulse.getByRole("link", { name: /All updates/ });
+  await headline.focus();
+  await page.keyboard.press("Tab");
+  await expect(all).toBeFocused();
+  expect((await all.boundingBox())!.y).toBeGreaterThanOrEqual(
+    (await headline.boundingBox())!.y,
+  );
+  await page.keyboard.press("Tab");
+  await expect(page.locator("#kpi-strip a").first()).toBeFocused();
+  await expect(page.locator("#kpi-strip article")).toHaveCount(5);
+  await expect(
+    page.locator("#kpi-strip article:has(a[href$='#repositories'])"),
+  ).toHaveCount(5);
+  const links = page.locator("#decision > ul a");
+  expect(
+    await links.evaluateAll((nodes) =>
+      nodes.map((node) => node.getAttribute("href")),
+    ),
+  ).toEqual(["#network", "#software", "#journeys", "#adoption"]);
+  await page.locator("#decision a[href='#repositories']").click();
+  await expect(page.locator("#repositories")).toBeFocused();
+});
+
+test("returning from a report keeps its indexed project ready for CI", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await page
+    .locator(".hero")
+    .getByRole("link", { name: "Check a repository" })
+    .click();
+  const field = page.locator("#start input");
+  await field.fill("https://github.com/ANZA-xyz/kit.git");
+  await field.press("Enter");
+  await expect(page).toHaveURL("/repositories/anza-xyz/kit/");
+  await page.goBack();
+  await expect(page).toHaveURL("/#repository-search");
+  await expect(field).toBeFocused();
+  await expect(field).toHaveValue("anza-xyz/kit");
+  await expect(page.locator("#agent-repo")).toHaveValue("anza-xyz/kit");
+  await page.locator("#start").getByText("Generate CI").click();
+  await expect(page).toHaveURL("/developers/?repo=anza-xyz%2Fkit#ci-check");
+  await expect(page.locator("#ci-check")).toBeInViewport();
+});

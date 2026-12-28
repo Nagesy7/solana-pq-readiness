@@ -600,6 +600,7 @@
 
 .home {
   composes: intro;
+  padding-block-end: 0;
 }
 .home h1 span {
   display: inline-block;
@@ -638,12 +639,15 @@
 .actions a:hover {
   text-decoration: underline;
 }
+:global(#content) > .setup {
+  margin-block-start: 0;
+}
 .setup {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-8);
   align-items: center;
-  padding-block: var(--space-8);
+  padding-block: var(--space-6);
   border-block-start: 1px solid var(--line);
 }
 .setup h2 {
