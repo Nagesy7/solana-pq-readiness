@@ -8,7 +8,8 @@
   "control_rows_sha256": "e44417cb2f3e76b85a67619eaedaccafd9c418321c931ecc0dce5a9d346a1e06",
   "size_rows_sha256": "b69bbf63ff9a1c5464e06fa827f73d89727c9858092d749c56092c2d6995a12a",
   "size_projects": [
-    "solana-foundation/explorer"
+    "solana-foundation/explorer",
+    "Nagesy7/qubitstead-policy-vault"
   ],
   "builds": {
     "@solana/web3.js": [

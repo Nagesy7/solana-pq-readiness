@@ -520,6 +520,25 @@ def attach_boundaries(evidence, profile):
     return evidence
 
 
+
+def attach_pq_runtime(evidence, results):
+    """Attach saved end-to-end PQ runtime results to the matching runtime evidence."""
+    saved = results.get("pq_runtime")
+    if saved is None:
+        return evidence
+    if not isinstance(saved, dict):
+        raise ValueError("Invalid pq_runtime results")
+    known = {repo.lower(): repo for repo in evidence}
+    for repo, block in saved.items():
+        key = repo.lower()
+        if key not in known:
+            raise ValueError(f"{repo}: pq_runtime result has no runtime evidence")
+        if not isinstance(block, dict):
+            raise ValueError(f"{repo}: invalid pq_runtime evidence")
+        evidence[known[key]]["pq_runtime"] = block
+    return evidence
+
+
 @cache
 def measurements():
     results = json.loads((COMPAT / "results.json").read_text())
@@ -529,6 +548,7 @@ def measurements():
         json.loads((COMPAT / "boundaries.json").read_text()),
     )
     evidence |= collect_projects(results, wires)
+    attach_pq_runtime(evidence, results)
     # A project can share a tested package and still never receive V2 through it.
     skipped = {repo.lower() for repo in UNSCORED}
     return {repo: proof for repo, proof in evidence.items() if repo not in skipped}

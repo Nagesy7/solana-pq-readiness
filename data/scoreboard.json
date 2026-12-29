@@ -3,7 +3,7 @@
   "audit_date": "Dec 28, 2026",
   "edgenet_version": "5.0.0-alpha.2",
   "total_repos": 264,
-  "avg_score": 28.8,
+  "avg_score": 28.9,
   "star_weighted_avg_score": 27.8,
   "source_only_summary": {
     "total": 86,
@@ -79,8 +79,8 @@
       "source_points": 50,
       "runtime_points": 20,
       "kib12_points": 10,
-      "pq_runtime_points": 0,
-      "score": 80,
+      "pq_runtime_points": 20,
+      "score": 100,
       "max_score": 100,
       "grade": "BROAD",
       "checks": {
@@ -202,6 +202,50 @@
               "tested": 3
             }
           }
+        },
+        "pq_runtime": {
+          "tested": 6,
+          "passed": 6,
+          "positive_passed": 3,
+          "negative_rejected": 3,
+          "outcomes": [
+            {
+              "vector": "mldsa44_single_v2",
+              "expected": "verify",
+              "result": "verified",
+              "bytes": 3902
+            },
+            {
+              "vector": "mldsa44_two_signer_12kib",
+              "expected": "verify",
+              "result": "verified",
+              "bytes": 8730
+            },
+            {
+              "vector": "mixed_ed25519_mldsa44_v2",
+              "expected": "verify",
+              "result": "verified",
+              "bytes": 4017
+            },
+            {
+              "vector": "mldsa44_forged_signature",
+              "expected": "reject",
+              "result": "rejected",
+              "bytes": 3902
+            },
+            {
+              "vector": "mldsa44_tampered_message",
+              "expected": "reject",
+              "result": "rejected",
+              "bytes": 3902
+            },
+            {
+              "vector": "mldsa44_wrong_pubkey",
+              "expected": "reject",
+              "result": "rejected",
+              "bytes": 3902
+            }
+          ]
         }
       }
     },

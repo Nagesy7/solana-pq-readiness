@@ -2,7 +2,7 @@
 
 - **Audit Date:** Dec 28, 2026 (Solana Edgenet `5.0.0-alpha.2` baseline)
 - **Repositories Audited:** 264
-- **Transaction-Handling Average:** 28.8 / 100 (star-weighted 27.8 / 100) over 118 tested reader repositories
+- **Transaction-Handling Average:** 28.9 / 100 (star-weighted 27.8 / 100) over 118 tested reader repositories
 - **Programs & Tools (Source-Only Track):** 86 repositories, 76.4 / 100 avg, 57 source-clean, 2 PQ-native at 100/100
 - **Readiness:** BROAD (1), MODERATE (2), LIMITED (99), MINIMAL (16), SOURCE CHECKS ONLY (146)
 
@@ -80,7 +80,7 @@ Track 1 (transaction-handling repositories: validators, wallets, SDKs, explorers
 
 | Protocol | Repo | Category | Track | Stars | Score | Grade | Source | V2 /20 | 12 KiB /10 | PQ RT /20 | Runtime | Off-Curve | Wire Cap | Crypto | TxV2 Cfg | SDK |
 |---|---|---|---|---:|---:|---|---:|---:|---:|---:|---|---|---|---|---|---|
-| QubitStead Policy-Vault | `Nagesy7/qubitstead-policy-vault` (`9ca4d9d9`) | Wallets, Infra & Core Baseline | Tx-handling | 0 | **80/100** | BROAD | 50/50 | 20 | 10 | 0 | PASSED | PASS | PASS | PASS | PASS | PASS |
+| QubitStead Policy-Vault | `Nagesy7/qubitstead-policy-vault` (`9ca4d9d9`) | Wallets, Infra & Core Baseline | Tx-handling | 0 | **100/100** | BROAD | 50/50 | 20 | 10 | 20 | PASSED | PASS | PASS | PASS | PASS | PASS |
 | Solana Explorer | `solana-foundation/explorer` (`c3a7400e`) | Wallets, Infra & Core Baseline | Tx-handling | 902 | **70/100** | MODERATE | 40/50 | 20 | 10 | 0 | PASSED | PASS | PASS | PARTIAL | PASS | PARTIAL |
 | Agave Edgenet (PQ Baseline) | `apfitzge/agave` (`6f54b247`) | Validators & Runtime | Tx-handling | 4 | **65/100** | MODERATE | 45/50 | 20 | 0 | 0 | PASSED | PASS | PARTIAL | PASS | PASS | PASS |
 | Blockdaemon Kafka Plugin | `Blockdaemon/solana-accountsdb-plugin-kafka` (`893c0d35`) | Wallets, Infra & Core Baseline | Tx-handling | 130 | **45/100** | SOURCE | 45/50 | 0 | 0 | 0 | UNTESTED | PASS | PASS | PARTIAL | PASS | PASS |

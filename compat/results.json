@@ -13417,5 +13417,51 @@
    "stream": "yellowstone-grpc",
    "version": "18.0.2"
   }
- ]
+ ],
+ "pq_runtime": {
+  "Nagesy7/qubitstead-policy-vault": {
+   "tested": 6,
+   "passed": 6,
+   "positive_passed": 3,
+   "negative_rejected": 3,
+   "outcomes": [
+    {
+     "vector": "mldsa44_single_v2",
+     "expected": "verify",
+     "result": "verified",
+     "bytes": 3902
+    },
+    {
+     "vector": "mldsa44_two_signer_12kib",
+     "expected": "verify",
+     "result": "verified",
+     "bytes": 8730
+    },
+    {
+     "vector": "mixed_ed25519_mldsa44_v2",
+     "expected": "verify",
+     "result": "verified",
+     "bytes": 4017
+    },
+    {
+     "vector": "mldsa44_forged_signature",
+     "expected": "reject",
+     "result": "rejected",
+     "bytes": 3902
+    },
+    {
+     "vector": "mldsa44_tampered_message",
+     "expected": "reject",
+     "result": "rejected",
+     "bytes": 3902
+    },
+    {
+     "vector": "mldsa44_wrong_pubkey",
+     "expected": "reject",
+     "result": "rejected",
+     "bytes": 3902
+    }
+   ]
+  }
+ }
 }
