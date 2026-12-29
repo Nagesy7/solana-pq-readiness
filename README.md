@@ -478,6 +478,8 @@ Optional `node compat/js/payment.mjs --capture` reads the pinned transaction fro
 
 ## Edgenet validator compatibility
 
+Run the [Edgenet lab](docs/edgenet-lab.md) offline for fixture checks and modeled adoption. Public RPC comparisons and Linux validator observations are separate opt-in steps. These checks do not change readiness scores.
+
 Run `pnpm -s edgenet --expect baseline` before an upgrade and save the JSON report. After the rollout, run the stricter check.
 
 ```sh
