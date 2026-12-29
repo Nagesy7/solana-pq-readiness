@@ -804,6 +804,46 @@ export const TransactionRaw = {
         with self.assertRaisesRegex(ValueError, "fixture bytes"):
             runtime.collect(self.results, wires)
 
+    def test_control_payloads_and_inventory_are_pinned(self):
+        for i, row in enumerate(self.wires):
+            if row["format"] == "v2":
+                continue
+            with self.subTest(format=row["format"]):
+                changed = deepcopy(self.wires)
+                raw = bytearray(base64.b64decode(row["wire"]))
+                raw[-1] ^= 1
+                changed[i]["wire"] = base64.b64encode(raw).decode()
+                for wires in (changed, self.wires[:i] + self.wires[i + 1:]):
+                    with self.assertRaisesRegex(ValueError, "control fixtures"):
+                        runtime.collect(self.results, wires)
+        extra = dict(self.wires[0], transaction="extra")
+        with self.assertRaisesRegex(ValueError, "control fixtures"):
+            runtime.collect(self.results, [*self.wires, extra])
+
+    def test_pinned_size_inputs_and_results(self):
+        rows = json.loads((runtime.COMPAT / "sizes.json").read_text())
+        expected = runtime.collect_projects(self.results, self.wires)
+        with tempfile.TemporaryDirectory() as folder, patch.object(runtime, "COMPAT", Path(folder)):
+            path = Path(folder) / "sizes.json"
+            path.write_text(json.dumps(rows[::-1], sort_keys=True))
+            self.assertEqual(runtime.collect_projects(self.results, self.wires), expected)
+            for i, row in enumerate(rows):
+                with self.subTest(size=row["bytes"], signers=row["signers"]):
+                    changed = deepcopy(rows)
+                    raw = bytearray(base64.b64decode(row["wire"]))
+                    raw[-1] ^= 1
+                    changed[i]["wire"] = base64.b64encode(raw).decode()
+                    for inputs in (changed, rows[:i] + rows[i + 1:], [*rows, row]):
+                        path.write_text(json.dumps(inputs))
+                        with self.assertRaisesRegex(ValueError, "Size fixtures"):
+                            runtime.collect_projects(self.results, self.wires)
+        results = deepcopy(self.results)
+        results["sizes"][0]["signers"] = True
+        with self.assertRaisesRegex(ValueError, "invalid size result"):
+            runtime.collect_projects(results, self.wires)
+        with self.assertRaisesRegex(ValueError, "Size result projects"):
+            runtime.collect_projects({**self.results, "sizes": []}, self.wires)
+
     def test_missing_build_from_runtime_results_fails_closed(self):
         results = deepcopy(self.results)
         results["tests"] = [
