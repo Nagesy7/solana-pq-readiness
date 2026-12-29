@@ -395,6 +395,33 @@ class ScannerRegressionTest(unittest.TestCase):
                 files["src/client.ts"] = f"const bytes = {call};"
                 self.assertEqual(self.score_fixture(files)["checks"]["sdk_readiness"]["points"], points)
 
+    def test_upload_budget_is_not_a_wire_limit(self):
+        files = {
+            "programs/bpf-loader/loader.go": """
+                const (
+                    PACKET_DATA_SIZE int = 1280 - 40 - 8
+                )
+                func checkChunk() {
+                    if chunkSize > PACKET_DATA_SIZE { return }
+                    if chunkSize > 1232 { return }
+                }
+                func calculateMaxChunkSize() (size int, err error) {
+                    size = PACKET_DATA_SIZE - len(serialized) - 1
+                    return
+                }
+            """,
+            "src/deploy.ts": "const chunkSize = 1232 - overhead;\nconst writeChunk = PACKET_DATA_SIZE - getOverhead();",
+            "src/deploy.rs": "let chunk_size = PACKET_DATA_SIZE - header;",
+        }
+        self.assertEqual(self.score_fixture(files)["checks"]["wire_limit"]["status"], "PASS")
+        for cap in ("if len(tx) > 1232 { return err }", "if len(chunkTx) > PACKET_DATA_SIZE { return err }"):
+            with self.subTest(cap=cap):
+                path = "programs/bpf-loader/loader.go"
+                row = self.score_fixture({**files, path: files[path] + "\n" + cap})
+                check = row["checks"]["wire_limit"]
+                self.assertEqual(check["status"], "FAIL")
+                self.assertEqual([e["snippet"] for e in check["evidence"]], [cap])
+
     VERSIONED_SIZING = {
         "client/src/constant.rs": "pub const MAX_TRANSACTION_SIZE: usize = 1232;\n",
         "client/src/transaction/limits.rs": """
@@ -1478,6 +1505,12 @@ const PACKET_DATA_SIZE = 1232;
         self.assertEqual(before["checks"]["crypto_assumptions"]["status"], "PARTIAL")
         self.assertEqual(after["checks"]["crypto_assumptions"]["status"], "FAIL")
 
+    def test_go_v2_sanitize_limit(self):
+        for limit in ("8192", "8_192"):
+            source = f"package txv2\nfunc Sanitize() {{ if len(tx) > {limit} {{ return }} }}"
+            check = self.score_fixture({"transaction.go": source})["checks"]["wire_limit"]
+            self.assertEqual((check["status"], check["points"]), ("PASS", 20))
+
     def test_go_size_limits_and_test_files(self):
         def wire(files):
             return self.score_fixture(files)["checks"]["wire_limit"]["status"]
@@ -1502,6 +1535,67 @@ const PACKET_DATA_SIZE = 1232;
         row = self.score_fixture({"size.go": switch, "writer.go": "package c\nconst MaxSolanaTxSize = 1232\n"})
         self.assertEqual([e["file"] for e in row["checks"]["wire_limit"]["evidence"]], ["writer.go"])
         self.assertEqual(row["checks"]["wire_limit"]["status"], "FAIL")
+
+    def test_separate_go_signature_path(self):
+        def status(files):
+            return self.score_fixture(files)["checks"]["crypto_assumptions"]["status"]
+
+        files = {
+            "signature.go": "package solana\ntype Signature [64]byte",
+            "transaction.go": """package solana
+                func (tx *Transaction) unmarshalV1() {
+                    if numSignatures*64 > decoder.Remaining() { return }
+                }""",
+        }
+        self.assertEqual(status(files), "FAIL")
+        files["experimental/txv2/signature.go"] = "package txv2\ntype Signature struct { Data []byte }\nconst MLDSA44 = 1"
+        self.assertEqual(status(files), "PARTIAL")
+        tx = "package txv2\ntype Transaction struct { Signatures []Signature }"
+        self.assertEqual(status({**files, "other/transaction.go": tx}), "PARTIAL")
+        files["experimental/txv2/transaction.go"] = tx
+        self.assertEqual(status(files), "PASS")
+        signature = "experimental/txv2/signature.go"
+        self.assertEqual(status({**files, signature: files[signature].replace("[]byte", "[64]byte")}), "PARTIAL")
+        self.assertEqual(status({**files, "other/sign.go": "package other\ntype Signature [64]byte"}), "PARTIAL")
+        files["experimental/txv2/check.go"] = "package txv2\nfunc check() { if len(sig) != 64 { return } }"
+        self.assertEqual(status(files), "PARTIAL")
+        self.assertEqual(status({"sdk.go": """package sdk
+            type Signature [64]byte
+            type SignatureV2 struct { MLDSA44 []byte }
+            type TransactionV2 struct { Signatures []SignatureV2 }
+        """}), "PASS")
+
+    def test_go_typed_signature_lengths_and_unsigned_slots(self):
+        def status(sizes, tx):
+            return self.score_fixture({
+                "legacy.go": "package solana\ntype Signature [64]byte",
+                "experimental/txv2/signature.go": sizes,
+                "experimental/txv2/transaction.go": tx,
+            })["checks"]["crypto_assumptions"]["status"]
+
+        sizes = """package txv2
+            type TypedSignature struct { Scheme SignatureScheme; Signature []byte }
+            func (s SignatureScheme) lengths() (int, int, error) {
+                switch s {
+                case SignatureSchemeEd25519:
+                    return 0, solana.SignatureLength, nil
+                case SignatureSchemeMLDSA44:
+                    return mldsa.MLDSA44PublicKeySize, mldsa.MLDSA44SignatureSize, nil
+                }
+            }"""
+        tx = """package txv2
+            type Transaction struct { Signatures []TypedSignature }
+            func NewTransaction() (*Transaction, error) {
+                signatures := make([]TypedSignature, tx.Message.Header.NumRequiredSignatures)
+                for i := range signatures {
+                    signatures[i].Signature = make([]byte, solana.SignatureLength)
+                }
+                return &Transaction{Message: tx.Message, Signatures: signatures}, nil
+            }"""
+        self.assertEqual(status(sizes, tx), "PASS")
+        self.assertEqual(status(sizes.replace("mldsa.MLDSA44SignatureSize", "solana.SignatureLength"), tx), "PARTIAL")
+        self.assertEqual(status(sizes, tx + "\nfunc check() { if len(sig) != solana.SignatureLength { return } }"), "PARTIAL")
+        self.assertEqual(status(sizes, tx.replace("[]TypedSignature", "[]Signature")), "PARTIAL")
 
     def test_go_signatures(self):
         def crypto(line, repo="example/repo", rel="sign.go"):

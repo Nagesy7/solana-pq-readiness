@@ -1395,6 +1395,78 @@ _GO_SIZE_SWITCH = re.compile(r"\b(\w{1,60})[ \t]*:=[ \t]*(\w{1,80})\s+if\s+(?!!)
 _GO_SIGNATURE_SIZE = re.compile(r"\b64\b|Signature(?:Length|Size)\b")
 
 
+_UPLOAD_PATH = re.compile(r"(?:^|[/_.-])(?:bpf[-_]?loader|loader|deploy(?:ment)?)(?:[/_.-]|$)", re.I)
+_UPLOAD_CHUNK = re.compile(
+    r"^\s*(?:(?:let|const|var|pub|mut)\s+)*(?:\w*chunk(?:_?(?:size|len|length|bytes))?)"
+    r"(?:\s*:\s*\w+|\s+\w+)?\s*:?=\s*(?:1232|(?:\w+::)*PACKET_DATA_SIZE)"
+    r"(?:\s*-\s*\w+(?:\(\w*\))?)*\s*;?\s*$", re.I,
+)
+
+
+_CHUNK_COMPARISON = re.compile(
+    r"\b(?:chunk_?(?:size|length|len|bytes)|len\(chunk\))\s*[<>]=?\s*(?:1232|PACKET_DATA_SIZE)\b", re.I,
+)
+_UPLOAD_TX_CAP = re.compile(
+    r"(?:tx|transaction|wire|serialized)[\w.)]{0,32}\s*[<>]=?\s*(?:\w+::)*PACKET_DATA_SIZE\b"
+    r"|\bPACKET_DATA_SIZE\s*[<>]=?\s*[\w.(]{0,32}(?:tx|transaction|wire|serialized)", re.I,
+)
+
+
+def loader_budget_lines(code):
+    """Only exempt the Go loader's packet declaration and chunk calculation, never its checks."""
+    budget = set()
+    for func in re.finditer(r"\bfunc\s+\w*[Cc]hunkSize\s*\([^{]{0,512}\{", code):
+        end = closing_delimiter(code, func.end(), "{", "}")
+        for m in re.finditer(
+            r"(?m)^[ \t]*(?:size\s*:?=|return)\s*(?:PACKET_DATA_SIZE|1232)\s*-\s*len\(\w+\)(?:\s*-\s*\d+)?[ \t]*$",
+            code[func.end():end],
+        ):
+            budget.add(code.count("\n", 0, func.end() + m.start()) + 1)
+    if budget:
+        for m in re.finditer(r"(?m)^[ \t]*PACKET_DATA_SIZE\s+int\s*=\s*(?:1280\s*-\s*40\s*-\s*8|1232)[ \t]*$", code):
+            budget.add(code.count("\n", 0, m.start()) + 1)
+    return budget
+
+
+_GO_LEGACY_TYPE = re.compile(r"^\s*type\s+Signature\s+\[64\]byte\s*$")
+_GO_V1_READER = re.compile(r"\bfunc\s*\([^)]*\*?Transaction\)\s*unmarshalV1\s*\([^{]{0,256}\{")
+_GO_SIGNATURE_TYPE = re.compile(r"\btype\s+(SignatureV2|V2Signature|TypedSignature|Signature)\s+(?:struct\s*\{|\[\]byte\b)")
+_GO_TX_TYPE = re.compile(r"\btype\s+(TransactionV2|V2Transaction|Transaction)\s+struct\s*\{")
+
+
+# Match the Ed25519 arm only when the adjacent ML-DSA arm selects its own length.
+_GO_SCHEME_SIZES = re.compile(
+    r"\bcase\s+SignatureSchemeEd25519:\s*return\s+0,\s*(solana\.SignatureLength),\s*nil\s+"
+    r"case\s+SignatureSchemeMLDSA44:\s*return\s+mldsa\.MLDSA44PublicKeySize,\s*mldsa\.MLDSA44SignatureSize,\s*nil\b"
+)
+_GO_UNSIGNED_SLOTS = re.compile(
+    r"\bsignatures\s*:=\s*make\(\[\]TypedSignature,\s*tx\.Message\.Header\.NumRequiredSignatures\)\s+"
+    r"for\s+i\s*:=\s*range\s+signatures\s*\{\s*"
+    r"signatures\[i\]\.Signature\s*=\s*make\(\[\]byte,\s*(solana\.SignatureLength)\)\s*\}\s*"
+    r"return\s+&Transaction\{Message:\s*tx\.Message,\s*Signatures:\s*signatures\},\s*nil\b"
+)
+
+
+def go_signature_types(code):
+    """A name alone cannot show that a signature can hold more than 64 bytes."""
+    for signature in _GO_SIGNATURE_TYPE.finditer(code):
+        if signature[0].endswith("[]byte"):
+            yield signature[1]
+            continue
+        end = closing_delimiter(code, signature.end(), "{", "}")
+        fields = code[signature.end():end - 1]
+        if re.search(r"\b(?:data|bytes|sig|signature|payload|value|mldsa44)\s+\[(?:2420)?\]byte\b", fields, re.I):
+            yield signature[1]
+
+
+def go_transaction_signatures(code):
+    for tx in _GO_TX_TYPE.finditer(code):
+        end = closing_delimiter(code, tx.end(), "{", "}")
+        field = re.search(r"\bSignatures\s+\[\]\*?(SignatureV2|V2Signature|TypedSignature|Signature)\b", code[tx.end():end])
+        if field and (tx[1] != "Transaction" or field[1] != "Signature" or re.search(r"\bpackage\s+txv2\b", code)):
+            yield field[1]
+
+
 def go_size_switch(code, package):
     """The name and offset of a legacy limit that every use replaces for V1 transactions.
 
@@ -2267,6 +2339,10 @@ def analyze_checkout(item, repo_dir: Path, meta: dict, sha: str) -> dict:
     crypto_hard_ed25519 = []
     legacy_signatures = []
     fixed_signature = None
+    go_legacy = {}
+    go_scheme_sizes = set()
+    go_typed_lengths = {}
+    go_types, go_fields, go_pq = set(), set(), set()
     crypto_abstracted = []
     crypto_pq_support = []
 
@@ -2412,6 +2488,8 @@ def analyze_checkout(item, repo_dir: Path, meta: dict, sha: str) -> dict:
         kit_config = set()
         offchain_lines = set()
         go_selector = None
+        upload = _UPLOAD_PATH.search(rel)
+        budgets = loader_budget_lines(code) if upload and is_go else set()
         if is_js:
             if "__typetests__" not in full_path.parts:
                 kit_config = {*kit_config_lines(code), *web3_v2_config_lines(code)}
@@ -2432,6 +2510,25 @@ def analyze_checkout(item, repo_dir: Path, meta: dict, sha: str) -> dict:
                         lno = code.count("\n", 0, branch.start(1)) + 1
                         js_switches[folder] = make_evidence(full_name, sha, rel, lno, lines[lno - 1])
         elif is_go:
+            # Combine declarations only within the same production Go package.
+            pkg = re.search(r"(?m)^\s*package\s+(\w+)", code)
+            scope = (Path(rel).parent, pkg[1] if pkg else rel)
+            go_types.update((scope, name) for name in go_signature_types(code))
+            go_fields.update((scope, name) for name in go_transaction_signatures(code))
+            if re_crypto_pq.search(code):
+                go_pq.add(scope)
+            typed_lines = {}
+            if "solana.SignatureLength" in code:
+                for pattern in (_GO_SCHEME_SIZES, _GO_UNSIGNED_SLOTS):
+                    for hit in pattern.finditer(code):
+                        if pattern is _GO_SCHEME_SIZES:
+                            go_scheme_sizes.add(scope)
+                        number = code.count("\n", 0, hit.start(1)) + 1
+                        typed_lines[number] = hit.start(1) - code.rfind("\n", 0, hit.start(1)) - 1
+            v1_lines = set()
+            for reader in _GO_V1_READER.finditer(code):
+                end = closing_delimiter(code, reader.end(), "{", "}")
+                v1_lines.update(range(code.count("\n", 0, reader.end()) + 1, code.count("\n", 0, end) + 2))
             kit_config = {code.count("\n", 0, m.start()) + 1 for m in _GO_HEADER_CONFIG.finditer(code)}
             package = [p for r, p in src_files if r != rel and r.endswith(".go") and Path(r).parent == Path(rel).parent]
             if switch := go_size_switch(code, package):
@@ -2466,8 +2563,10 @@ def analyze_checkout(item, repo_dir: Path, meta: dict, sha: str) -> dict:
                 continue
 
             wire_line = _DIGIT_GROUPS.sub("", code_lines[i])
-            if lno in offchain_lines:
+            if lno in offchain_lines or lno in budgets or (upload and _UPLOAD_CHUNK.fullmatch(wire_line)):
                 wire_line = ""
+            if upload and "chunk" in wire_line.lower():
+                wire_line = _CHUNK_COMPARISON.sub("", wire_line)
             if is_js and "1232" in wire_line and "offchain-messages" in Path(rel).parts:
                 wire_line = _OFFCHAIN_LIMIT.sub("", wire_line)
             wire_line = re_packet_definition.sub("", wire_line)
@@ -2476,7 +2575,10 @@ def analyze_checkout(item, repo_dir: Path, meta: dict, sha: str) -> dict:
                 wire_line = re.sub(r"\bMAX_BASE64_SIZE\b", "", wire_line)
             packet_cap = (
                 re_packet_cap.search(wire_line)
-                and not re.search(r"chunk", wire_line, re.I)
+                and (
+                    not re.search(r"chunk", wire_line, re.I)
+                    or (upload and _UPLOAD_TX_CAP.search(wire_line))
+                )
                 and not re.search(r"off_?-?chain", rel, re.I)
             )
             reviewed = (rel, stripped) in reviewed_limits
@@ -2555,7 +2657,15 @@ def analyze_checkout(item, repo_dir: Path, meta: dict, sha: str) -> dict:
             if match:
                 # Scoring must not depend on the first few displayed examples,
                 # unrelated numbers in a line, or snippet truncation.
-                if legacy_signature:
+                if (is_go and typed_lines.get(lno) == match.start() and match[0] == "solana.SignatureLength"
+                        and not _GO_ED25519.search(code_lines[i], match.end())):
+                    go_typed_lengths.setdefault(scope, make_evidence(full_name, sha, rel, lno, line))
+                elif is_go and (_GO_LEGACY_TYPE.fullmatch(code_lines[i]) or (
+                    lno in v1_lines and re.fullmatch(r"numSignatures\s*\*\s*64", match[0])
+                )):
+                    if scope not in go_legacy:
+                        go_legacy[scope] = make_evidence(full_name, sha, rel, lno, line)
+                elif legacy_signature:
                     legacy_signatures.append(make_evidence(full_name, sha, rel, lno, line))
                 elif fixed_signature is None and (
                     re.search(r"\b64\b|nacl", match[0], re.I) or (is_go and _GO_SIGNATURE_SIZE.search(match[0]))
@@ -2579,6 +2689,16 @@ def analyze_checkout(item, repo_dir: Path, meta: dict, sha: str) -> dict:
             if is_js and len(v1_breaking_calls) < 5 and has_legacy_sdk_call(code_lines, i, line):
                 v1_breaking_calls.append(make_evidence(full_name, sha, rel, lno, line))
 
+    # Keeping the legacy API is compatible with a separate ML-DSA transaction reader.
+    # An additional fixed-size check, including one in V2, still counts.
+    used_types = go_types & go_fields
+    v2_packages = {scope for scope, _ in used_types if scope in go_pq}
+    for scope, example in go_typed_lengths.items():
+        if scope not in go_scheme_sizes or (scope, "TypedSignature") not in used_types:
+            fixed_signature = fixed_signature or example
+    for legacy, example in go_legacy.items():
+        if not any(pkg == legacy or legacy[0] in pkg[0].parents for pkg in v2_packages):
+            fixed_signature = fixed_signature or example
     if fixed_signature:
         crypto_hard_ed25519.insert(0, fixed_signature)
     only_legacy_signatures = bool(legacy_signatures) and not crypto_hard_ed25519

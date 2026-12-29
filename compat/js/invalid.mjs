@@ -28,6 +28,13 @@ const web3 = (m) => ({
     m.TransactionMessage.decompile(tx.message);
     return tx;
   },
+  verify: async (tx) => {
+    if (
+      typeof tx.verifySignatures === "function" &&
+      !(await tx.verifySignatures())
+    )
+      throw new Error("Signature verification failed");
+  },
   write: (tx) => tx.serialize(),
 });
 const kit = (m) => ({
@@ -60,7 +67,7 @@ const umi = ({ createUmi }) => {
 };
 
 async function test(
-  { read, write, check, program, isV2 },
+  { read, write, check, verify, program, isV2 },
   bytes,
   boundary = false,
 ) {
@@ -71,6 +78,10 @@ async function test(
     if (check) {
       step = "check";
       check(tx);
+    }
+    if (!boundary && verify && isV2(tx)) {
+      step = "verify";
+      await verify(tx);
     }
     step = "write";
     const same = Buffer.from(await write(tx)).equals(Buffer.from(bytes));

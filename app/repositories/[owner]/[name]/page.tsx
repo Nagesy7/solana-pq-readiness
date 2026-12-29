@@ -8,6 +8,7 @@ import {
   resultLabels,
 } from "../../../../lib/readiness";
 import { readerSource } from "../../../../lib/readerSource";
+import unreleasedScores from "../../../../data/unreleased-scores.json";
 import experimentalBranches from "../../../../data/experimental-branches.json";
 import { ResultsBackLink } from "../../../ResultsNavigation";
 import CopyEvidence from "./CopyEvidence";
@@ -93,6 +94,12 @@ export async function generateMetadata(props: Props) {
 }
 export default async function Report(props: Props) {
   const { repo, client, path, title, description } = await report(props);
+  // Keep the comparison only while the report tracks the indexed or measured main revision.
+  const comparison = unreleasedScores.find(
+    (item) =>
+      item.repo === repo.repo &&
+      (item.base === repo.head_sha || item.main === repo.head_sha),
+  );
   const blocker = dependencies.find((e) => e.repo === repo.repo);
   const maximum = repo.max_score ?? 100;
   const track = repo.source_only ? "Programs & tools" : "Transaction handling";
@@ -291,6 +298,35 @@ export default async function Report(props: Props) {
             <div className={styles.scoreCopy}>
               <span className={styles.status}>{readiness}</span>
               <p>{verdict}</p>
+              {comparison && (
+                <p>
+                  <a
+                    href={`https://github.com/${repo.repo}/pull/${comparison.pull}`}
+                  >
+                    PR #{comparison.pull}
+                  </a>{" "}
+                  · <strong>unreleased, not counted</strong>
+                  <br />
+                  Raw source score of {comparison.sourceScore}/100 on the PR at{" "}
+                  <a
+                    href={`https://github.com/${repo.repo}/commit/${comparison.head}`}
+                  >
+                    {comparison.head.slice(0, 8)}
+                  </a>{" "}
+                  and {comparison.mainSourceScore}/100 on main at{" "}
+                  <a
+                    href={`https://github.com/${repo.repo}/commit/${comparison.main}`}
+                  >
+                    {comparison.main.slice(0, 8)}
+                  </a>
+                  .{" "}
+                  <a href={`${source}/commit/${comparison.scanner}`}>
+                    Scanner revision
+                  </a>
+                  <br />
+                  These source checks give no release or runtime credit.
+                </p>
+              )}
               {scope && <p>{scope}</p>}
               {result?.kind === "indirect" && (
                 <p>
@@ -348,17 +384,17 @@ export default async function Report(props: Props) {
                   <strong>programs &amp; tools (source-only)</strong> track:
                   five applicable static checks worth 20, 10 or 0 points each
                   (100 max). Full credit on signatures requires post-quantum
-                  primitives without hardcoded 64-byte sizes, so zero-breakage
-                  non-crypto repositories reach 90/100 and PQ-native
-                  repositories reach 100/100. Any breakage failure caps the
-                  score at 60/100. This track is left out of the
+                  primitives without a fixed 64-byte limit on the PQ path, so
+                  zero-breakage non-crypto repositories reach 90/100 and
+                  PQ-native repositories reach 100/100. Any breakage failure
+                  caps the score at 60/100. This track is left out of the
                   transaction-handling average.
                 </>
               ) : (
                 <>
                   Each source check contributes 10, 5 or 0 points (50 max). Full
                   credit on signatures requires post-quantum primitives without
-                  hardcoded 64-byte sizes.{" "}
+                  a fixed 64-byte limit on the PQ path.{" "}
                   {repo.no_reader
                     ? "This transaction-lifecycle repository has no standalone raw transaction decoder to test for the remaining 50 runtime and PQ points, so it caps at 50/100 and is left out of the tested reader average."
                     : "The other 50 points require a complete V2 8 KiB test pass (+20), 12 KiB wire support without an 8 KiB cap (+10), and verified end-to-end PQ signing and verification (+20)."}

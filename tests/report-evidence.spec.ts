@@ -192,3 +192,49 @@ for (const [repo, tested_repo, tested_sha] of readerPins) {
     ).toBe(0);
   });
 }
+
+test("keeps the measured Go PR score separate from the published score", async ({
+  page,
+}) => {
+  const go = audit.repos.find(
+    (repo) => repo.repo === "solana-foundation/solana-go",
+  )!;
+  await page.setViewportSize({ width: 320, height: 900 });
+  await page.goto(`/repositories/${go.repo}/`);
+  const ref = page.getByRole("link", { name: "PR #556", exact: true });
+  await expect(
+    page.getByRole("img", { name: new RegExp(`^${go.score} of 100 points,`) }),
+  ).toBeVisible();
+  if (
+    go.head_sha === "4f34c4daa22a71a1a7976431342e0d5b1f2706b1" ||
+    go.head_sha === "a289c7b6c6ab0c9a88a9dc521f620b9af4f1d3f4"
+  ) {
+    await expect(ref).toHaveAttribute(
+      "href",
+      `https://github.com/${go.repo}/pull/556`,
+    );
+    await expect(
+      page.getByText("unreleased, not counted", { exact: true }),
+    ).toBeVisible();
+    await expect(
+      page.getByText(
+        /100\/100 on the PR at cf3e56bb and 80\/100 on main at a289c7b6/,
+      ),
+    ).toBeVisible();
+    for (const sha of [
+      "cf3e56bb9805bac3b742cbdcb1a5d97ba3d60bae",
+      "a289c7b6c6ab0c9a88a9dc521f620b9af4f1d3f4",
+    ]) {
+      await expect(
+        page.getByRole("link", { name: sha.slice(0, 8), exact: true }),
+      ).toHaveAttribute("href", `https://github.com/${go.repo}/commit/${sha}`);
+    }
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(320);
+  } else {
+    await expect(ref).toHaveCount(0);
+  }
+  await page.goto("/repositories/anza-xyz/kit/");
+  await expect(ref).toHaveCount(0);
+});

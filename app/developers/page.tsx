@@ -76,9 +76,10 @@ export default function Page() {
               Track 2. Open your report, copy the steps for your coding agent
               and let it confirm each finding before it changes anything. A
               partial result earns half credit. Full credit on signatures
-              requires post-quantum primitives without hardcoded 64-byte
-              signature sizes. If a size limit is correct but still flagged,
-              send us the lines and a person reviews them.
+              requires post-quantum primitives without a fixed 64-byte limit on
+              the PQ path. A separate legacy signature type can keep its
+              original size. If a size limit is correct but still flagged, send
+              us the lines and a person reviews them.
             </p>
             <h3>3. Check before you merge</h3>
             <p>
