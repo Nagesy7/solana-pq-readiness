@@ -497,10 +497,11 @@ class RetestTests(unittest.TestCase):
 
     def test_web3_legacy_pin_is_required_only_for_the_affected_build(self):
         target = next(t for t in interop_retest.load_targets() if t["package"] == "@solana/web3.js")
-        run = self.complete_run(target, "1.87.6")
-        self.assertFalse(interop_retest.validate_run(target, "1.87.6", run)["complete"])
-        run["installPin"] = "rpc-websockets@7.5.1"
-        self.assertTrue(interop_retest.validate_run(target, "1.87.6", run)["complete"])
+        for version in ("1.77.4", "1.87.6"):
+            run = self.complete_run(target, version)
+            self.assertFalse(interop_retest.validate_run(target, version, run)["complete"])
+            run["installPin"] = "rpc-websockets@7.5.1"
+            self.assertTrue(interop_retest.validate_run(target, version, run)["complete"])
         run["version"] = "1.98.4"
         self.assertFalse(interop_retest.validate_run(target, "1.98.4", run)["complete"])
 

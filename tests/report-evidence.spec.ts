@@ -238,3 +238,57 @@ test("keeps the measured Go PR score separate from the published score", async (
   await page.goto("/repositories/anza-xyz/kit/");
   await expect(ref).toHaveCount(0);
 });
+
+test("keeps open proposals separate from the indexed result on narrow screens", async ({
+  page,
+}) => {
+  const snapshot = await (
+    await page.request.get("/source-refresh.json")
+  ).json();
+  expect(
+    snapshot.repositories.map((row: { repo: string }) => row.repo).sort(),
+  ).toEqual(audit.repos.map((row) => row.repo).sort());
+  const row = snapshot.repositories.find(
+    (item: { repo: string }) => item.repo === "anza-xyz/kit",
+  );
+  const kit = audit.repos.find((repo) => repo.repo === row.repo)!;
+  test.skip(row.index !== kit.head_sha, "Observation predates this scan");
+  await page.setViewportSize({ width: 320, height: 900 });
+  await page.goto(`/repositories/${row.repo}/`);
+  const summary = page
+    .locator("summary")
+    .filter({ hasText: "unreleased, not counted" });
+  await summary.focus();
+  await page.keyboard.press("Enter");
+  for (const item of row.proposals) {
+    await expect(
+      page.getByRole("link", { name: item.ref, exact: true }),
+    ).toHaveAttribute("href", item.url);
+  }
+  await expect(
+    page.getByRole("img", { name: new RegExp(`^${kit.score} of 100 points,`) }),
+  ).toBeVisible();
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(320);
+});
+
+test("keeps the configured validator source out of the uncounted list", async ({
+  page,
+}) => {
+  const snapshot = await (
+    await page.request.get("/source-refresh.json")
+  ).json();
+  const row = snapshot.repositories.find(
+    (item: { repo: string }) => item.repo === "apfitzge/agave",
+  );
+  const fork = audit.repos.find((repo) => repo.repo === row.repo)!;
+  test.skip(row.index !== fork.head_sha, "Observation predates this scan");
+  await page.goto(`/repositories/${row.repo}/`);
+  await expect(
+    page
+      .locator("details")
+      .filter({ hasText: "unreleased, not counted" })
+      .locator(`a[href$="/commit/${row.index}"]`),
+  ).toHaveCount(0);
+});

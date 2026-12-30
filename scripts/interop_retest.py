@@ -215,8 +215,11 @@ def locked_versions(target):
     })
 
 
-# 1.87.6 imports dist/lib/client, missing in newer 7.x releases.
-INSTALL_PINS = {("@solana/web3.js", "1.87.6"): "rpc-websockets@7.5.1"}
+# Both versions import dist/lib/client, missing in newer 7.x releases.
+INSTALL_PINS = {
+    ("@solana/web3.js", version): "rpc-websockets@7.5.1"
+    for version in ("1.77.4", "1.87.6")
+}
 
 
 def run_probe(target, version, runner=subprocess.run):

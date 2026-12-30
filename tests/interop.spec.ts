@@ -1,3 +1,5 @@
+import { createHash } from "node:crypto";
+import payment from "../data/payment.json";
 import { expect, test } from "@playwright/test";
 import { readiness } from "../lib/readiness";
 
@@ -151,12 +153,55 @@ test("downstream readers distinguish forwarding from parsing and expand on mobil
   request,
 }) => {
   const response = await request.get("/interop.json");
-  const { downstream } = await response.json();
+  const { downstream, downstreamPayment } = await response.json();
+  expect(downstreamPayment.wireSha256).toBe(
+    createHash("sha256")
+      .update(Buffer.from(payment.wire, "base64"))
+      .digest("hex"),
+  );
+  expect(downstreamPayment.slot).toBe(payment.slot);
+  const outcomes = downstreamPayment.observations;
+  expect(
+    outcomes.filter((r: { result: string }) => r.result === "unchanged"),
+  ).toEqual([
+    expect.objectContaining({
+      name: "@phantom/parsers",
+      operation: "forwards bytes",
+    }),
+  ]);
+  expect(
+    outcomes.every((r: { result: string }) =>
+      ["cannot read", "not supported", "returns null", "unchanged"].includes(
+        r.result,
+      ),
+    ),
+  ).toBe(true);
   expect(downstream).toHaveLength(4);
   const readers = downstream.flatMap(
     (layer: { readers: unknown[] }) => layer.readers,
   );
   expect(new Set(readers.map((r: { probe: string }) => r.probe)).size).toBe(10);
+  const aliases: Record<string, string> = {
+    "@solana/wallet-standard-wallet-adapter-base": "Wallet Standard adapter",
+    "helius-labs/helius-sdk": "Helius SDK",
+    "jito-labs/shredstream-proxy": "ShredStream · solana-entry",
+    "solana-go": "Firehose · solana-go",
+  };
+  type Identity = { probe: string; version: string; name: string };
+  const identity = (row: Identity) =>
+    [row.probe, row.name, row.version].join("|");
+  const actual = outcomes.map((row: Identity & { operation: string }) => {
+    const name =
+      row.operation === "read"
+        ? (aliases[row.name] ?? row.name)
+        : row.operation === "forwards bytes"
+          ? row.name + " · forward"
+          : row.operation.startsWith("reads signed transaction")
+            ? row.name + " · read"
+            : "unknown";
+    return identity({ ...row, name });
+  });
+  expect(actual.sort()).toEqual(readers.map(identity).sort());
   for (const reader of readers) {
     expect(reader.fixtures.map((f: { format: string }) => f.format)).toEqual([
       "legacy",

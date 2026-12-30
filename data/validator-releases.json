@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-28T05:29:23Z",
+  "generated_at": "2026-12-29T22:10:14Z",
   "client_registry": {
     "url": "https://github.com/solana-foundation/solana-validator-client-ids",
     "checked_at": "2026-12-23T04:44:58Z",
@@ -117,20 +117,20 @@
         "state": "published",
         "releases_url": "https://github.com/firedancer-io/firedancer/releases",
         "latest": {
+          "tag": "v26.12.2",
+          "name": "Firedancer Mainnet Release v26.12.2",
+          "published_at": "2026-12-29T20:23:49Z",
+          "prerelease": false,
+          "url": "https://github.com/firedancer-io/firedancer/releases/tag/v26.12.2",
+          "notes_url": "https://github.com/firedancer-io/firedancer/releases/tag/v26.12.2"
+        },
+        "previous": {
           "tag": "v26.11.5",
           "name": "Firedancer Mainnet Release v26.11.5",
           "published_at": "2026-12-22T19:04:21Z",
           "prerelease": false,
           "url": "https://github.com/firedancer-io/firedancer/releases/tag/v26.11.5",
           "notes_url": "https://github.com/firedancer-io/firedancer/releases/tag/v26.11.5"
-        },
-        "previous": {
-          "tag": "v26.12.1",
-          "name": "Firedancer Testnet Release v26.12.1",
-          "published_at": "2026-12-22T19:04:03Z",
-          "prerelease": true,
-          "url": "https://github.com/firedancer-io/firedancer/releases/tag/v26.12.1",
-          "notes_url": "https://github.com/firedancer-io/firedancer/releases/tag/v26.12.1"
         }
       }
     },
@@ -256,20 +256,20 @@
         "state": "published",
         "releases_url": "https://github.com/jito-foundation/jito-solana/releases",
         "latest": {
+          "tag": "v5.0.0-beta.0-jito",
+          "name": "Testnet - v5.0.0-beta.0-jito",
+          "published_at": "2026-12-29T14:30:41Z",
+          "prerelease": true,
+          "url": "https://github.com/jito-foundation/jito-solana/releases/tag/v5.0.0-beta.0-jito",
+          "notes_url": "https://github.com/jito-foundation/jito-solana/releases/tag/v5.0.0-beta.0-jito"
+        },
+        "previous": {
           "tag": "v4.5.2-jito",
           "name": "Mainnet - v4.5.2-jito",
           "published_at": "2026-12-23T17:16:17Z",
           "prerelease": false,
           "url": "https://github.com/jito-foundation/jito-solana/releases/tag/v4.5.2-jito",
           "notes_url": "https://github.com/jito-foundation/jito-solana/releases/tag/v4.5.2-jito"
-        },
-        "previous": {
-          "tag": "v4.5.1-jito",
-          "name": "Mainnet - v4.5.1-jito",
-          "published_at": "2026-12-16T18:35:16Z",
-          "prerelease": false,
-          "url": "https://github.com/jito-foundation/jito-solana/releases/tag/v4.5.1-jito",
-          "notes_url": "https://github.com/jito-foundation/jito-solana/releases/tag/v4.5.1-jito"
         }
       }
     },

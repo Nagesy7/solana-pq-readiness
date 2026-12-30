@@ -148,7 +148,8 @@ def callSignal (rust : Bool) (previous name : String) (tail : List String) : Lis
   else if name == "lastValidBlockHeight" || name == "last_valid_block_height" then
     if previous == "." || [",", "}"].contains (tail.headD "") then [.expiry] else []
   else if !nextIsCall tail || ["function", "static", "fn", "fun"].contains previous then []
-  else if !rust && ![".", "?", ":", "=", "(", ",", "&&", "||", "return", "await", "yield", "throw"].contains previous && declarationTail 0 tail then []
+  -- A comma can separate object methods. The closing delimiter distinguishes calls.
+  else if !rust && ![".", "?", ":", "=", "(", "&&", "||", "return", "await", "yield", "throw"].contains previous && declarationTail 0 tail then []
   else
   if priceNames.contains name then
     if zeroArgument tail then [] else [.price]
@@ -185,5 +186,8 @@ def extractScopes (code : String) (rust : Bool) : List (List String) :=
       let scopes := found.foldl replaceHead scopes
       go xs token scopes closed
   (go (tokenize code) "" [[]] []).filter (fun scope => !scope.isEmpty) |>.map (·.map Signal.text)
+
+#guard extractScopes "const x = { disconnect() {}, sendTransaction() {} }" false == []
+#guard extractScopes "dispatch(other, sendTransaction(tx))" false == [["send"]]
 
 end SolPQ

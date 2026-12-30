@@ -1,20 +1,20 @@
 {
-  "base_at": "2026-12-25T23:37:37Z",
-  "base_commit": "3873196719aeb8fd84330a5503c7603e7cceeb05",
+  "base_at": "2026-12-28T20:02:34Z",
+  "base_commit": "b813357469f0d79cd9df6a3dc19ef09b0bf9a301",
   "repositories": [
     {
-      "head_sha": "b60cf5c04470b9ceac0bde7d04b036db7c6b59f0",
+      "head_sha": "c3a7400e0a9d3929380c357063af2f53411d805e",
       "library_test": null,
       "repo": "solana-foundation/explorer",
       "runtime_evidence": {
         "fixtures": 4,
         "package": "Solana Explorer parsers",
         "passed": 4,
-        "tested_at": "2026-12-25T22:56+00:00",
-        "version": "0af6482b"
+        "tested_at": "2026-12-26T10:19+00:00",
+        "version": "c3a7400e"
       },
       "runtime_status": "PASSED",
-      "short_sha": "b60cf5c0"
+      "short_sha": "c3a7400e"
     },
     {
       "head_sha": "6f54b247b0a5ebcf26bf4ed6cc4bca1f69ffb5d7",
@@ -29,6 +29,14 @@
       },
       "runtime_status": "PASSED",
       "short_sha": "6f54b247"
+    },
+    {
+      "head_sha": "9ca4d9d90b3dd38818d10f0d213f259ce1d859cb",
+      "library_test": null,
+      "repo": "Nagesy7/qubitstead-policy-vault",
+      "runtime_evidence": null,
+      "runtime_status": "UNTESTED",
+      "short_sha": "9ca4d9d9"
     },
     {
       "head_sha": "893c0d35f1e4a8ecfffa9353647141c107413ea2",
@@ -111,6 +119,14 @@
       "short_sha": "6768347d"
     },
     {
+      "head_sha": "e37ee48ae05fe9250f64a900817df0b2fdee0cf0",
+      "library_test": null,
+      "repo": "MeteoraAg/dbc-go",
+      "runtime_evidence": null,
+      "runtime_status": "UNTESTED",
+      "short_sha": "e37ee48a"
+    },
+    {
       "head_sha": "3c0f6df984406ec20cb35142307385852a86eedd",
       "library_test": null,
       "repo": "rpcpool/yellowstone-whirligig-client",
@@ -125,6 +141,22 @@
       "runtime_evidence": null,
       "runtime_status": "UNTESTED",
       "short_sha": "11d56df5"
+    },
+    {
+      "head_sha": "d678affe6cbea230c00de9dbba35f78bae055f50",
+      "library_test": null,
+      "repo": "MeteoraAg/damm-v2-go",
+      "runtime_evidence": null,
+      "runtime_status": "UNTESTED",
+      "short_sha": "d678affe"
+    },
+    {
+      "head_sha": "75625229d07d54552370a7786cf7faa8cf794ae0",
+      "library_test": null,
+      "repo": "MeteoraAg/dlmm-pro-sdk",
+      "runtime_evidence": null,
+      "runtime_status": "UNTESTED",
+      "short_sha": "75625229"
     },
     {
       "head_sha": "3663416165b9a1af734c451e588b40cacd7091c1",
@@ -279,6 +311,14 @@
       "short_sha": "6a26d6f1"
     },
     {
+      "head_sha": "39687df74ec8dcd9072402b65cee7431e621abcf",
+      "library_test": null,
+      "repo": "MeteoraAg/vault-sdk",
+      "runtime_evidence": null,
+      "runtime_status": "UNTESTED",
+      "short_sha": "39687df7"
+    },
+    {
       "head_sha": "cbfc66771d39f2d3ec698eb19e0f25c7a8ee8dce",
       "library_test": null,
       "repo": "Kamino-Finance/farms-sdk",
@@ -293,6 +333,14 @@
       "runtime_evidence": null,
       "runtime_status": "UNTESTED",
       "short_sha": "7a36450c"
+    },
+    {
+      "head_sha": "e94394066bf32f127e70973a00819f6c328bc172",
+      "library_test": null,
+      "repo": "MeteoraAg/dynamic-fee-sharing-sdk",
+      "runtime_evidence": null,
+      "runtime_status": "UNTESTED",
+      "short_sha": "e9439406"
     },
     {
       "head_sha": "0ec3c1ab22ef7146c682b906fc2547d6836ea7d7",
@@ -325,6 +373,14 @@
       "runtime_evidence": null,
       "runtime_status": "UNTESTED",
       "short_sha": "a88fb0f0"
+    },
+    {
+      "head_sha": "5d3bc65fc6a01cac052e8919e16f4a4f2d12e5a9",
+      "library_test": null,
+      "repo": "MeteoraAg/liquidity-distributor-sdk",
+      "runtime_evidence": null,
+      "runtime_status": "UNTESTED",
+      "short_sha": "5d3bc65f"
     },
     {
       "head_sha": "dcd6d4f6ad32c9bcb4d917426acb773334ed003f",
@@ -1603,6 +1659,14 @@
       "short_sha": "d3c5d079"
     },
     {
+      "head_sha": "6ea614064089e231af8be22333d458859686a4c7",
+      "library_test": null,
+      "repo": "MeteoraAg/zap-sdk",
+      "runtime_evidence": null,
+      "runtime_status": "UNTESTED",
+      "short_sha": "6ea61406"
+    },
+    {
       "head_sha": "8344bd0899652cba121d61ae949f7964fd121a7e",
       "library_test": null,
       "repo": "quicknode/sdk",
@@ -1681,6 +1745,14 @@
       "short_sha": "90b46515"
     },
     {
+      "head_sha": "df3d824577ffb7e358bdb927669c8cc2fa6fe158",
+      "library_test": null,
+      "repo": "MeteoraAg/met-lock-sdk",
+      "runtime_evidence": null,
+      "runtime_status": "UNTESTED",
+      "short_sha": "df3d8245"
+    },
+    {
       "head_sha": "5fcb664e89b17ea98942b0fdd8f8881049fc2fd2",
       "library_test": null,
       "repo": "temporalxyz/nozomi-sdk",
@@ -1745,6 +1817,28 @@
       "runtime_evidence": null,
       "runtime_status": "UNTESTED",
       "short_sha": "4e33b951"
+    },
+    {
+      "head_sha": "de60813c9b4a5b2647b963f5bf6155a3c7c01bec",
+      "library_test": {
+        "fixtures": 4,
+        "package": "@solana/web3.js",
+        "passed": 0,
+        "tested_at": "2026-12-25T22:56+00:00",
+        "version": "1.99.0"
+      },
+      "repo": "MeteoraAg/presale-sdk",
+      "runtime_evidence": null,
+      "runtime_status": "UNTESTED",
+      "short_sha": "de60813c"
+    },
+    {
+      "head_sha": "21a35de604b16604d7ad53123bbb8555dd3e11b2",
+      "library_test": null,
+      "repo": "MeteoraAg/alpha-vault-sdk",
+      "runtime_evidence": null,
+      "runtime_status": "UNTESTED",
+      "short_sha": "21a35de6"
     },
     {
       "head_sha": "6ee9c0afd62aec79bc8122718f3ab8909a038c43",
@@ -1853,6 +1947,14 @@
       "runtime_evidence": null,
       "runtime_status": "UNTESTED",
       "short_sha": "50b6ae4b"
+    },
+    {
+      "head_sha": "f47a354a9fb4b6fad2c3d1abb5c7d78995bdf112",
+      "library_test": null,
+      "repo": "MeteoraAg/stake-for-fee-sdk",
+      "runtime_evidence": null,
+      "runtime_status": "UNTESTED",
+      "short_sha": "f47a354a"
     },
     {
       "head_sha": "2a8bdb48815e8db912ade5c4de532d6ffba07391",
@@ -1969,6 +2071,20 @@
       "runtime_evidence": null,
       "runtime_status": "UNTESTED",
       "short_sha": "175c518a"
+    },
+    {
+      "head_sha": "bdc994c3f9e91253a419fd27e6d9f95d77aaba7c",
+      "library_test": {
+        "fixtures": 4,
+        "package": "@solana/web3.js",
+        "passed": 0,
+        "tested_at": "2026-12-25T22:56+00:00",
+        "version": "1.98.4"
+      },
+      "repo": "MeteoraAg/meteora-invent",
+      "runtime_evidence": null,
+      "runtime_status": "UNTESTED",
+      "short_sha": "bdc994c3"
     },
     {
       "head_sha": "430762bfa18d748a9b61e2b0cf0bf04301b10c02",
@@ -2459,6 +2575,14 @@
       "runtime_evidence": null,
       "runtime_status": "UNTESTED",
       "short_sha": "d057423a"
+    },
+    {
+      "head_sha": "94880e2f2c70f8bb5d74202453254deb30a027a0",
+      "library_test": null,
+      "repo": "MeteoraAg/dynamic-fee-sharing",
+      "runtime_evidence": null,
+      "runtime_status": "UNTESTED",
+      "short_sha": "94880e2f"
     },
     {
       "head_sha": "0dcb5c73efff8aecffccbcdfbc04d59faafb671c",

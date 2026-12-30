@@ -7,7 +7,9 @@ import {
   readiness as dashboard,
   resultLabels,
 } from "../../../../lib/readiness";
+import { offlineSigners } from "../../../../lib/offlineSigners";
 import { readerSource } from "../../../../lib/readerSource";
+import refresh from "../../../../public/source-refresh.json";
 import unreleasedScores from "../../../../data/unreleased-scores.json";
 import experimentalBranches from "../../../../data/experimental-branches.json";
 import { ResultsBackLink } from "../../../ResultsNavigation";
@@ -99,6 +101,17 @@ export default async function Report(props: Props) {
     (item) =>
       item.repo === repo.repo &&
       (item.base === repo.head_sha || item.main === repo.head_sha),
+  );
+  const observation = refresh.repositories.find(
+    (row) => row.repo === repo.repo && row.index === repo.head_sha,
+  );
+  const signerEvidence = offlineSigners.find(
+    (signer) => signer.repo === repo.repo,
+  )?.evidence;
+  const proposals = observation?.proposals.filter(
+    (item) =>
+      item.head !== repo.head_sha &&
+      (!comparison || item.ref !== "PR #" + comparison.pull),
   );
   const blocker = dependencies.find((e) => e.repo === repo.repo);
   const maximum = repo.max_score ?? 100;
@@ -325,6 +338,63 @@ export default async function Report(props: Props) {
                   </a>
                   <br />
                   These source checks give no release or runtime credit.
+                </p>
+              )}
+              {observation?.held && (
+                <p>
+                  {observation.held} Current default branch{" "}
+                  <a
+                    href={`https://github.com/${repo.repo}/commit/${observation.head}`}
+                  >
+                    {observation.branch} at {observation.head?.slice(0, 8)}
+                  </a>{" "}
+                  scored {observation.raw}/100 on source only. This result is
+                  excluded from the published score.
+                </p>
+              )}
+              {observation && !!proposals?.length && (
+                <details>
+                  <summary>
+                    {proposals.length} {proposals.length === 1 ? "ref" : "refs"}{" "}
+                    · unreleased, not counted
+                  </summary>
+                  <p>
+                    {refresh.date} · Raw source checks only. Matches can come
+                    from other networks, examples or tests. No release or
+                    runtime credit.
+                  </p>
+                  <ul>
+                    {proposals.map((item) => (
+                      <li key={item.url} style={{ overflowWrap: "anywhere" }}>
+                        <a
+                          href={
+                            item.url === signerEvidence
+                              ? "#pq-evidence"
+                              : item.url
+                          }
+                        >
+                          {item.ref}
+                        </a>{" "}
+                        ·{" "}
+                        <a
+                          href={`https://github.com/${repo.repo}/commit/${item.head}`}
+                        >
+                          {item.head.slice(0, 8)}
+                        </a>{" "}
+                        · {item.raw === null ? "Unscored" : item.raw + "/100"} ·{" "}
+                        {item.kind}
+                      </li>
+                    ))}
+                  </ul>
+                </details>
+              )}
+              {observation && (
+                <p>
+                  <a href="/source-refresh.json">Source coverage</a> ·{" "}
+                  <a href="/branch-leads.json">Branch matches</a> ·{" "}
+                  {observation.branches > 0 &&
+                    `${observation.complete} of ${observation.branches} listed branches fully checked. `}
+                  {observation.coverage}
                 </p>
               )}
               {scope && <p>{scope}</p>}

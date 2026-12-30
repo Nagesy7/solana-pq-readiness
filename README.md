@@ -328,7 +328,7 @@ git diff -- data/sdk-channels.json
 
 For manual runs or a `solpq-sdk-release` repository dispatch, select at most one of `version`, `locked: true` or `unreviewed: true`. An exact version requires a package. Artifacts remain available for 30 days. The regression gate flags both a lost pass for the same SDK version (`reviewed_loss`) and a failed fixture that a reference passed (`reference_gap`). An incomplete probe is reported separately. Review the artifact before publishing.
 
-The importer rejects incomplete builds. For a complete run, `baselineGap` identifies fixtures that failed on a build and passed on its baseline in the same run. An older version can trigger the regression gate this way. The web3.js 1.87.6 probe pins `rpc-websockets@7.5.1` because newer 7.x packages removed a module path that this SDK imports. The artifact records the resolved pin in `installPin`.
+The importer rejects incomplete builds. For a complete run, `baselineGap` identifies fixtures that failed on a build and passed on its baseline in the same run. An older version can trigger the regression gate this way. The web3.js 1.77.4 and 1.87.6 probes pin `rpc-websockets@7.5.1` because newer 7.x packages removed a module path that both versions import. The artifact records the resolved pin in `installPin`.
 
 ### Publish reviewed evidence
 
@@ -506,13 +506,13 @@ It checks the network identity before and after the read, the finalized block ha
 
 Run `pnpm -s edgenet:current --compare-versions` to repeat each verified transaction ID lookup with `maxSupportedTransactionVersion` set to 1. This adds three read-only requests. The ID, finalized commitment and base64 encoding stay the same. A null result is recorded as `missing`. Only RPC error `-32015` counts as `rejectedVersion`. Other errors or inconsistent receipts fail the comparison.
 
-In the [December 27 Edgenet observation](data/edgenet-version-ceiling.json), all three V2 transactions at slot 1,513,253 returned matching bytes with a V2 limit. All three lookups failed with a V1 limit. The separate display-signature test returned `WrongSize` three times with the V2 limit. These results cover one finalized block on the recorded network.
+In the [December 29 Edgenet observation](data/edgenet-version-ceiling.json), all three V2 transactions at slot 1,513,253 returned matching bytes with a V2 limit. All three lookups failed with a V1 limit. The separate display-signature test returned `WrongSize` three times with the V2 limit. These results cover one finalized block on the recorded network.
 
 ### Check an older TxV2 confirmation
 
 Run `pnpm -s edgenet:current --compare-status-history` to compare two read-only `getSignatureStatuses` batches for the same three verified TxV2 IDs. The default probe skips both batches.
 
-On December 27, 2026, the default lookup returned three nulls for Edgenet slot 1513253. With `searchTransactionHistory: true`, all three returned finalized at the original slot without an execution error. A missing recent status alone cannot establish transaction failure. This [saved comparison](data/edgenet-status-history.json) measures historical retrieval on one endpoint. It says nothing about fresh confirmation latency. See `statusHistoryEvidence` in [the interop feed](https://solpq.xyz/interop.json).
+On December 29, 2026, the default lookup returned three nulls for Edgenet slot 1513253. With `searchTransactionHistory: true`, all three returned finalized at the original slot without an execution error. A missing recent status alone cannot establish transaction failure. This [saved comparison](data/edgenet-status-history.json) measures historical retrieval on one endpoint. It says nothing about fresh confirmation latency. See `statusHistoryEvidence` in [the interop feed](https://solpq.xyz/interop.json).
 
 To compare individual Kit requests with both batches, install `npm ci --ignore-scripts --prefix compat/js` and run `pnpm -s edgenet:current --compare-kit-status`. Experimental Kit reproduced the three wire encodings and transaction IDs. Its six individual requests found zero recent statuses and three finalized historical statuses. The saved `kitIndividual` rows include the RPC context slot for each read. A bridge can use this lookup pattern, but the probe never sends a transaction or runs a bridge.
 
