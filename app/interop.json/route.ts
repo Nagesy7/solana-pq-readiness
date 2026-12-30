@@ -1,3 +1,4 @@
+import downstreamPayment from "../../data/downstream-payment.json";
 import experimentalBranches from "../../data/experimental-branches.json";
 import nonceReader from "../../public/nonce-reader.json";
 import feeRounding from "../../data/fee-rounding.json";
@@ -39,6 +40,7 @@ export function GET() {
     retestQueue,
     retestCoverage,
     downstream,
+    downstreamPayment,
     directReaders,
     dependencies: projectLocks.map(({ releases, ...row }) => ({
       ...row,

@@ -91,11 +91,12 @@ export default function DirectReaders({
       </div>
       <p>
         <time dateTime={directReaders.observedAt}>December 28, 2026</time> ·
-        Offline checks cover the original {counts.original} projects from the
-        dependency inventory. The inventory now lists {dependencyCount}{" "}
-        projects, including two later Meteora entries shown separately below.
-        The index counts {indexedTests} direct tests under its own evidence
-        rules.
+        Historical evidence. I could not repeat the isolated excerpts in this
+        refresh because the repository lacks a complete replay harness. The
+        original checks cover {counts.original} projects from the dependency
+        inventory. The inventory now lists {dependencyCount} projects, including
+        two later Meteora entries shown separately below. The index counts{" "}
+        {indexedTests} direct tests under its own evidence rules.
       </p>
       <p>
         {directReaders.isolated.length} original projects supplied{" "}

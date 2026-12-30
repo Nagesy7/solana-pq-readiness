@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   verify:
-    runs-on: ubuntu-24.04
+    runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.user.login == 'dependabot[bot]' && 'ubuntu-24.04' || 'blacksmith-4vcpu-ubuntu-2404' }}
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -48,7 +48,8 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
-          package-manager-cache: false
+          cache: npm
+          cache-dependency-path: replay/laserstream/package-lock.json
       - name: Type-check and test the LaserStream harness
         run: |
           npm ci --ignore-scripts --prefix replay/laserstream --no-audit --no-fund
@@ -61,7 +62,7 @@ jobs:
           python3 fixtures/crosscheck.py --offline
 
   payment:
-    runs-on: ubuntu-24.04
+    runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.user.login == 'dependabot[bot]' && 'ubuntu-24.04' || 'blacksmith-2vcpu-ubuntu-2404' }}
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -70,7 +71,14 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
-          package-manager-cache: false
+          cache: npm
+          cache-dependency-path: |
+            compat/apps/package-lock.json
+            compat/js/package-lock.json
+      - name: Select Rust for locked Agave dependencies
+        run: |
+          rustup toolchain install 1.100.1 --profile minimal --no-self-update
+          echo "RUSTUP_TOOLCHAIN=1.100.1" >> "$GITHUB_ENV"
       - name: Reproduce the payment evidence from clean installs
         run: |
           set -euo pipefail
@@ -115,7 +123,7 @@ jobs:
           diff -u data/lifi-reader.json "$RUNNER_TEMP/lifi-reader.json"
 
   site:
-    runs-on: ubuntu-24.04
+    runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.user.login == 'dependabot[bot]' && 'ubuntu-24.04' || 'blacksmith-4vcpu-ubuntu-2404' }}
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -126,14 +134,27 @@ jobs:
         with:
           node-version: 22
           package-manager-cache: false
-      - name: Install dependencies
+      - name: Locate pinned pnpm store
+        id: pnpm
         run: |
           corepack enable
+          echo "store=$(pnpm store path --silent)" >> "$GITHUB_OUTPUT"
+      - name: Cache pnpm downloads
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ steps.pnpm.outputs.store }}
+          key: pnpm-${{ runner.arch }}-${{ hashFiles('package.json', 'pnpm-lock.yaml') }}
+      - name: Install dependencies
+        run: |
           pnpm install --frozen-lockfile --ignore-scripts
       - name: Reproduce synthetic nonce lifetime classifications
         run: |
           npm ci --ignore-scripts --prefix compat/js --no-audit --no-fund
           pnpm -s nonce:reader --check
+      - name: Check Edgenet lab with fixture RPC only
+        run: |
+          pnpm exec tsc -p scripts/current-edgenet-tsconfig.json
+          node --test tests/edgenet-lab.test.mjs
       # next build type-checks too, but through the TypeScript API it drops *.spec.ts diagnostics,
       # so tsc checks the whole tsconfig.json after it (next build has generated .next/types).
       - name: Build and type-check the site while installing the browser

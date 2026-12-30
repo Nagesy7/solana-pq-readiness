@@ -30,6 +30,9 @@ for item in json.loads((Path(__file__).parent / "invalid.json").read_text())["ve
         tx = VersionedTransaction.from_bytes(wire)
         row["refused_by"] = "check"
         tx.sanitize()
+        if item["format"] == "v2":
+            row["refused_by"] = "verify"
+            tx.verify_and_hash_message()
         row["refused_by"] = "nothing" if bytes(tx) == wire else "changed"
     except Exception as error:
         row["error"] = str(error)

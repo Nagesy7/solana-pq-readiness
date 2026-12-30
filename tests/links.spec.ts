@@ -38,7 +38,8 @@ test("a repository that GitHub no longer serves has no links into it", () => {
   expect(gone.length).toBeGreaterThan(0);
   for (const { repo, url } of gone) {
     const page = html.get(`out/repositories/${repo.toLowerCase()}/index.html`)!;
-    expect(page).toContain("no longer");
+    expect(page).toContain("GitHub returned 404");
+    expect(page).toContain("The reason is unknown.");
     expect(page).not.toContain(`href="${url}`);
   }
 });

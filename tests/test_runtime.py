@@ -688,6 +688,23 @@ export const TransactionRaw = {
         fields = runtime.score_fields("anza-xyz/kit", {"check": {"points": 20}})
         self.assertEqual(fields["score"], 10)
 
+    def test_v2_limit_is_independent_of_proposed_12_kib_support(self):
+        repo = "solana-foundation/solana-go"
+        checks = {name: {"points": 20} for name in range(5)}
+        stable = {
+            "package": "solana-go", "version": "fixture", "versions": ["fixture"],
+            "fixtures": 4, "passed": 4, "unreadable": 0, "tested_at": "2026-12-23T01:43+00:00",
+        }
+        limits = {"8192": {"passed": 2, "tested": 2}, "12288": {"passed": 0, "tested": 3}}
+        with patch.object(runtime, "measurements", return_value={repo: stable}):
+            baseline = runtime.score_fields(repo, checks)
+            stable["size_probes"] = {"exact_at_limit": limits}
+            capped = runtime.score_fields(repo, checks)
+        self.assertEqual(capped["runtime_status"], "PASSED")
+        self.assertEqual((capped["runtime_points"], capped["kib12_points"]), (20, 0))
+        self.assertEqual(capped["score"], baseline["score"])
+        self.assertEqual(capped["score"], 70)
+
     def test_complete_stable_pass_receives_runtime_points(self):
         evidence = {
             "package": "@solana/kit",

@@ -3,7 +3,7 @@ import { useEffect, useState, useRef } from "react";
 import type { PulseEvent } from "../../lib/pulse";
 import { useWatch } from "./useWatch";
 import { useArchive } from "./useArchive";
-import { follows } from "./watch";
+import { follows, watchSubject } from "./watch";
 import { revision } from "../../lib/pulseHistory";
 import s from "./pulse.module.css";
 const categories = [
@@ -75,7 +75,8 @@ export default function Timeline({
           document.getElementById(fragment)?.scrollIntoView(),
         );
       setTarget(fragment);
-      setSubject(subjects.find((name) => name === params.get("subject")) ?? "");
+      const requested = watchSubject(params.get("subject") ?? "");
+      setSubject(subjects.includes(requested) ? requested : "");
       const old =
         fragment.startsWith("update-") &&
         !events.some((e) => e.id.endsWith("#" + fragment));

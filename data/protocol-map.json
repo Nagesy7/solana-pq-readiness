@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-28T05:29:32+00:00",
+  "generatedAt": "2026-12-29T22:10:31+00:00",
   "source": {
     "kind": "GitHub pull-request state plus dated cluster observations",
-    "checkedAt": "2026-12-28T05:29:32+00:00",
+    "checkedAt": "2026-12-29T22:10:31+00:00",
     "refresh": "python3 scripts/protocol_map.py"
   },
   "proposals": [
@@ -56,7 +56,7 @@
             "url": "https://github.com/firedancer-io/firedancer/pull/13199",
             "state": "open",
             "mergedAt": null,
-            "updatedAt": "2026-12-22T16:50:19Z",
+            "updatedAt": "2026-12-29T15:24:44Z",
             "draft": false,
             "title": "firedancer: increase transaction v1 size limit to 8192"
           }
@@ -106,7 +106,7 @@
             "url": "https://github.com/firedancer-io/firedancer/pull/13202",
             "state": "open",
             "mergedAt": null,
-            "updatedAt": "2026-12-22T18:06:27Z",
+            "updatedAt": "2026-12-29T15:28:51Z",
             "draft": false,
             "title": "firedancer: txn v2 + typed transaction signers"
           }
@@ -123,7 +123,7 @@
         "url": "https://github.com/solana-foundation/solana-improvement-documents/pull/772",
         "state": "closed",
         "mergedAt": "2026-12-23T16:07:38Z",
-        "updatedAt": "2026-12-24T21:37:03Z",
+        "updatedAt": "2026-12-28T16:40:20Z",
         "draft": false,
         "title": "SIMD 0772: Post Quantum Consensus Safety"
       },
@@ -142,7 +142,7 @@
             "url": "https://github.com/anza-xyz/agave/pull/17677",
             "state": "open",
             "mergedAt": null,
-            "updatedAt": "2026-12-28T02:14:08Z",
+            "updatedAt": "2026-12-29T17:40:14Z",
             "draft": true,
             "title": "vote-program: support SIMD-0772"
           }

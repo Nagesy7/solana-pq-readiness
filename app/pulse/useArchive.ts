@@ -2,6 +2,7 @@ import { readResource } from "../../lib/readResource";
 import { useEffect, useState } from "react";
 import type { PulseEvent } from "../../lib/pulse";
 import type { Archive } from "../../lib/pulseHistory";
+import { watchSubject } from "./watch";
 import { source } from "../../lib/site";
 
 export function useArchive(enabled: boolean) {
@@ -31,6 +32,7 @@ export function useArchive(enabled: boolean) {
           if (!file) throw Error("Missing archive evidence file");
           return {
             ...e,
+            subject: watchSubject(e.subject),
             ...(e.retests && {
               retests: e.retests.map((retest) => ({
                 ...retest,

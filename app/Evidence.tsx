@@ -134,7 +134,7 @@ export function Evidence({
             target="_blank"
             rel="noreferrer"
             href={
-              "https://github.com/0xNyk/solana-pq-readiness/issues/new?title=" +
+              "https://github.com/vardekxyz/solana-pq-readiness/issues/new?title=" +
               encodeURIComponent(
                 "Review " +
                   repo.repo +
@@ -291,7 +291,7 @@ export function Evidence({
                     </li>
                   ))}
                 </ul>
-                <a href="https://github.com/0xNyk/solana-pq-readiness/blob/main/compat/wires.json">
+                <a href="https://github.com/vardekxyz/solana-pq-readiness/blob/main/compat/wires.json">
                   View original transaction bytes
                 </a>
               </details>
@@ -344,7 +344,7 @@ export function Evidence({
           <summary>Reproduce the source check</summary>
           <p>
             From the dashboard repository, follow the{" "}
-            <a href="https://github.com/0xNyk/solana-pq-readiness#verify-the-published-scores">
+            <a href="https://github.com/vardekxyz/solana-pq-readiness#verify-the-published-scores">
               setup instructions
             </a>{" "}
             and run this command to fetch the recorded commit and compare the

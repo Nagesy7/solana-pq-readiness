@@ -139,7 +139,7 @@ export default function Methodology({
         <small>
           Found a mistake in the index? Report it on{" "}
           <a href={source} target="_blank" rel="noopener noreferrer">
-            0xNyk/solana-pq-readiness
+            vardekxyz/solana-pq-readiness
           </a>
           .
         </small>

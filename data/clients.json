@@ -1,7 +1,7 @@
 {
-  "checked_at": "2026-12-23T04:44:58Z",
+  "checked_at": "2026-12-29T22:40:47Z",
   "registry": "https://github.com/solana-foundation/solana-validator-client-ids",
-  "mainnet_slot": 484870108,
+  "mainnet_slot": 487564546,
   "indexed_stake_pct": 99.5,
   "clients": [
     {
@@ -13,20 +13,8 @@
         "jito-foundation/jito-solana"
       ],
       "note": "Jito-Solana reports this ID once it connects to BAM.",
-      "stake_pct": 38.01,
+      "stake_pct": 39.13,
       "validators": 337
-    },
-    {
-      "id": 1,
-      "name": "Jito Labs",
-      "gossip": "JitoLabs",
-      "repo": "jito-foundation/jito-solana",
-      "index": [
-        "jito-foundation/jito-solana"
-      ],
-      "note": "",
-      "stake_pct": 22.0,
-      "validators": 111
     },
     {
       "id": 10,
@@ -37,8 +25,20 @@
         "harmonic/salsa"
       ],
       "note": "",
-      "stake_pct": 19.29,
-      "validators": 60
+      "stake_pct": 22.3,
+      "validators": 66
+    },
+    {
+      "id": 1,
+      "name": "Jito Labs",
+      "gossip": "JitoLabs",
+      "repo": "jito-foundation/jito-solana",
+      "index": [
+        "jito-foundation/jito-solana"
+      ],
+      "note": "",
+      "stake_pct": 20.75,
+      "validators": 101
     },
     {
       "id": 9,
@@ -49,8 +49,8 @@
         "harmonic/samba"
       ],
       "note": "",
-      "stake_pct": 10.99,
-      "validators": 42
+      "stake_pct": 8.24,
+      "validators": 43
     },
     {
       "id": 5,
@@ -61,8 +61,8 @@
         "firedancer-io/firedancer"
       ],
       "note": "",
-      "stake_pct": 3.71,
-      "validators": 28
+      "stake_pct": 3.55,
+      "validators": 26
     },
     {
       "id": 12,
@@ -73,8 +73,8 @@
         "jito-foundation/firebam"
       ],
       "note": "",
-      "stake_pct": 3.23,
-      "validators": 28
+      "stake_pct": 3.25,
+      "validators": 29
     },
     {
       "id": 3,
@@ -85,8 +85,8 @@
         "anza-xyz/agave"
       ],
       "note": "",
-      "stake_pct": 1.4,
-      "validators": 23
+      "stake_pct": 1.48,
+      "validators": 25
     },
     {
       "id": 8,
@@ -97,8 +97,8 @@
         "rakurai-io/rakurai-validator"
       ],
       "note": "",
-      "stake_pct": 0.67,
-      "validators": 5
+      "stake_pct": 0.59,
+      "validators": 3
     },
     {
       "id": 16,
@@ -207,18 +207,18 @@
   "other": [
     {
       "gossip": "Unknown(17)",
-      "stake_pct": 0.27,
+      "stake_pct": 0.26,
       "validators": 12
     },
     {
-      "gossip": "Unknown(2116)",
+      "gossip": "Unknown(59253)",
       "stake_pct": 0.06,
       "validators": 1
     },
     {
       "gossip": "Not in gossip",
-      "stake_pct": 0.02,
-      "validators": 38
+      "stake_pct": 0.06,
+      "validators": 45
     },
     {
       "gossip": "Unknown(18511)",

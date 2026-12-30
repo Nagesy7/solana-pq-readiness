@@ -18,7 +18,7 @@ const manifest = JSON.parse(
 if (manifest.name !== pkg || manifest.version !== version)
   throw new Error("Unexpected installed release");
 let installPin;
-if (pkg === "@solana/web3.js" && version === "1.87.6") {
+if (pkg === "@solana/web3.js" && ["1.77.4", "1.87.6"].includes(version)) {
   const fromSdk = createRequire(import.meta.resolve(pkg));
   const dependency = fromSdk("rpc-websockets/package.json");
   installPin = dependency.name + "@" + dependency.version;

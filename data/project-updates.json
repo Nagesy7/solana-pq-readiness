@@ -1,5 +1,140 @@
 [
   {
+    "pr": 317,
+    "mergedAt": "2026-12-29T01:56:28Z",
+    "title": "Add an offline-first Edgenet lab with fixture replay and validator observations",
+    "detail": "Merged into main at ec23a43.",
+    "href": "/pulse/?category=project",
+    "action": "All project updates",
+    "commit": "ec23a4369bff09bde0d5c08e694eb86d8dc1ef7f"
+  },
+  {
+    "pr": 316,
+    "mergedAt": "2026-12-28T23:47:05Z",
+    "title": "Verify delayed font delivery before checking layout stability",
+    "detail": "Merged into main at 6c9d147.",
+    "href": "/pulse/?category=project",
+    "action": "All project updates",
+    "commit": "6c9d1477ab09f53b9bee85c16331645ab910f946"
+  },
+  {
+    "pr": 315,
+    "mergedAt": "2026-12-28T23:14:20Z",
+    "title": "Stabilize CI retries, downstream triggers, and flaky site specs",
+    "detail": "Merged into main at 03e05cb.",
+    "href": "/pulse/?category=project",
+    "action": "All project updates",
+    "commit": "03e05cbf452edf3d2b596a12b274b2086b5c63f0"
+  },
+  {
+    "pr": 314,
+    "mergedAt": "2026-12-28T22:40:31Z",
+    "title": "Verify control and size fixtures before accepting saved runtime results",
+    "detail": "Merged into main at c30ab40.",
+    "href": "/pulse/?category=project",
+    "action": "All project updates",
+    "commit": "c30ab403e862eaf7afe06919442d8f5b5392ddf8"
+  },
+  {
+    "pr": 313,
+    "mergedAt": "2026-12-28T22:12:45Z",
+    "title": "COMPUTE WINS — Measure Playwright attempts in the existing site job",
+    "detail": "Merged into main at 3e4d1b5.",
+    "href": "/pulse/?category=project",
+    "action": "All project updates",
+    "commit": "3e4d1b51d6c9a9a130e1714365889de0902f98fc"
+  },
+  {
+    "pr": 311,
+    "mergedAt": "2026-12-28T20:14:10Z",
+    "title": "Index QubitStead Policy-Vault with scoped source evidence",
+    "detail": "Merged into main at ecff223.",
+    "href": "/pulse/?category=project",
+    "action": "All project updates",
+    "commit": "ecff22319b4ff0cbe11aabe4a9ffa202d2407b19"
+  },
+  {
+    "pr": 310,
+    "mergedAt": "2026-12-28T20:04:12Z",
+    "title": "Refresh mainnet observations and Pulse from the December 28 scheduled run",
+    "detail": "Merged into main at abd5386.",
+    "href": "/pulse/?category=project",
+    "action": "All project updates",
+    "commit": "abd53862b98790bec81d793855cf5923434c8def"
+  },
+  {
+    "pr": 308,
+    "mergedAt": "2026-12-28T19:37:39Z",
+    "title": "Verify scheduled revision receipts against the exact run inventory",
+    "detail": "Merged into main at 2411766.",
+    "href": "/pulse/?category=project",
+    "action": "All project updates",
+    "commit": "2411766d7880ab6c882733193707a151014154d6"
+  },
+  {
+    "pr": 309,
+    "mergedAt": "2026-12-28T19:36:14Z",
+    "title": "Report a full day of finalized LaserStream blocks and separate pilot coverage",
+    "detail": "Merged into main at c8519f2.",
+    "href": "/pulse/?category=project",
+    "action": "All project updates",
+    "commit": "c8519f2ef43eba1f8a7c39229174d1c718cda087"
+  },
+  {
+    "pr": 307,
+    "mergedAt": "2026-12-28T16:46:22Z",
+    "title": "Publish scoped transaction reader checks on SolPQ Interop",
+    "detail": "Merged into main at 2d82f2c.",
+    "href": "/pulse/?category=project",
+    "action": "All project updates",
+    "commit": "2d82f2ca826e0a069db5afe864190540400bd984"
+  },
+  {
+    "pr": 306,
+    "mergedAt": "2026-12-28T15:35:08Z",
+    "title": "Add key-rotation-lean to the developers guide",
+    "detail": "Merged into main at 5a274b1.",
+    "href": "/pulse/?category=project",
+    "action": "All project updates",
+    "commit": "5a274b165341d40c7f6c9260878c852159906167"
+  },
+  {
+    "pr": 304,
+    "mergedAt": "2026-12-28T13:23:16Z",
+    "title": "Add formal Lean 4 spec links to the developers guide",
+    "detail": "Merged into main at d28c702.",
+    "href": "/pulse/?category=project",
+    "action": "All project updates",
+    "commit": "d28c702843bea8140268456317f79f7b40e8fc59"
+  },
+  {
+    "pr": 301,
+    "mergedAt": "2026-12-28T11:41:39Z",
+    "title": "Add active Meteora SDKs and programs to the SolPQ index",
+    "detail": "Merged into main at 6eeb81d.",
+    "href": "/pulse/?category=project",
+    "action": "All project updates",
+    "commit": "6eeb81d6070b5e530ec909377050438cd01e58b9"
+  },
+  {
+    "pr": 303,
+    "mergedAt": "2026-12-28T11:39:21Z",
+    "title": "Report branch revision differences without assuming ancestry",
+    "detail": "Merged into main at b64c39c.",
+    "href": "/pulse/?category=project",
+    "action": "All project updates",
+    "commit": "b64c39cb30a3895a7e2824f2cd58ad9bd5c48f91"
+  },
+  {
+    "pr": 300,
+    "mergedAt": "2026-12-28T10:56:04Z",
+    "title": "Check the filtered return URL without blocking hydration",
+    "detail": "Merged into main at e51a560.",
+    "href": "/pulse/?category=project",
+    "action": "All project updates",
+    "commit": "e51a56090cf29f1a758e1f515bade73b80d4ca85"
+  },
+  {
     "pr": 299,
     "mergedAt": "2026-12-28T04:08:28Z",
     "title": "Recover stalled SolPQ tools and reduce search work across pages",

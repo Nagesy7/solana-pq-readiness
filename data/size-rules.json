@@ -45,10 +45,10 @@
       5
     ],
     "repo": "firedancer-io/firedancer",
-    "release": "26.11.5",
+    "release": "26.12.2",
     "tag_suffix": "",
-    "commit": "7494543f23f9ec307441fddc3eb5d98a00fd1366",
-    "path": "src/disco/pack/fd_pack.c#L232",
+    "commit": "afdbf90cb074df301550fed6f7a5c9d543d8d76c",
+    "path": "src/disco/pack/fd_pack.c#L245",
     "counts_size": "No",
     "note": ""
   },

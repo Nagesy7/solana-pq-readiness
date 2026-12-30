@@ -106,7 +106,7 @@ export default function Community() {
         </div>
         <a
           className="cp-cta-pill"
-          href="https://github.com/0xNyk/solana-pq-readiness/issues/new"
+          href="https://github.com/vardekxyz/solana-pq-readiness/issues/new"
           target="_blank"
           rel="noopener noreferrer"
         >

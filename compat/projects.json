@@ -237,7 +237,7 @@
   ],
   "objects": {
    "modules/sdk-coin-sol/src/lib/transaction.ts": "6e4187b6466568a66bcdf06e40703c61787d3b55",
-   "modules/sdk-coin-sol/package.json": "697c11a1668ec5087d33167b37035ebff2b4b6a1"
+   "modules/sdk-coin-sol/package.json": "f5ebe33a8c25d907181c06015b20b4b0e39b76fc"
   }
  },
  "mrgnlabs/mrgn-ts": {

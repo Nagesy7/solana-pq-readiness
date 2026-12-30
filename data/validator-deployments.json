@@ -25,7 +25,7 @@
           "version": "c166a83a",
           "fixtures": 4,
           "passed": 4,
-          "tested_at": "2026-12-25T22:56+00:00"
+          "tested_at": "2026-12-29T22:19+00:00"
         },
         "deployment_parser_relation": "not published by the deployment record"
       }
@@ -36,10 +36,10 @@
       "Proposal status, implementation evidence, feature observations and deployment records are retained as separate evidence types."
     ],
     "schema_version": 1,
-    "generated_at": "2026-12-28T05:29:32Z",
-    "protocol_snapshot_generated_at": "2026-12-28T05:29:32+00:00",
-    "release_registry_generated_at": "2026-12-28T05:29:23Z",
-    "source_snapshot_generated_at": "2026-12-26T10:20:25Z",
+    "generated_at": "2026-12-29T22:24:07Z",
+    "protocol_snapshot_generated_at": "2026-12-29T22:10:31+00:00",
+    "release_registry_generated_at": "2026-12-29T22:10:14Z",
+    "source_snapshot_generated_at": "2026-12-29T22:23:52Z",
     "activations": [
       {
         "id": "SIMD-0742",

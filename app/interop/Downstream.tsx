@@ -1,3 +1,4 @@
+import payment from "../../data/downstream-payment.json";
 import { downstream } from "../../lib/downstream";
 import Command from "../CopyCommand";
 import { source, guideLink, reportPath } from "../../lib/site";
@@ -16,6 +17,15 @@ export default function Downstream() {
         Follow the same seven transactions through each layer. The first three
         are legacy, V0 and V1 controls. The last four are V2. Expand a layer to
         inspect each outcome from the published snapshot.
+      </p>
+      <p>
+        I also replayed the <a href="/payment.json">saved Edgenet payment</a>{" "}
+        separately on {payment.observations[0].testedAt.slice(0, 10)}. Phantom
+        forwarded the bytes unchanged. None of the other{" "}
+        {payment.observations.length - 1} operations returned a decoded
+        transaction. The <a href="/interop.json">downstreamPayment results</a>{" "}
+        cover local readers and adapters. They do not measure app execution or
+        mainnet delivery.
       </p>
       <div className={d.legend}>
         <span>✓ Passed</span>

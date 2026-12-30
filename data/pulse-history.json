@@ -2546,6 +2546,246 @@
       "detail": "Merged into main at a1c9df5.",
       "downstream": [],
       "commit": "f0357708ae43079d795d408e063df80afceba215"
+    },
+    {
+      "id": "https://solpq.xyz/pulse/#update-4990a7ff149b45a8d011",
+      "subject": "MeteoraAg/alpha-vault-sdk",
+      "title": "MeteoraAg/alpha-vault-sdk · repository added",
+      "at": "2026-12-28T20:02:34Z",
+      "category": "readiness",
+      "detail": "First recorded runtime status · UNTESTED",
+      "downstream": [],
+      "commit": "b813357469f0d79cd9df6a3dc19ef09b0bf9a301"
+    },
+    {
+      "id": "https://solpq.xyz/pulse/#update-67f7c474f758c25cbd29",
+      "subject": "MeteoraAg/damm-v2-go",
+      "title": "MeteoraAg/damm-v2-go · repository added",
+      "at": "2026-12-28T20:02:34Z",
+      "category": "readiness",
+      "detail": "First recorded runtime status · UNTESTED",
+      "downstream": [],
+      "commit": "b813357469f0d79cd9df6a3dc19ef09b0bf9a301"
+    },
+    {
+      "id": "https://solpq.xyz/pulse/#update-a58281adfd866642b8a7",
+      "subject": "MeteoraAg/dbc-go",
+      "title": "MeteoraAg/dbc-go · repository added",
+      "at": "2026-12-28T20:02:34Z",
+      "category": "readiness",
+      "detail": "First recorded runtime status · UNTESTED",
+      "downstream": [],
+      "commit": "b813357469f0d79cd9df6a3dc19ef09b0bf9a301"
+    },
+    {
+      "id": "https://solpq.xyz/pulse/#update-340a7fbf2bc1e7b8e934",
+      "subject": "MeteoraAg/dlmm-pro-sdk",
+      "title": "MeteoraAg/dlmm-pro-sdk · repository added",
+      "at": "2026-12-28T20:02:34Z",
+      "category": "readiness",
+      "detail": "First recorded runtime status · UNTESTED",
+      "downstream": [],
+      "commit": "b813357469f0d79cd9df6a3dc19ef09b0bf9a301"
+    },
+    {
+      "id": "https://solpq.xyz/pulse/#update-8edf1979f77fadae6e05",
+      "subject": "MeteoraAg/dynamic-fee-sharing",
+      "title": "MeteoraAg/dynamic-fee-sharing · repository added",
+      "at": "2026-12-28T20:02:34Z",
+      "category": "readiness",
+      "detail": "First recorded runtime status · UNTESTED",
+      "downstream": [],
+      "commit": "b813357469f0d79cd9df6a3dc19ef09b0bf9a301"
+    },
+    {
+      "id": "https://solpq.xyz/pulse/#update-4cc271d5e55d575213d7",
+      "subject": "MeteoraAg/dynamic-fee-sharing-sdk",
+      "title": "MeteoraAg/dynamic-fee-sharing-sdk · repository added",
+      "at": "2026-12-28T20:02:34Z",
+      "category": "readiness",
+      "detail": "First recorded runtime status · UNTESTED",
+      "downstream": [],
+      "commit": "b813357469f0d79cd9df6a3dc19ef09b0bf9a301"
+    },
+    {
+      "id": "https://solpq.xyz/pulse/#update-02aa3dd30139c33db6c6",
+      "subject": "MeteoraAg/liquidity-distributor-sdk",
+      "title": "MeteoraAg/liquidity-distributor-sdk · repository added",
+      "at": "2026-12-28T20:02:34Z",
+      "category": "readiness",
+      "detail": "First recorded runtime status · UNTESTED",
+      "downstream": [],
+      "commit": "b813357469f0d79cd9df6a3dc19ef09b0bf9a301"
+    },
+    {
+      "id": "https://solpq.xyz/pulse/#update-365ae8e631b2c3784886",
+      "subject": "MeteoraAg/met-lock-sdk",
+      "title": "MeteoraAg/met-lock-sdk · repository added",
+      "at": "2026-12-28T20:02:34Z",
+      "category": "readiness",
+      "detail": "First recorded runtime status · UNTESTED",
+      "downstream": [],
+      "commit": "b813357469f0d79cd9df6a3dc19ef09b0bf9a301"
+    },
+    {
+      "id": "https://solpq.xyz/pulse/#update-e278f3b8a983b9f2d2e6",
+      "subject": "MeteoraAg/meteora-invent",
+      "title": "MeteoraAg/meteora-invent · repository added",
+      "at": "2026-12-28T20:02:34Z",
+      "category": "readiness",
+      "detail": "First recorded runtime status · UNTESTED",
+      "downstream": [],
+      "commit": "b813357469f0d79cd9df6a3dc19ef09b0bf9a301"
+    },
+    {
+      "id": "https://solpq.xyz/pulse/#update-1ee8056242744dbb6d42",
+      "subject": "MeteoraAg/presale-sdk",
+      "title": "MeteoraAg/presale-sdk · repository added",
+      "at": "2026-12-28T20:02:34Z",
+      "category": "readiness",
+      "detail": "First recorded runtime status · UNTESTED",
+      "downstream": [],
+      "commit": "b813357469f0d79cd9df6a3dc19ef09b0bf9a301"
+    },
+    {
+      "id": "https://solpq.xyz/pulse/#update-eb8af0091c988f2f3ac6",
+      "subject": "MeteoraAg/stake-for-fee-sdk",
+      "title": "MeteoraAg/stake-for-fee-sdk · repository added",
+      "at": "2026-12-28T20:02:34Z",
+      "category": "readiness",
+      "detail": "First recorded runtime status · UNTESTED",
+      "downstream": [],
+      "commit": "b813357469f0d79cd9df6a3dc19ef09b0bf9a301"
+    },
+    {
+      "id": "https://solpq.xyz/pulse/#update-b585bd1236c0027f168e",
+      "subject": "MeteoraAg/vault-sdk",
+      "title": "MeteoraAg/vault-sdk · repository added",
+      "at": "2026-12-28T20:02:34Z",
+      "category": "readiness",
+      "detail": "First recorded runtime status · UNTESTED",
+      "downstream": [],
+      "commit": "b813357469f0d79cd9df6a3dc19ef09b0bf9a301"
+    },
+    {
+      "id": "https://solpq.xyz/pulse/#update-abea2e065ed8f53f085a",
+      "subject": "MeteoraAg/zap-sdk",
+      "title": "MeteoraAg/zap-sdk · repository added",
+      "at": "2026-12-28T20:02:34Z",
+      "category": "readiness",
+      "detail": "First recorded runtime status · UNTESTED",
+      "downstream": [],
+      "commit": "b813357469f0d79cd9df6a3dc19ef09b0bf9a301"
+    },
+    {
+      "id": "https://solpq.xyz/pulse/#update-8859a003c5582d5b4484",
+      "subject": "Nagesy7/qubitstead-policy-vault",
+      "title": "Nagesy7/qubitstead-policy-vault · repository added",
+      "at": "2026-12-28T20:02:34Z",
+      "category": "readiness",
+      "detail": "First recorded runtime status · UNTESTED",
+      "downstream": [],
+      "commit": "b813357469f0d79cd9df6a3dc19ef09b0bf9a301"
+    },
+    {
+      "id": "https://solpq.xyz/pulse/#update-a8f8984197c499f6c36e",
+      "subject": "solana-foundation/explorer",
+      "title": "solana-foundation/explorer · commit observed",
+      "at": "2026-12-28T20:02:34Z",
+      "category": "readiness",
+      "detail": "b60cf5c0 → c3a7400e",
+      "downstream": [],
+      "commit": "b813357469f0d79cd9df6a3dc19ef09b0bf9a301"
+    },
+    {
+      "id": "https://solpq.xyz/pulse/#update-e803ad5febac36f76304",
+      "subject": "solana-foundation/explorer",
+      "title": "solana-foundation/explorer · runtime evidence retested",
+      "at": "2026-12-28T20:02:34Z",
+      "category": "readiness",
+      "detail": "Solana Explorer parsers 0af6482b (4/4 V2 fixtures) · 2026-12-25 22:56 → Solana Explorer parsers c3a7400e (4/4 V2 fixtures) · 2026-12-26 10:19",
+      "downstream": [],
+      "commit": "b813357469f0d79cd9df6a3dc19ef09b0bf9a301"
+    },
+    {
+      "id": "https://solpq.xyz/pulse/#update-b84a707519ed25f75a98",
+      "subject": "0xNyk/solana-pq-readiness",
+      "title": "Recover stalled SolPQ tools and reduce search work across pages",
+      "at": "2026-12-28T04:08:28Z",
+      "category": "project",
+      "detail": "Merged into main at f035770.",
+      "downstream": [],
+      "commit": "b813357469f0d79cd9df6a3dc19ef09b0bf9a301"
+    },
+    {
+      "id": "https://solpq.xyz/pulse/#update-708cc3294acd70486104",
+      "subject": "SIMD-0772",
+      "title": "SIMD-0772 · Agave implementation",
+      "at": "2026-12-28T02:14:08Z",
+      "category": "protocol",
+      "detail": "Post Quantum Consensus Safety · Pull request draft",
+      "downstream": [],
+      "commit": "b813357469f0d79cd9df6a3dc19ef09b0bf9a301"
+    },
+    {
+      "id": "https://solpq.xyz/pulse/#update-5dc5fa2ffbdc8a3a3e85",
+      "subject": "0xNyk/solana-pq-readiness",
+      "title": "Connect repository lookup, readiness evidence and maintainer follow-up",
+      "at": "2026-12-28T01:20:30Z",
+      "category": "project",
+      "detail": "Merged into main at dad7908.",
+      "downstream": [],
+      "commit": "b813357469f0d79cd9df6a3dc19ef09b0bf9a301"
+    },
+    {
+      "id": "https://solpq.xyz/pulse/#update-254685b6ca4f8310dce8",
+      "subject": "0xNyk/solana-pq-readiness",
+      "title": "Make repository checks the first action on the SolPQ homepage",
+      "at": "2026-12-28T00:05:48Z",
+      "category": "project",
+      "detail": "Merged into main at 444112c.",
+      "downstream": [],
+      "commit": "b813357469f0d79cd9df6a3dc19ef09b0bf9a301"
+    },
+    {
+      "id": "https://solpq.xyz/pulse/#update-b6c5a9a43e30d8ee9138",
+      "subject": "0xNyk/solana-pq-readiness",
+      "title": "Restore the SolPQ readiness index hero and keyboard access before hydration",
+      "at": "2026-12-27T23:41:38Z",
+      "category": "project",
+      "detail": "Merged into main at 2728e23.",
+      "downstream": [],
+      "commit": "b813357469f0d79cd9df6a3dc19ef09b0bf9a301"
+    },
+    {
+      "id": "https://solpq.xyz/pulse/#update-69fedc920607e78bc7dd",
+      "subject": "0xNyk/solana-pq-readiness",
+      "title": "Show release and cluster evidence across SolPQ and stabilize report navigation",
+      "at": "2026-12-27T23:16:02Z",
+      "category": "project",
+      "detail": "Merged into main at c2d7117.",
+      "downstream": [],
+      "commit": "b813357469f0d79cd9df6a3dc19ef09b0bf9a301"
+    },
+    {
+      "id": "https://solpq.xyz/pulse/#update-5c976c9c15dfb2fe300a",
+      "subject": "0xNyk/solana-pq-readiness",
+      "title": "Identify tested reader source separately from the scanned project",
+      "at": "2026-12-27T21:46:55Z",
+      "category": "project",
+      "detail": "Merged into main at 5d97407.",
+      "downstream": [],
+      "commit": "b813357469f0d79cd9df6a3dc19ef09b0bf9a301"
+    },
+    {
+      "id": "https://solpq.xyz/pulse/#update-60809b43081afaf1d3ac",
+      "subject": "0xNyk/solana-pq-readiness",
+      "title": "Check every exported page and surface three experimental integrations",
+      "at": "2026-12-27T21:37:48Z",
+      "category": "project",
+      "detail": "Merged into main at 1b91e48.",
+      "downstream": [],
+      "commit": "b813357469f0d79cd9df6a3dc19ef09b0bf9a301"
     }
   ]
 }

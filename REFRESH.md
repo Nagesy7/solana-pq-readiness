@@ -1,3 +1,84 @@
+# Readiness refresh, December 29, 2026
+
+I scanned 263 current default branches. Switchboard returned 404. Its row is an archive, with no current score measured. I kept default scans separate from the 53 reviewed revisions that differ from those defaults. Three of those use configured validator branches. I replayed the pinned sources instead of transferring reader or application conclusions across revisions. The [coverage file](public/source-refresh.json) identifies the default, reviewed revision, raw source result and uncounted work for each repository.
+
+I ran all 41 compatibility probe groups with the saved controls, V2 wires, boundary cases and malformed vectors. The Go probe calls signature verification after Sanitize for a decoded V2 transaction. Released solana-go 2.4.0 stopped at read on the wrong-key V2 fixture, so the verifier was not reached on that release. A separate local test checks the order of those calls. I did not run code from open PRs.
+
+## Saved transfer and status history
+
+I queried Edgenet 5.0.0-alpha.2 for three verified transaction IDs in finalized slot 1,513,253. The recent lookup returned three nulls. The historical lookup returned three finalized statuses without execution errors. The version ceiling comparison returned matching bytes three times with version 2 and rejected version 1 three times. These reads did not submit transactions.
+
+I replayed [the saved transfer](data/payment.json) with Kit, Explorer and the source-built Agave reader. They agreed on the message. I separately used all ten groups of downstream probes on that payment. Of the 26 operations, one forwarded bytes unchanged. The other 25 did not decode the transaction. [The observations](data/downstream-payment.json) identify packages, projects, versions and operations. These are local results. The only finality evidence comes from the original capture.
+
+To reproduce the extra input, use a temporary copy of the compatibility directory. Append the saved payment to the copied wires as a V2 Edgenet fixture using its id, wire and decoded byte length. Run the existing probe commands from `compat/run.py` selected by `scripts/downstream.py`. Select the payment by transaction ID or stream name. For wallet outputs keyed by length, use the payment as the only wire because another fixture is also 3,898 bytes. The published seven-wire suite stays unchanged.
+
+I did not repeat the separate December 28 excerpt study. The repository lacks a complete executable harness for that study. Its original observations remain dated. The refresh does not establish app signing, new submission, fresh confirmation latency, live validator adoption or mainnet delivery. Network samples retain their observation dates. Simulations and proposal sizes remain modeled.
+
+## Branch and proposal coverage
+
+I used the repository branch scanner across 264 repositories. It found 30,722 branches at 30,472 distinct commits. Of those branches, 29,886 had complete source coverage and 836 had missing inputs or no eligible files. No listed head was left unchecked. Switchboard returned 404 and has no branch count. Eight other repositories had partial coverage. Counts and lookup times appear in the coverage file.
+
+[Branch matches](public/branch-leads.json) lists 7,626 non-default refs. Of these, 7,624 had a source or manifest match and two matched by name alone. The scanner records the first match per signal. The file includes inherited matches, tests and other networks. I withheld labels flagged by the publication guard. This list measures discovery, not adoption. I selected topic names, same-repository proposal heads and additional candidate paths for raw scoring. The configured Agave fork branch remains the indexed source. The OKX tron_messageV2 branch lacks the configured bu-packages/coin-solana path and is unscored.
+
+I screened 5,443 open pull requests across 263 accessible repositories by metadata and changed paths. I compared the two lists that exceeded GitHub's 3,000-file limit using the pinned Git trees. I measured raw source scores for 66 proposals across 26 repositories. I did not review every line of every diff. Renamed or implicit changes without matching terms can be missed. These observations were collected over time. They are not an atomic snapshot.
+
+I checked 17 registered client IDs and 38 figures against eight saved benchmarks. Mainnet gossip at slot 487,564,546 covered 99.5% of stake by indexed client ID. This is not a measurement of installed versions or post-quantum use. The dated Edgenet feature observations come from the roadmap. The fresh RPC lookups do not remeasure feature activation.
+
+I could not reverify the historical mainnet program snapshot because deployment metadata changed. I left the previous study and verification date intact. I fixed the receipt reader to recognize the report's EdgenetTx links. All 12 historical links returned no transaction result on recheck. Their status is unknown in this run. They are separate from the three freshly checked transaction IDs above.
+
+I measured 89 of the 90 selected non-default branches, including one configured index branch. The other 88 branch results and 66 proposal results appear as unreleased source evidence. A proposal and its branch can point at the same commit. I recorded 13 eligible base-to-result comparisons with the existing proposal impact tool. A missing comparison has a reason in the snapshot.
+
+I checked the saved block, capacity, fee, inclusion, proposer, migration, migration envelope and replay studies against their recorded inputs. These checks do not constitute fresh network samples. I did not repeat the optional shred reconstruction.
+
+## Release checks on December 29, 2026
+
+I checked [Kit on npm](https://www.npmjs.com/package/@solana/kit?activeTab=versions), [web3.js on npm](https://www.npmjs.com/package/@solana/web3.js?activeTab=versions), [crates.io](https://crates.io/crates/agave-transaction-view/versions) and the GitHub release feeds. Dates are UTC.
+
+| Package or client | Build | Date | Evidence |
+| --- | --- | --- | --- |
+| Kit | 8.7.0 | 2026-12-18 | 0/4 V2 |
+| Kit | 8.7.0-experimental-20261222145545 | 2026-12-22 | 4/4 V2 |
+| Kit | 8.8.0-canary-20261223171427 | 2026-12-23 | 0/4 V2, separate advisory probe |
+| web3.js | 1.99.0 | 2026-09-08 | 0/4 V2 |
+| web3.js | 3.2.1 | 2026-11-10 | 0/4 V2 |
+| web3.js | 4.0.0-experimental-20261223183733 | 2026-12-23 | 4/4 V2 |
+| agave-transaction-view | 3.1.4, 7.0.0, 10.1.0 | 2025-12-03, 2026-09-11, 2026-10-30 | Historical controls and latest registry build. The separate Edgenet dependency is built from source at c166a83a. |
+| [Agave](https://github.com/anza-xyz/agave/releases) | 4.5.2, 5.0.0-beta.0 | 2026-12-22, 2026-12-23 | Release notes. The Dec 8 alpha.2 mentions TxV1 fee and account lock changes. No validator rollout inferred. |
+| [Firedancer](https://github.com/firedancer-io/firedancer/releases/tag/v26.12.2) | 26.12.2 | 2026-12-29 | I updated 26.12.1 to 26.12.2. Its parser read all three controls and rejected all four V2 wires. |
+| OKX coin-solana | 2.4.17 | 2026-12-29 | Untested npm build. The indexed source at 8d5e8089 still declares 2.4.12. I replayed that source and kept the two identities separate. |
+
+[SIMD-0742](https://github.com/solana-foundation/solana-improvement-documents/pull/742) and [SIMD-0759](https://github.com/solana-foundation/solana-improvement-documents/pull/759) merged. [SIMD-0791](https://github.com/solana-foundation/solana-improvement-documents/pull/791) was open. I kept 8,192 bytes as the passing boundary and 12,288 bytes as the proposal test.
+
+I tested 23 exact SDK builds including the locked versions. Kit 2.3.0, 5.4.0 and 5.5.1 missed the V1 reference case. The first web3.js 1.77.4 probe could not load its RPC dependency. I verified the allowed rpc-websockets 7.5.1 pin and reproduced 2/7 controls and wires combined, including 0/4 V2. The advisory results have no application score weight.
+
+### Locked and channel builds
+
+| SDK | Version | Published (UTC) | Controls passed | V2 passed |
+| --- | --- | --- | --- | --- |
+| @solana/kit | 2.3.0 | 2025-07-08 | 2/3 | 0/4 |
+| @solana/kit | 5.4.0 | 2026-01-13 | 2/3 | 0/4 |
+| @solana/kit | 5.5.1 | 2026-01-28 | 2/3 | 0/4 |
+| @solana/kit | 6.10.0 | 2026-06-16 | 3/3 | 0/4 |
+| @solana/kit | 7.0.0 | 2026-06-30 | 3/3 | 0/4 |
+| @solana/kit | 7.1.1 | 2026-08-18 | 3/3 | 0/4 |
+| @solana/kit | 8.3.0 | 2026-09-09 | 3/3 | 0/4 |
+| @solana/kit | 8.6.0 | 2026-10-28 | 3/3 | 0/4 |
+| @solana/kit | 8.7.0 | 2026-12-18 | 3/3 | 0/4 |
+| @solana/kit | 8.7.0-experimental-20261222145545 | 2026-12-22 | 3/3 | 4/4 |
+| @solana/kit | 8.8.0-canary-20261223171427 | 2026-12-23 | 3/3 | 0/4 |
+| @solana/web3.js | 1.70.3 | 2022-12-20 | 2/3 | 0/4 |
+| @solana/web3.js | 1.77.4 | 2024-04-01 | 2/3 | 0/4 |
+| @solana/web3.js | 1.87.6 | 2023-11-11 | 2/3 | 0/4 |
+| @solana/web3.js | 1.95.2 | 2024-07-26 | 2/3 | 0/4 |
+| @solana/web3.js | 1.95.8 | 2024-12-03 | 2/3 | 0/4 |
+| @solana/web3.js | 1.98.0 | 2024-12-16 | 2/3 | 0/4 |
+| @solana/web3.js | 1.98.1 | 2025-04-22 | 2/3 | 0/4 |
+| @solana/web3.js | 1.98.2 | 2025-04-24 | 2/3 | 0/4 |
+| @solana/web3.js | 1.98.4 | 2025-07-31 | 2/3 | 0/4 |
+| @solana/web3.js | 1.99.0 | 2026-09-08 | 2/3 | 0/4 |
+| @solana/web3.js | 3.2.1 | 2026-11-10 | 3/3 | 0/4 |
+| @solana/web3.js | 4.0.0-experimental-20261223183733 | 2026-12-23 | 3/3 | 4/4 |
+
 # Readiness refresh, December 26, 2026
 
 The site no longer shows the PQ pull request feed, so `#open-prs` links in these dated notes no longer resolve.

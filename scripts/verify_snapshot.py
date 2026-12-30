@@ -65,6 +65,7 @@ def verify_programs(programs):
 def verify_receipts():
     src = (ROOT / "app/reports/Benchmarks.tsx").read_text()
     receipts = set(re.findall(r"explorer.solana.com/tx/(\w+)\?", src))
+    receipts.update(re.findall(r'<EdgenetTx\s+tx="([a-zA-Z0-9]+)"', src))
     if not receipts:
         raise ValueError("No receipts found")
     version = rpc(EDGENET, "getVersion", [])

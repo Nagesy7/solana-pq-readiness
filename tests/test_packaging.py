@@ -79,7 +79,7 @@ class PackagingTests(unittest.TestCase):
         self.assertEqual(project["urls"]["Homepage"], "https://solpq.xyz")
         self.assertEqual(
             project["urls"]["Repository"],
-            "https://github.com/0xNyk/solana-pq-readiness",
+            "https://github.com/vardekxyz/solana-pq-readiness",
         )
 
         # Verify the declared console script target is importable and callable.

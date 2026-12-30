@@ -31,7 +31,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   retest:
-    if: github.repository == '0xNyk/solana-pq-readiness'
+    if: github.repository == 'vardekxyz/solana-pq-readiness'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:

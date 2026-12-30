@@ -10,7 +10,7 @@ HERE = Path(__file__).resolve().parent
 SRC = HERE / ".src"
 FD_FOLDERS = ["src/ballet/txn", "src/ballet/ed25519", "src/ballet/sha256", "src/ballet/sha512", "src/ballet/bigint", "src/ballet/fiat-crypto", "src/ballet/base58", "src/util"]
 SOURCES = {
-    "firedancer": ("firedancer-io/firedancer", "ba6d899ed8c3a44c241da7b6edea33708d9123a1", FD_FOLDERS),  # v26.12.1
+    "firedancer": ("firedancer-io/firedancer", "afdbf90cb074df301550fed6f7a5c9d543d8d76c", FD_FOLDERS),  # v26.12.2
     # Forks that ship their own validator binary. Each builds with the same parser harness.
     "harmonic-samba": ("harmonic/samba", "8c49d3d0e6a383f83d70adaddf593c848e56ef43", FD_FOLDERS),  # v26.11.5-harmonic
     "firebam": ("jito-foundation/firebam", "8d371ad5367815a2487475ebbe01119fdce7e8a1", FD_FOLDERS),  # v26.12.1
@@ -19,7 +19,7 @@ SOURCES = {
 }
 # Binary name, reported SDK name and version, in output order.
 PARSERS = (
-    ("firedancer", "Firedancer", "26.12.1"),
+    ("firedancer", "Firedancer", "26.12.2"),
     ("harmonic-samba", "Harmonic Firedancer", "26.11.5"),
     ("firebam", "FireBAM", "26.12.1"),
     ("ledger", "Ledger Solana app", "1.18.1"),

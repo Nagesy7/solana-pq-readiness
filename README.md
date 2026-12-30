@@ -1,6 +1,6 @@
 # Solana Post-Quantum Readiness Index
 
-[![Verify scanner decisions](https://github.com/0xNyk/solana-pq-readiness/actions/workflows/verify-scanners.yml/badge.svg?branch=main)](https://github.com/0xNyk/solana-pq-readiness/actions/workflows/verify-scanners.yml)
+[![Verify scanner decisions](https://github.com/vardekxyz/solana-pq-readiness/actions/workflows/verify-scanners.yml/badge.svg?branch=main)](https://github.com/vardekxyz/solana-pq-readiness/actions/workflows/verify-scanners.yml)
 
 [Dashboard](https://solpq.xyz/) · [Interop](https://solpq.xyz/interop/) · [Roadmap](https://solpq.xyz/roadmap/) · [Developer guide](https://solpq.xyz/developers/) · [JSON feed](https://solpq.xyz/data.json) · [Decision summary](https://solpq.xyz/readiness.json) · [Audit summary](AUDIT_SUMMARY.md) · [Contributing](#contributing)
 
@@ -42,7 +42,7 @@ Four mixed cases swap the Ed25519 and ML-DSA-44 fee payer and nonce authority an
 With Git and Python 3.11 or newer, read a bundled report without installing packages or connecting a wallet.
 
 ```sh
-git clone https://github.com/0xNyk/solana-pq-readiness.git
+git clone https://github.com/vardekxyz/solana-pq-readiness.git
 cd solana-pq-readiness
 python3 solpq.py report anza-xyz/agave
 ```
@@ -59,11 +59,11 @@ python3 solpq.py report --batch --json anza-xyz/agave anza-xyz/kit
 With [uv](https://docs.astral.sh/uv/) and Git, run `solpq` directly from GitHub without cloning this repository (zero runtime dependencies):
 
 ```sh
-uvx --from git+https://github.com/0xNyk/solana-pq-readiness solpq report anza-xyz/agave
-uvx --from git+https://github.com/0xNyk/solana-pq-readiness solpq check . --repo owner/repo --base HEAD --json
+uvx --from git+https://github.com/vardekxyz/solana-pq-readiness solpq report anza-xyz/agave
+uvx --from git+https://github.com/vardekxyz/solana-pq-readiness solpq check . --repo owner/repo --base HEAD --json
 ```
 
-Or install into a Python 3.11+ environment with `pip install git+https://github.com/0xNyk/solana-pq-readiness`.
+Or install into a Python 3.11+ environment with `pip install git+https://github.com/vardekxyz/solana-pq-readiness`.
 
 Look for the scanned commit, published score and V2 status. If the status is `UNTESTED`, the index has no comparable runtime result for that repository. The `no_reader` or `untested_reason` field says why.
 
@@ -93,9 +93,9 @@ The static build derives this summary from the existing snapshot, protocol obser
 
 For web changes, follow the [SolPQ interface guide](DESIGN.md) and reuse the shared tokens in `app/tokens.css`.
 
-To raise a score, follow the steps in the repository’s report or the [developer guide](https://solpq.xyz/developers/#raise-your-score), then [ask for a new score](https://github.com/0xNyk/solana-pq-readiness/issues/new?template=rescore.yml).
+To raise a score, follow the steps in the repository’s report or the [developer guide](https://solpq.xyz/developers/#raise-your-score), then [ask for a new score](https://github.com/vardekxyz/solana-pq-readiness/issues/new?template=rescore.yml).
 
-For a questionable score, [open an issue](https://github.com/0xNyk/solana-pq-readiness/issues/new) with the report URL, scanned commit, check name and a link to the relevant source lines. For a runtime discrepancy, include the package version, fixture and observed result. Remove credentials and private paths from logs.
+For a questionable score, [open an issue](https://github.com/vardekxyz/solana-pq-readiness/issues/new) with the report URL, scanned commit, check name and a link to the relevant source lines. For a runtime discrepancy, include the package version, fixture and observed result. Remove credentials and private paths from logs.
 
 For a code change, fork the repository, create a branch and open a pull request against `main`. Describe the behavior before and after the change and list the checks you ran. Small reproductions are especially useful for scanner false positives.
 
@@ -164,7 +164,7 @@ For an existing pull request workflow, pin the [composite GitHub Action](action.
 
 ```yaml
 # Use actions/checkout with fetch-depth: 2 when comparing against HEAD^1.
-- uses: 0xNyk/solana-pq-readiness@<pinned-sha>
+- uses: vardekxyz/solana-pq-readiness@<pinned-sha>
   with:
     base: HEAD^1
     sarif-file: solpq.sarif
@@ -328,7 +328,7 @@ git diff -- data/sdk-channels.json
 
 For manual runs or a `solpq-sdk-release` repository dispatch, select at most one of `version`, `locked: true` or `unreviewed: true`. An exact version requires a package. Artifacts remain available for 30 days. The regression gate flags both a lost pass for the same SDK version (`reviewed_loss`) and a failed fixture that a reference passed (`reference_gap`). An incomplete probe is reported separately. Review the artifact before publishing.
 
-The importer rejects incomplete builds. For a complete run, `baselineGap` identifies fixtures that failed on a build and passed on its baseline in the same run. An older version can trigger the regression gate this way. The web3.js 1.87.6 probe pins `rpc-websockets@7.5.1` because newer 7.x packages removed a module path that this SDK imports. The artifact records the resolved pin in `installPin`.
+The importer rejects incomplete builds. For a complete run, `baselineGap` identifies fixtures that failed on a build and passed on its baseline in the same run. An older version can trigger the regression gate this way. The web3.js 1.77.4 and 1.87.6 probes pin `rpc-websockets@7.5.1` because newer 7.x packages removed a module path that both versions import. The artifact records the resolved pin in `installPin`.
 
 ### Publish reviewed evidence
 
@@ -478,6 +478,8 @@ Optional `node compat/js/payment.mjs --capture` reads the pinned transaction fro
 
 ## Edgenet validator compatibility
 
+Run the [Edgenet lab](docs/edgenet-lab.md) offline for fixture checks and modeled adoption. Public RPC comparisons and Linux validator observations are separate opt-in steps. These checks do not change readiness scores.
+
 Run `pnpm -s edgenet --expect baseline` before an upgrade and save the JSON report. After the rollout, run the stricter check.
 
 ```sh
@@ -504,13 +506,13 @@ It checks the network identity before and after the read, the finalized block ha
 
 Run `pnpm -s edgenet:current --compare-versions` to repeat each verified transaction ID lookup with `maxSupportedTransactionVersion` set to 1. This adds three read-only requests. The ID, finalized commitment and base64 encoding stay the same. A null result is recorded as `missing`. Only RPC error `-32015` counts as `rejectedVersion`. Other errors or inconsistent receipts fail the comparison.
 
-In the [December 27 Edgenet observation](data/edgenet-version-ceiling.json), all three V2 transactions at slot 1,513,253 returned matching bytes with a V2 limit. All three lookups failed with a V1 limit. The separate display-signature test returned `WrongSize` three times with the V2 limit. These results cover one finalized block on the recorded network.
+In the [December 29 Edgenet observation](data/edgenet-version-ceiling.json), all three V2 transactions at slot 1,513,253 returned matching bytes with a V2 limit. All three lookups failed with a V1 limit. The separate display-signature test returned `WrongSize` three times with the V2 limit. These results cover one finalized block on the recorded network.
 
 ### Check an older TxV2 confirmation
 
 Run `pnpm -s edgenet:current --compare-status-history` to compare two read-only `getSignatureStatuses` batches for the same three verified TxV2 IDs. The default probe skips both batches.
 
-On December 27, 2026, the default lookup returned three nulls for Edgenet slot 1513253. With `searchTransactionHistory: true`, all three returned finalized at the original slot without an execution error. A missing recent status alone cannot establish transaction failure. This [saved comparison](data/edgenet-status-history.json) measures historical retrieval on one endpoint. It says nothing about fresh confirmation latency. See `statusHistoryEvidence` in [the interop feed](https://solpq.xyz/interop.json).
+On December 29, 2026, the default lookup returned three nulls for Edgenet slot 1513253. With `searchTransactionHistory: true`, all three returned finalized at the original slot without an execution error. A missing recent status alone cannot establish transaction failure. This [saved comparison](data/edgenet-status-history.json) measures historical retrieval on one endpoint. It says nothing about fresh confirmation latency. See `statusHistoryEvidence` in [the interop feed](https://solpq.xyz/interop.json).
 
 To compare individual Kit requests with both batches, install `npm ci --ignore-scripts --prefix compat/js` and run `pnpm -s edgenet:current --compare-kit-status`. Experimental Kit reproduced the three wire encodings and transaction IDs. Its six individual requests found zero recent statuses and three finalized historical statuses. The saved `kitIndividual` rows include the RPC context slot for each read. A bridge can use this lookup pattern, but the probe never sends a transaction or runs a bridge.
 

@@ -95,7 +95,7 @@ test("shares the selected branch check and copies the pinned uvx command", async
   await expect
     .poll(() => page.evaluate(() => navigator.clipboard.readText()))
     .toBe(
-      `uvx --from git+https://github.com/0xNyk/solana-pq-readiness@${scannerCommit} solpq check . --repo anza-xyz/kit --index constellation --base HEAD`,
+      `uvx --from git+https://github.com/vardekxyz/solana-pq-readiness@${scannerCommit} solpq check . --repo anza-xyz/kit --index constellation --base HEAD`,
     );
   await index.selectOption("pq");
   expect(new URL(page.url()).searchParams.has("index")).toBe(false);

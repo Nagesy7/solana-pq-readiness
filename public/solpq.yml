@@ -17,7 +17,7 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          repository: 0xNyk/solana-pq-readiness
+          repository: vardekxyz/solana-pq-readiness
           ref: c2724b0164418bfb1b5e7f719fa12c0b1a269bce
           path: solpq
           persist-credentials: false

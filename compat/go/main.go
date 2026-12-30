@@ -29,13 +29,28 @@ func probe(wire []byte) (string, string) {
 	return "ok", ""
 }
 
-func refuse(wire []byte) (string, string) {
+type checkedTransaction interface {
+	Sanitize() error
+	VerifySignatures() error
+	MarshalBinary() ([]byte, error)
+}
+
+func refuse(wire []byte, format string) (string, string) {
 	tx, err := solana.TransactionFromBytes(wire)
 	if err != nil {
 		return "read", err.Error()
 	}
+	return checkTransaction(tx, wire, format == "v2")
+}
+
+func checkTransaction(tx checkedTransaction, wire []byte, verify bool) (string, string) {
 	if err := tx.Sanitize(); err != nil {
 		return "check", err.Error()
+	}
+	if verify {
+		if err := tx.VerifySignatures(); err != nil {
+			return "verify", err.Error()
+		}
 	}
 	out, err := tx.MarshalBinary()
 	if err != nil {
@@ -94,7 +109,7 @@ func main() {
 		panic(err)
 	}
 	for _, v := range invalid.Vectors {
-		by, message := refuse(v.Wire)
+		by, message := refuse(v.Wire, v.Format)
 		row, _ := json.Marshal(map[string]string{"sdk": "solana-go", "version": "2.4.0", "format": v.Format, "vector": v.Name, "refused_by": by, "error": message})
 		fmt.Println(string(row))
 	}

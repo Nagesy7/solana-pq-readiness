@@ -1,5 +1,5 @@
 // Fetches full getTransaction payloads (incl. meta.loadedAddresses) for the 20 saved
-// replay examples from 0xNyk/solana-pq-readiness, so the TS rebuilder can be checked
+// replay examples from vardekxyz/solana-pq-readiness, so the TS rebuilder can be checked
 // against the published message_bytes. Read-only RPC. Never writes the API key.
 import fs from "node:fs";
 const key = process.env.HELIUS_API_KEY;
