@@ -39,7 +39,7 @@
     "@types/react": "19",
     "@types/react-dom": "19",
     "@types/three": "0.188.0",
-    "axe-core": "4.13.0",
+    "axe-core": "4.14.1",
     "prettier": "3.10.3",
     "typescript": "7"
   }
