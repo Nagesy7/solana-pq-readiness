@@ -88,7 +88,7 @@ test.describe("repository report handoff", () => {
   });
 
   test("keeps the CI handoff for a fully scored project", async ({ page }) => {
-    await page.goto(`/repositories/${completeRepo.repo}/`);
+    await page.goto(`/repositories/${completeRepo.repo.toLowerCase()}/`);
     await expect(
       page.getByRole("link", { name: "Add the CI check" }),
     ).toHaveAttribute(
