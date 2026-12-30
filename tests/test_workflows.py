@@ -40,6 +40,43 @@ def load_yaml(path: Path):
 
 
 class WorkflowConfigTests(unittest.TestCase):
+    def test_transfer_guards_and_ci_routing(self):
+        workflows = ROOT / ".github" / "workflows"
+        guard = "github.repository == 'vardekxyz/solana-pq-readiness'"
+        for name, jobs in {
+            "rescan": ("scan", "branches"),
+            "interop-retest": ("retest",),
+            "downstream": ("replay",),
+        }.items():
+            doc = load_yaml(workflows / f"{name}.yml")
+            for job in jobs:
+                self.assertTrue(doc["jobs"][job]["if"].startswith(guard), (name, job))
+            if name == "rescan":
+                for job in doc["jobs"].values():
+                    self.assertEqual(job["runs-on"], "ubuntu-24.04")
+            if name == "downstream":
+                self.assertEqual(
+                    doc["jobs"]["replay"]["runs-on"],
+                    "${{ github.event_name == 'pull_request' && github.event.pull_request.user.login != 'dependabot[bot]' && 'blacksmith-4vcpu-ubuntu-2404' || 'ubuntu-24.04' }}",
+                )
+        verify = load_yaml(workflows / "verify-scanners.yml")
+        triggers = verify.get("on") or verify.get(True) or verify.get("true")
+        for event in ("pull_request", "push"):
+            self.assertIn(event, triggers)
+            self.assertFalse({"paths", "paths-ignore"}.intersection(triggers[event] or {}))
+        for name, job in verify["jobs"].items():
+            cores = 2 if name == "payment" else 4
+            self.assertEqual(
+                job["runs-on"],
+                "${{ github.event_name == 'pull_request' && github.event.pull_request.user.login "
+                "== 'dependabot[bot]' && 'ubuntu-24.04' || 'blacksmith-%dvcpu-ubuntu-2404' }}" % cores,
+            )
+        for path in workflows.glob("*.yml"):
+            for job in load_yaml(path)["jobs"].values():
+                for step in job.get("steps", []):
+                    if "uses" in step:
+                        self.assertRegex(step["uses"], SHA_PIN_RE, path.name)
+
     def test_dependabot_yml_groups_and_ignores(self):
         doc = load_yaml(DEPENDABOT_PATH)
         self.assertEqual(doc["version"], 2)
@@ -49,6 +86,15 @@ class WorkflowConfigTests(unittest.TestCase):
         self.assertIn("github-actions", ecosystems)
 
         npm = ecosystems["npm"]
+        actions = ecosystems["github-actions"]
+        for entry in (npm, actions):
+            self.assertEqual(entry["schedule"]["interval"], "weekly")
+        self.assertEqual(actions["groups"]["github-actions"], {"patterns": ["*"]})
+        self.assertEqual(list(npm["groups"]), ["noble-crypto", "fontsource", "npm-minor-patch"])
+        self.assertEqual(
+            npm["groups"]["npm-minor-patch"],
+            {"patterns": ["*"], "update-types": ["minor", "patch"]},
+        )
         self.assertEqual(npm["groups"]["noble-crypto"]["patterns"], ["@noble/*"])
         self.assertEqual(
             npm["groups"]["fontsource"]["patterns"],

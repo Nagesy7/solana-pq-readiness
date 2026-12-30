@@ -2,9 +2,9 @@ import { expect, test } from "@playwright/test";
 
 import updates from "../data/project-updates.json";
 
-const project = "0xNyk/solana-pq-readiness";
-const pr153 = "https://github.com/0xNyk/solana-pq-readiness/pull/153";
-const pr154 = "https://github.com/0xNyk/solana-pq-readiness/pull/154";
+const project = "vardekxyz/solana-pq-readiness";
+const pr153 = "https://github.com/vardekxyz/solana-pq-readiness/pull/153";
+const pr154 = "https://github.com/vardekxyz/solana-pq-readiness/pull/154";
 
 test.describe("SolPQ project updates", () => {
   test("includes project PRs in Atom and the JSON feed", async ({
@@ -35,6 +35,7 @@ test.describe("SolPQ project updates", () => {
     const feed = await (await request.get("/pulse.json")).json();
     expect(feed.events).toContainEqual(
       expect.objectContaining({
+        id: "https://solpq.xyz/pulse/#update-4b8850acb35e6e0435d8",
         mergeUrl,
         related: expect.objectContaining({
           href: "https://github.com/" + project + "/pull/190",
@@ -66,7 +67,9 @@ test.describe("SolPQ project updates", () => {
       has: page.locator(`a[href="${pr153}"]`),
     });
     await expect(sample).toHaveCount(1);
-    await expect(sample.getByRole("heading")).toContainText("Vardek sample report");
+    await expect(sample.getByRole("heading")).toContainText(
+      "Vardek sample report",
+    );
     await expect(
       sample.getByRole("button", { name: "Follow " + project }),
     ).toBeVisible();
@@ -91,7 +94,7 @@ test.describe("SolPQ project updates", () => {
     await expect(page.locator("#laserstream")).toBeInViewport();
     await expect(
       page.locator(
-        'a[href="https://github.com/0xNyk/solana-pq-readiness/tree/main/replay/laserstream"]',
+        'a[href="https://github.com/vardekxyz/solana-pq-readiness/tree/main/replay/laserstream"]',
       ),
     ).toBeVisible();
     await page.goBack();
@@ -169,4 +172,39 @@ test("copies the offline replay command on mobile", async ({
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth),
   ).toBeLessThanOrEqual(375);
+});
+
+test("keeps pre-transfer follows, read revisions and subject links", async ({
+  page,
+  request,
+}) => {
+  const prior = "0xNyk/solana-pq-readiness";
+  const { events } = await (await request.get("/pulse.json")).json();
+  const read = events
+    .filter((e: { subject: string }) => e.subject === project)
+    .map((e: { id: string; at: string }) => e.id + "@" + e.at);
+  expect(read.length).toBeGreaterThan(0);
+  await page.addInitScript(
+    ({ prior, read }) =>
+      localStorage.setItem(
+        "solpq.pulse.watch.v1",
+        JSON.stringify({ subjects: [prior, prior], read }),
+      ),
+    { prior, read },
+  );
+  await page.goto(
+    "/pulse/?watch=1&category=project&subject=" + encodeURIComponent(prior),
+  );
+  await expect(
+    page.getByRole("combobox", { name: "Watch a project or SIMD" }),
+  ).toHaveValue(project);
+  await expect(
+    page.getByRole("button", { name: "Unfollow " + project, exact: true }),
+  ).toHaveCount(1);
+  await expect(page.locator("#pulse-updates article").first()).toBeVisible();
+  await expect(page.getByRole("button", { name: "Mark all read" })).toHaveCount(
+    0,
+  );
+  await page.goto("/pulse/?watch=1&category=project&archive=1");
+  await expect(page.locator("#pulse-updates article").first()).toBeVisible();
 });

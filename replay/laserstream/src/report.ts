@@ -177,7 +177,7 @@ export function createBenchmark(
             : "Mainnet blocks from Helius JSON-RPC. Analysis by SolPQ.",
       model: {
         basis:
-          "0xNyk/solana-pq-readiness replay/blocks.py rebuild_message (same math as the Dec 25, 2026 8 KiB vs 12 KiB check)",
+          "vardekxyz/solana-pq-readiness replay/blocks.py rebuild_message (same math as the Dec 25, 2026 8 KiB vs 12 KiB check)",
         txV2Message:
           "legacy/v0/v1 rebuilt as a TxV2 message; lookup-table addresses inlined (TxV2 has no ALTs); ComputeBudget instructions 1-4 moved into the config header",
         mlDsa44SignerSlotBytes: ML_DSA_44_SLOT,

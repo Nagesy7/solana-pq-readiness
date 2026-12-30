@@ -16,7 +16,9 @@ if (
   );
 }
 export const origin = configured.origin;
-export const source = "https://github.com/0xNyk/solana-pq-readiness";
+export const projectRepo = "vardekxyz/solana-pq-readiness";
+export const originalProjectRepo = "0xNyk/solana-pq-readiness";
+export const source = "https://github.com/" + projectRepo;
 export const vardek = "https://vardek.xyz";
 export const vardekReadiness = vardek + "/readiness";
 export const vardekSampleReport = vardekReadiness + "/sample-report";

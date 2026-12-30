@@ -65,7 +65,7 @@ test("the developers guide pins the composite GitHub Action and SARIF CLI", asyn
   await page.goto("/developers/");
   const ciSection = page.locator("#ci-check");
   await expect(ciSection).toContainText(
-    `uses: 0xNyk/solana-pq-readiness@${scannerCommit}`,
+    `uses: vardekxyz/solana-pq-readiness@${scannerCommit}`,
   );
   await expect(ciSection).toContainText("sarif-file: solpq.sarif");
   await expect(page.locator("#local-check")).toContainText(

@@ -34,7 +34,7 @@ export function workflowFiles(
   with:
     fetch-depth: 2
     persist-credentials: false
-- uses: 0xNyk/solana-pq-readiness@${scannerCommit}
+- uses: vardekxyz/solana-pq-readiness@${scannerCommit}
   with:
     repo: '${repo}'
     index: ${both ? matrixIndex : index}

@@ -974,7 +974,7 @@ export function deriveReadiness(overrides: Partial<ReadinessSources> = {}) {
         {
           audience: "Correction",
           text: "Report a release or identity correction with the repository, commit, package and fixture result.",
-          href: "https://github.com/0xNyk/solana-pq-readiness/issues",
+          href: "https://github.com/vardekxyz/solana-pq-readiness/issues",
         },
       ],
     },

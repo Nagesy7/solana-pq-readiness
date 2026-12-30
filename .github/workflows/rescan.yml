@@ -13,7 +13,7 @@ concurrency:
 jobs:
   # Reads upstream repositories. It cannot write to this one.
   scan:
-    if: github.repository == '0xNyk/solana-pq-readiness'
+    if: github.repository == 'vardekxyz/solana-pq-readiness'
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     permissions:
@@ -201,7 +201,7 @@ jobs:
           exit 1
 
   branches:
-    if: github.repository == '0xNyk/solana-pq-readiness' && github.ref == 'refs/heads/main'
+    if: github.repository == 'vardekxyz/solana-pq-readiness' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 85
     permissions:

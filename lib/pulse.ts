@@ -8,7 +8,14 @@ import { dependencies } from "./graph";
 import { blockerHref } from "./blockerLinks";
 import projectUpdates from "../data/project-updates.json";
 import { sdkHistory, fingerprint, unchangedRun } from "./sdkHistory";
-import { source, reportPath, guideLink, officialOrigin } from "./site";
+import {
+  projectRepo,
+  originalProjectRepo,
+  source,
+  reportPath,
+  guideLink,
+  officialOrigin,
+} from "./site";
 
 export type PulseEvent = {
   id: string;
@@ -137,9 +144,11 @@ for (const entry of projectUpdates) {
   const { pr, mergedAt, title, detail, href, action } = entry;
   const { commit } = entry as { commit?: string };
   const url = source + "/pull/" + pr;
-  add(url, {
+  // Keep the original Atom IDs and Pulse permalinks across the repository transfer.
+  const identity = "https://github.com/" + originalProjectRepo + "/pull/" + pr;
+  add(identity, {
     category: "project",
-    subject: "0xNyk/solana-pq-readiness",
+    subject: projectRepo,
     at: mergedAt,
     title,
     detail,

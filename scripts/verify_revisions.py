@@ -15,7 +15,7 @@ from scripts.rescan import _public_label, _valid_sha
 
 MAX_ARCHIVE = 8 * 1024 * 1024
 MAX_RECEIPT = 2 * 1024 * 1024
-REPO = "0xNyk/solana-pq-readiness"
+REPO = "vardekxyz/solana-pq-readiness"
 
 
 class InvalidReceipt(ValueError):

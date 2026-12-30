@@ -1,6 +1,12 @@
 import type { PulseEvent } from "../../lib/pulse";
 import { revision } from "../../lib/pulseHistory";
 
+import { projectRepo, originalProjectRepo } from "../../lib/site";
+
+export function watchSubject(name: string) {
+  return name === originalProjectRepo ? projectRepo : name;
+}
+
 export type Preferences = { subjects: string[]; read: string[] };
 export const key = "solpq.pulse.watch.v1";
 export const empty: Preferences = { subjects: [], read: [] };
@@ -14,7 +20,10 @@ export function load(): Preferences {
     ![...prefs.subjects, ...prefs.read].every((v) => typeof v === "string")
   )
     return empty;
-  return prefs;
+  return {
+    subjects: [...new Set<string>(prefs.subjects.map(watchSubject))],
+    read: prefs.read,
+  };
 }
 export function follows(e: PulseEvent, subjects: string[]) {
   return (
